@@ -128,6 +128,7 @@ describe('buildQuoteNotifyEmail', () => {
     expect(html).toContain('Urgente');
     expect(html).not.toContain('a/b/1.jpg');
     expect(html).toContain('https://wa.me/34644888999');
+    expect(html).toContain('+34 644 88 89 99');
   });
   it('en catalán', () => {
     const { subject } = Q.buildQuoteNotifyEmail({ card: { nombre: 'Jordi', idioma: 'ca' }, req: { nombre: 'Eva', telefono: '34644888999', urgencia: 'semana', fotos: [] }, editUrl: 'x' });

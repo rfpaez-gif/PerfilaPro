@@ -152,6 +152,13 @@ function escHtml(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
+// 34644888999 → +34 644 88 89 99 (legible en el email).
+function fmtTel(e164) {
+  const d = String(e164 || '').replace(/\D/g, '');
+  const local = d.length === 11 && d.startsWith('34') ? d.slice(2) : d;
+  return /^\d{9}$/.test(local) ? `+34 ${local.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4')}` : `+${d}`;
+}
+
 function waReplyText({ cliente, autonomo, idioma }) {
   const first = String(cliente || '').split(' ')[0];
   const yo = String(autonomo || '').split(' ')[0];
@@ -170,7 +177,7 @@ function buildQuoteNotifyEmail({ card, req, editUrl }) {
             <p style="margin:0 0 18px;font-size:15px;color:${COLORS.inkSoft};line-height:1.6">${T.lead}</p>
             ${req.texto ? `<p style="margin:0 0 18px;padding:14px 16px;background:${COLORS.bg};border-radius:10px;font-size:15px;line-height:1.55;color:${COLORS.ink}">«${escHtml(req.texto)}»</p>` : ''}
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px">
-              ${row(T.tel, `+${escHtml(req.telefono)}`)}
+              ${row(T.tel, escHtml(fmtTel(req.telefono)))}
               ${row(T.dir, escHtml(req.direccion || ''))}
               ${row(T.urg, escHtml(URG_LABEL[lang][req.urgencia] || ''))}
               ${row('📷', escHtml(T.fotos(nFotos)))}
