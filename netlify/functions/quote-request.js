@@ -105,7 +105,7 @@ function makeHandler(db, emailClient, { track = capture, newId = () => crypto.ra
     if (emailClient) {
       try {
         const siteUrl = process.env.SITE_URL || process.env.URL || 'https://perfilapro.es';
-        const { subject, html } = Q.buildQuoteNotifyEmail({ card, req: row, editUrl: Q.editUrlFor(card, siteUrl) });
+        const { subject, html } = Q.buildQuoteNotifyEmail({ card, req: row, editUrl: Q.editUrlFor(await Q.ensureEditToken(db, card), siteUrl) });
         await emailClient.emails.send({ from: 'PerfilaPro <hola@perfilapro.es>', to: card.email, subject, html });
       } catch (err) {
         console.error('quote-request: email al autónomo fallido:', err.message);

@@ -840,6 +840,11 @@
     }
     /* ── Peticiones de presupuesto (Fase 1 del Kit · migración 051) ── */
     .pp-req { background:#fff; border:1px solid var(--color-gris-200); border-radius:var(--pp-r-lg); padding:1.25rem; margin-bottom:1.5rem; }
+    #editPhase.pp-req-focus > :not(#peticiones):not(#editMsg) { display:none !important; }
+    #editPhase.pp-req-focus #peticiones { border:0; padding:0; margin-bottom:0; }
+    #editPhase.pp-req-focus .pp-req__title { font-size:1.6rem; }
+    .pp-req__exit { display:none; margin-top:1.25rem; width:100%; }
+    #editPhase.pp-req-focus .pp-req__exit { display:block; }
     .pp-req__head { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.35rem; }
     .pp-req__title { font-family:var(--font-serif); font-size:1.125rem; font-weight:600; margin:0; color:var(--color-tinta); }
     .pp-req__badge { background:#E5484D; color:#fff; font-size:12px; font-weight:700; border-radius:999px; padding:.1rem .55rem; }
@@ -884,10 +889,10 @@
 
       <!-- Phase 0: Slug-based send (desde el footer de la tarjeta) -->
       <div class="pp-edit-card" id="slugPhase" style="display:none">
-        <h1 class="pp-edit-card__title">Editar mi perfil</h1>
-        <p class="pp-edit-card__sub">Te enviamos el enlace de acceso.</p>
+        <h1 class="pp-edit-card__title" id="slugTitle">Editar mi perfil</h1>
+        <p class="pp-edit-card__sub" id="slugSub">Te enviamos el enlace de acceso.</p>
         <div id="slugMsg" style="display:none" class="pp-msg"></div>
-        <p style="font-size:14px;color:var(--color-gris-500);margin-bottom:1.5rem;line-height:1.6">
+        <p id="slugText" style="font-size:14px;color:var(--color-gris-500);margin-bottom:1.5rem;line-height:1.6">
           Enviaremos el enlace de edición al email con el que creaste este perfil. Sin contraseñas, sin complicaciones.
         </p>
         <button class="pp-btn pp-btn--primary pp-btn--lg pp-btn--block pp-btn--pill" id="slugSendBtn" onclick="sendLinkBySlug()">Enviar enlace de edición</button>
@@ -922,6 +927,7 @@
           <header class="pp-req__head"><h2 class="pp-req__title" id="reqTitle">Peticiones de presupuesto</h2><span class="pp-req__badge" id="reqBadge" hidden></span></header>
           <p class="pp-req__sub">Te las mandan tus clientes desde el botón «Pedir presupuesto con fotos» de tu mini web. Contesta tú directamente. Se borran solas a los 60 días.</p>
           <div id="reqList"></div>
+          <button type="button" class="pp-btn pp-btn--ghost pp-btn--pill pp-req__exit" id="reqExit">Editar mi perfil →</button>
         </section>
 
         <!-- Org branding banner — visible cuando la card pertenece a una organización (carril B2B) -->
@@ -1413,7 +1419,7 @@
       await fetch('/api/send-edit-link', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug }),
+        body: JSON.stringify(location.hash === '#peticiones' ? { slug, next: 'peticiones' } : { slug }),
       });
       showMsg(msg, 'ok', '¡Listo! Recibirás el enlace en tu email en breve. Revisa también la carpeta de spam.');
       btn.textContent = 'Enlace enviado ✓';
@@ -2151,18 +2157,34 @@
       else if (b.dataset.reqCancel) { state.confirm = null; render(); }
       else if (b.dataset.req) act(b.dataset.id, b.dataset.req, b);
     });
+    // Vista enfocada: el enlace del email (#peticiones) abre solo las peticiones,
+    // sin el formulario del perfil. «Editar mi perfil →» vuelve al editor completo.
+    var FOCUS = location.hash === '#peticiones';
+    var Q = new URLSearchParams(location.search);
+    function setFocus(on) {
+      var ep = document.getElementById('editPhase'); if (ep) ep.classList.toggle('pp-req-focus', on);
+      if (!on && location.hash === '#peticiones') history.replaceState(null, '', location.pathname + location.search);
+    }
+    if (FOCUS && Q.get('slug') && Q.get('token')) setFocus(true);
+    if (FOCUS && Q.get('slug') && !Q.get('token')) {
+      var st = document.getElementById('slugTitle'), ss = document.getElementById('slugSub'), sx = document.getElementById('slugText'), sb = document.getElementById('slugSendBtn');
+      if (st) st.textContent = 'Peticiones de presupuesto'; if (ss) ss.textContent = 'Tu enlace de acceso ha caducado.'; if (sx) sx.textContent = 'Te mandamos uno nuevo a tu email y entras directo a tus peticiones. Sin contraseñas.'; if (sb) sb.textContent = 'Enviarme el enlace';
+    }
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('#reqExit')) { setFocus(false); window.scrollTo(0, 0); }
+    });
     window.ppLoadQuoteRequests = function (slug, token) {
       state.slug = slug; state.token = token;
       fetch('/api/quote-requests?slug=' + encodeURIComponent(slug) + '&token=' + encodeURIComponent(token))
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) {
-          if (!j) return;
+          if (!j) { setFocus(false); return; }
           state.list = j.requests || [];
           var sec = document.getElementById('peticiones'); if (sec) sec.hidden = false;
           render();
-          if (location.hash === '#peticiones' && sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (FOCUS) window.scrollTo(0, 0);
         })
-        .catch(function () {});
+        .catch(function () { setFocus(false); });
     };
   })();
   </script>
