@@ -139,7 +139,20 @@ Both endpoints reuse the same `edit_token` mechanism as `edit-card` (32-byte hex
 |---|---|---|
 | `remind-expiry` | Daily at 09:00 | Sends expiry reminder emails at 30, 15, and 7 days before expiry. Marks `reminder_X_sent` to prevent duplicates. |
 | `weekly-stats` | Mondays at 09:00 | Sends Pro-plan cards a visit count summary (7-day + 30-day). Adaptive message based on traffic volume. |
+| `purge-quote-requests` | Daily at 03:30 | Kit · Fase 1 · borra las `quote_requests` (y sus fotos del bucket `QuoteRequests`) con más de 60 días y las de cuentas soft-deleted. |
 | `charge-due-enrollment-concepts` | Daily at 06:00 | CANTERA · cobra los `enrollment_charges` `scheduled` vencidos con mandato guardado (PaymentIntent off-session en la cuenta Connect del club, con application_fee). Idempotente por `idempotencyKey` por cargo. Gateado por `CANTERA_VERTICAL_ACTIVE`. |
+
+### Pedir presupuesto con fotos (Kit del Autónomo · Fase 1)
+
+Primera pieza del Kit del Autónomo: en la mini web `/c/:slug` aparece un botón «Pedir presupuesto con fotos» que lleva a `/{es,ca}/presupuesto?c=slug`. El cliente final sube hasta 4 fotos, describe el trabajo (texto o dictado del teclado), elige urgencia y deja nombre, teléfono y dirección opcional. La petición le llega al autónomo por email y la ve en su editor (`/editar#peticiones`), desde donde contesta por WhatsApp o llamada. Activación runtime con `QUOTE_REQUESTS_ACTIVE=1`; con cualquier otro valor los endpoints devuelven 410 y el botón no se pinta.
+
+- **Quién lo recibe** (`lib/quote-requests.cardAcceptsQuotes`): solo autónomos propios (`card_kind='autonomo'`), activos o free, sin `organization_id`, no `demo-*`, no ocultos (`public_card=false`) y con `email` donde avisar. El botón se oculta también en el embed de la landing.
+- **`quote-request.js`** (público): `GET ?slug=` devuelve solo nombre, oficio, zona y foto para pintar el formulario (404 si la mini web no acepta peticiones). `POST` valida (`validateQuoteRequest`: honeypot `website`, nombre, teléfono español normalizado a E.164, texto o fotos, `info_ack === true`), comprueba la firma real de cada imagen (jpeg/png/webp, ≤1 MB), sube las fotos al bucket **privado** `QuoteRequests/{slug}/{id}/{n}.{ext}`, inserta la fila y manda el email al autónomo (best-effort, sin fotos adjuntas; enlace al editor con el `edit_token` vigente o, si caducó, al editor sin token). Si falla una subida o el insert, borra las fotos ya subidas. Rate limit 5 req / 10 min / IP. Evento PostHog `quote_request_created`.
+- **`quote-requests.js`** (autónomo, auth slug + `edit_token` como `edit-card`): `GET` lista las peticiones no descartadas de los últimos 60 días con URLs firmadas de 1 h para las fotos y el texto de respuesta de WhatsApp en el idioma del cliente; las `nueva` pasan a `vista`. `POST {id, action}` con `respondida` | `nueva` | `descartada`; al descartar, las fotos se borran en el momento.
+- **Frontend**: botón en `card.js` (strings `quoteCta`/`quoteSub` en `CARD_T`); página `public/{es,ca}/presupuesto.html` (una sola plantilla, el idioma lo da `<html lang>`; el navegador reduce las fotos a 1600 px y las re-codifica en JPEG, lo que elimina el EXIF y la ubicación GPS); sección `#peticiones` en `public/{es,ca}/editar.html`, visible solo si `/api/quote-requests` responde 200.
+- **RGPD**: el autónomo es el **responsable** de los datos de su cliente y PerfilaPro el **encargado** (art. 28, encargo incluido en los términos y explicado en `privacidad.html` es/ca). Base legal: medidas precontractuales a petición del interesado (art. 6.1.b), por eso la casilla dice «He leído cómo se usarán mis datos» y no «Acepto». Conservación 60 días (`purge-quote-requests`). `export-data` incluye `peticiones_presupuesto` (sin fotos).
+- **Migración 051**: tabla `quote_requests` (`card_slug` FK con `ON DELETE/UPDATE CASCADE`, `fotos` jsonb con rutas del bucket, `estado` `nueva|vista|respondida|descartada`, `info_ack_at`), RLS on + REVOKE, y alta del bucket privado `QuoteRequests` (1 MB, solo imágenes).
+- **Reversibilidad**: borrar `QUOTE_REQUESTS_ACTIVE`. La tabla y el bucket pueden quedarse dormidos.
 
 ### Legal pages
 
@@ -680,6 +693,7 @@ POSTHOG_API_KEY       # PostHog project key — empty disables analytics
 POSTHOG_HOST          # default https://eu.i.posthog.com
 B2B_LEAD_INBOX        # email que recibe los leads del form /es/empresas y /ca/empresas
 LAUNCH_PROMO_ACTIVE   # "1" activa la promo de lanzamiento 100% bonificada
+QUOTE_REQUESTS_ACTIVE # "1" activa «Pedir presupuesto con fotos» en /c/:slug (Kit · Fase 1)
 DEMO_FUNNEL_FREE_ACTIVE # "1" activa Pro gratis para usuarios que entran a /alta vía ?via=demo-*
 WEB_FUNNEL_FREE_ACTIVE # "1" activa Pro gratis para TODA alta orgánica (wedge B2C → B2B)
 QUIPU_CLIENT_ID       # Sprint 3 — Verifactu/AEAT invoice provider
@@ -716,6 +730,9 @@ QUIPU_ENV             # Sprint 3 — sandbox | production
 | `/api/edit-card` | `edit-card` |
 | `/api/send-edit-link` | `send-edit-link` |
 | `/api/upload-avatar` | `upload-avatar` |
+| `/api/quote-request` | `quote-request` (Kit · Fase 1, público) |
+| `/api/quote-requests` | `quote-requests` (Kit · Fase 1, autónomo) |
+| `/{es,ca}/presupuesto` | (static) formulario «Pedir presupuesto con fotos» |
 | `/api/agent-auth` | `agent-auth` |
 | `/api/agent-data` | `agent-data` |
 | `/api/resend-invoice` | `resend-invoice` |
