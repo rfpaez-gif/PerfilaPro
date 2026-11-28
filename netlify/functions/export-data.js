@@ -71,11 +71,24 @@ function makeHandler(db) {
       facturas = data || [];
     }
 
+    // Peticiones de presupuesto recibidas (migración 051). Sin las fotos:
+    // son binarios en un bucket privado y caducan a los 60 días. Defensivo:
+    // si la tabla aún no existe en un entorno, la exportación sigue igual.
+    let peticiones = [];
+    try {
+      const { data } = await db
+        .from('quote_requests')
+        .select('nombre, telefono, direccion, texto, urgencia, estado, created_at')
+        .eq('card_slug', slug);
+      peticiones = data || [];
+    } catch (_) { peticiones = []; }
+
     const payload = {
       exported_at: new Date().toISOString(),
       card:        cardExport,
       visits:      visits || [],
       facturas:    facturas,
+      peticiones_presupuesto: peticiones,
     };
 
     return {

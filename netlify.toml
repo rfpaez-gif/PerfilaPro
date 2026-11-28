@@ -24,6 +24,11 @@
 [functions."purge-deleted"]
   schedule = "0 3 * * *"
 
+# Fase 1 del Kit (migración 051): borra peticiones de presupuesto y sus
+# fotos con más de 60 días, y las de cuentas dadas de baja.
+[functions."purge-quote-requests"]
+  schedule = "30 3 * * *"
+
 # Cantera · cobra los plazos vencidos del plan de pagos a medida (Fase 3).
 [functions."charge-due-enrollment-concepts"]
   schedule = "0 6 * * *"
@@ -268,6 +273,17 @@
 [[redirects]]
   from   = "/api/upload-avatar"
   to     = "/.netlify/functions/upload-avatar"
+  status = 200
+
+# «Pedir presupuesto con fotos» (Fase 1 del Kit · migración 051)
+[[redirects]]
+  from   = "/api/quote-request"
+  to     = "/.netlify/functions/quote-request"
+  status = 200
+
+[[redirects]]
+  from   = "/api/quote-requests"
+  to     = "/.netlify/functions/quote-requests"
   status = 200
 
 [[redirects]]

@@ -1,6 +1,7 @@
 const { createClient } = require('@supabase/supabase-js');
 const { buildQrSvg } = require('./lib/qr-svg.js');
 const { isValidHex, isSafeLogoUrl, getOrgById } = require('./lib/org-utils');
+const { isQuoteActive, cardAcceptsQuotes } = require('./lib/quote-requests');
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -33,6 +34,8 @@ const CARD_T = {
     notFoundBody: 'Este perfil no existe o no está activo.',
     metaProfile: 'Perfil profesional',
     waMessage: 'Hola, he visto tu perfil en PerfilaPro y me interesa contactarte.',
+    quoteCta: 'Pedir presupuesto con fotos',
+    quoteSub: 'Sin llamar: cuéntalo y manda fotos',
     waLabel: 'WhatsApp',
     callLabel: 'Llamar',
     visits30: (n) => `${n} visitas &middot; 30 d&iacute;as`,
@@ -68,6 +71,8 @@ const CARD_T = {
     notFoundBody: 'Aquest perfil no existeix o no està actiu.',
     metaProfile: 'Perfil professional',
     waMessage: 'Hola, he vist el teu perfil a PerfilaPro i m’interessa contactar-te.',
+    quoteCta: 'Demanar pressupost amb fotos',
+    quoteSub: 'Sense trucar: explica-ho i envia fotos',
     waLabel: 'WhatsApp',
     callLabel: 'Trucar',
     visits30: (n) => `${n} visites &middot; 30 dies`,
@@ -200,6 +205,11 @@ exports.handler = async (event) => {
   // sorpresa al click es el teaching moment ('aquí estaría tu WhatsApp si
   // tuvieras tu card'). El query param via=demo-wa permite medir qué CTA
   // convierte más (vs via=demo-pill).
+  // «Pedir presupuesto con fotos» (Fase 1 del Kit · migración 051). Solo
+  // autónomos propios con email donde avisar; nunca en cards demo-*, de
+  // organizaciones ni en el embed de la landing. Gate QUOTE_REQUESTS_ACTIVE.
+  const showQuote = isQuoteActive() && !isDemo && !isIframeEmbed && cardAcceptsQuotes(data);
+
   const waUrl = isExampleCard
     ? `/${idioma}/alta?via=demo-wa`
     : (!isDemo && data.whatsapp
@@ -354,6 +364,10 @@ exports.handler = async (event) => {
     .pp-cta--wa:hover{background:var(--pp-wa-deep)}
     .pp-cta--call{background:var(--color-crema);color:var(--color-tinta);border:1.5px solid var(--color-gris-200);font-size:.875rem;padding:.9375rem 1.125rem}
     .pp-cta--call:hover{background:var(--color-verde-light)}
+    .pp-cta--quote{display:flex;width:100%;background:var(--color-tinta);color:#fff;font-size:1rem;flex-direction:column;gap:.1rem;margin-bottom:.625rem;line-height:1.2}
+    .pp-cta--quote .pp-cta__row{display:inline-flex;align-items:center;gap:.5rem}
+    .pp-cta--quote small{font-weight:500;font-size:.75rem;opacity:.8}
+    .pp-cta--quote:hover{opacity:.92}
     .pp-utils{display:flex;align-items:center;justify-content:center;gap:.5rem}
     .pp-icon-btn{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--color-gris-200);background:#FFFFFF;cursor:pointer;text-decoration:none;transition:background .15s;-webkit-tap-highlight-color:transparent;flex-shrink:0;color:var(--color-gris-500)}
     .pp-icon-btn:hover{background:var(--color-crema)}
@@ -441,6 +455,10 @@ exports.handler = async (event) => {
       </div>` : ''}
       ${data.descripcion ? `<p class="pp-card__desc">${esc(data.descripcion)}</p>` : ''}
       ${serviciosHTML ? `<div class="pp-svc-list">${serviciosHTML}</div>` : ''}
+      ${showQuote ? `<a href="/${idioma}/presupuesto?c=${encodeURIComponent(data.slug)}" class="pp-cta pp-cta--quote" data-pp-quote>
+        <span class="pp-cta__row"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>${T.quoteCta}</span>
+        <small>${T.quoteSub}</small>
+      </a>` : ''}
       ${(waUrl || data.telefono) ? `<div class="pp-cta-group${hasBothCtas ? ' pp-cta-group--dual' : ''}">
         ${waUrl ? `<a href="${waUrl}"${isExampleCard ? '' : ' target="_blank" rel="noopener"'} class="pp-cta pp-cta--wa">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347zM12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.535 5.858L0 24l6.335-1.652A11.954 11.954 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/></svg>

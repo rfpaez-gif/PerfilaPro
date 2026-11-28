@@ -838,6 +838,29 @@
       margin: .35rem 0 0;
       font-style: italic;
     }
+    /* ── Peticiones de presupuesto (Fase 1 del Kit · migración 051) ── */
+    .pp-req { background:#fff; border:1px solid var(--color-gris-200); border-radius:var(--pp-r-lg); padding:1.25rem; margin-bottom:1.5rem; }
+    .pp-req__head { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.35rem; }
+    .pp-req__title { font-family:var(--font-serif); font-size:1.125rem; font-weight:600; margin:0; color:var(--color-tinta); }
+    .pp-req__badge { background:#E5484D; color:#fff; font-size:12px; font-weight:700; border-radius:999px; padding:.1rem .55rem; }
+    .pp-req__sub { margin:0 0 1rem; font-size:13px; color:var(--color-gris-500); }
+    .pp-req__item { border-top:1px solid var(--color-gris-200); padding:1rem 0; display:grid; gap:.5rem; }
+    .pp-req__item:first-child { border-top:0; padding-top:0; }
+    .pp-req__top { display:flex; justify-content:space-between; gap:.5rem; align-items:baseline; flex-wrap:wrap; }
+    .pp-req__who { font-weight:700; font-size:15px; }
+    .pp-req__meta { font-size:12.5px; color:var(--color-gris-500); }
+    .pp-req__new { display:inline-block; background:var(--color-verde-light); color:#00744A; font-size:11px; font-weight:700; border-radius:999px; padding:.05rem .5rem; margin-left:.35rem; }
+    .pp-req__done { display:inline-block; background:#E8EDF5; color:var(--color-tinta); font-size:11px; font-weight:700; border-radius:999px; padding:.05rem .5rem; margin-left:.35rem; }
+    .pp-req__text { margin:0; background:var(--color-piedra); border-radius:10px; padding:.65rem .8rem; font-size:14.5px; white-space:pre-wrap; }
+    .pp-req__photos { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+    .pp-req__photos a { display:block; aspect-ratio:1; border-radius:8px; overflow:hidden; background:var(--color-piedra); }
+    .pp-req__photos img { width:100%; height:100%; object-fit:cover; display:block; }
+    .pp-req__actions { display:flex; flex-wrap:wrap; gap:.4rem; }
+    .pp-req__btn { display:inline-flex; align-items:center; justify-content:center; gap:.35rem; min-height:42px; padding:.5rem .9rem; border-radius:999px; border:1px solid var(--color-gris-200); background:#fff; color:var(--color-tinta); font:600 13.5px var(--font-sans); text-decoration:none; cursor:pointer; }
+    .pp-req__btn--wa { background:#25D366; border-color:#25D366; color:#fff; }
+    .pp-req__btn--danger { color:#B42328; }
+    .pp-req__empty { margin:0; font-size:14px; color:var(--color-gris-500); }
+    @media (max-width:380px) { .pp-req__photos { grid-template-columns:repeat(2,minmax(0,1fr)); } }
   </style>
   <script src="/js/posthog-init.js" defer></script>
   <script src="/js/privacy-banner.js" defer></script>
@@ -891,6 +914,15 @@
         <h1 class="pp-edit-card__title">Editar el meu perfil</h1>
         <p class="pp-edit-card__sub" id="editSubtitle">Actualitza les teves dades professionals.</p>
         <div id="editMsg" style="display:none" class="pp-msg"></div>
+
+        <!-- Peticions de pressupost (Fase 1 del Kit · migració 051). Només
+             visible amb QUOTE_REQUESTS_ACTIVE=1: si /api/quote-requests no
+             respon 200, la secció queda amagada. -->
+        <section id="peticiones" class="pp-req" hidden aria-labelledby="reqTitle">
+          <header class="pp-req__head"><h2 class="pp-req__title" id="reqTitle">Peticions de pressupost</h2><span class="pp-req__badge" id="reqBadge" hidden></span></header>
+          <p class="pp-req__sub">Te les envien els teus clients des del botó «Demanar pressupost amb fotos» de la teva mini web. Respon tu directament. S’esborren soles als 60 dies.</p>
+          <div id="reqList"></div>
+        </section>
 
         <!-- Org branding banner — visible quan la card pertany a una organització (carril B2B) -->
         <div id="orgBanner" style="display:none;align-items:center;gap:14px;padding:14px 18px;border-radius:12px;border:1px solid #E5E7EB;background:#fff;margin-bottom:1.25rem;border-left-width:6px">
@@ -1456,6 +1488,7 @@
       try { localStorage.setItem('pp_owner_' + slug, token); } catch (_) {}
       document.getElementById('emailPhase').style.display = 'none';
       document.getElementById('editPhase').style.display = '';
+      if (window.ppLoadQuoteRequests) window.ppLoadQuoteRequests(slug, token);
       document.getElementById('editSubtitle').textContent = card.nombre || 'Actualitza les teves dades';
       document.getElementById('nombre').value = card.nombre || '';
       const slugHintEl = document.getElementById('nombreSlugHint');
@@ -2037,5 +2070,89 @@
   }
 </script>
   <script src="/js/lang-switcher.js" defer></script>
+
+  <script>
+  // Peticiones de presupuesto (Fase 1 del Kit · migración 051).
+  (function () {
+    'use strict';
+    var L = document.documentElement.lang === 'ca' ? 'ca' : 'es';
+    var T = {
+      es: { urg: { urgente: 'Urgente', semana: 'Esta semana', sin_prisa: 'Cuando se pueda' }, nueva: 'Nueva', hecha: 'Contestada',
+            wa: 'Contestar por WhatsApp', call: 'Llamar', done: 'Ya la he contestado', undone: 'Marcar como pendiente', discard: 'Descartar',
+            confirm: '¿Descartar? Se borran sus fotos.', yes: 'Sí, descartar', no: 'Cancelar', fotos: 'Fotos del cliente',
+            empty: 'Aún no tienes peticiones. Cuando un cliente pulse «Pedir presupuesto con fotos» en tu mini web, aparecerá aquí y te llegará un email.',
+            err: 'No se ha podido guardar. Vuelve a probar.', ago: function (d) { return d === 0 ? 'hoy' : d === 1 ? 'ayer' : 'hace ' + d + ' días'; } },
+      ca: { urg: { urgente: 'Urgent', semana: 'Aquesta setmana', sin_prisa: 'Quan es pugui' }, nueva: 'Nova', hecha: 'Resposta',
+            wa: 'Respondre per WhatsApp', call: 'Trucar', done: 'Ja l’he resposta', undone: 'Marcar com a pendent', discard: 'Descartar',
+            confirm: 'Descartar-la? S’esborren les fotos.', yes: 'Sí, descartar', no: 'Cancel·lar', fotos: 'Fotos del client',
+            empty: 'Encara no tens peticions. Quan un client premi «Demanar pressupost amb fotos» a la teva mini web, apareixerà aquí i et arribarà un email.',
+            err: 'No s’ha pogut desar. Torna-ho a provar.', ago: function (d) { return d === 0 ? 'avui' : d === 1 ? 'ahir' : 'fa ' + d + ' dies'; } }
+    }[L];
+    var state = { slug: '', token: '', list: [], confirm: null };
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function days(iso) { return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 864e5)); }
+    function fmtTel(t) { var d = String(t || '').replace(/\D/g, ''); if (d.length === 11 && d.indexOf('34') === 0) d = d.slice(2); return d.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4'); }
+    function safeUrl(u) { return /^https:\/\//.test(String(u)) ? u : ''; }
+    function render() {
+      var box = document.getElementById('reqList'), badge = document.getElementById('reqBadge');
+      if (!box) return;
+      var nuevas = state.list.filter(function (r) { return r.nueva; }).length;
+      if (badge) { badge.hidden = !nuevas; badge.textContent = nuevas; }
+      if (!state.list.length) { box.innerHTML = '<p class="pp-req__empty">' + esc(T.empty) + '</p>'; return; }
+      box.innerHTML = state.list.map(function (r) {
+        var tel = String(r.telefono || '').replace(/\D/g, '');
+        var photos = (r.fotos || []).map(safeUrl).filter(Boolean);
+        var actions = state.confirm === r.id
+          ? '<span class="pp-req__meta" style="align-self:center">' + esc(T.confirm) + '</span><button type="button" class="pp-req__btn pp-req__btn--danger" data-req="descartada" data-id="' + esc(r.id) + '">' + esc(T.yes) + '</button><button type="button" class="pp-req__btn" data-req-cancel="1">' + esc(T.no) + '</button>'
+          : '<a class="pp-req__btn pp-req__btn--wa" href="https://wa.me/' + esc(tel) + '?text=' + encodeURIComponent(r.wa_text || '') + '" target="_blank" rel="noopener">' + esc(T.wa) + '</a>' +
+            '<a class="pp-req__btn" href="tel:+' + esc(tel) + '">' + esc(T.call) + ' · ' + esc(fmtTel(tel)) + '</a>' +
+            (r.estado === 'respondida'
+              ? '<button type="button" class="pp-req__btn" data-req="nueva" data-id="' + esc(r.id) + '">' + esc(T.undone) + '</button>'
+              : '<button type="button" class="pp-req__btn" data-req="respondida" data-id="' + esc(r.id) + '">' + esc(T.done) + '</button>') +
+            '<button type="button" class="pp-req__btn pp-req__btn--danger" data-req-ask="' + esc(r.id) + '">' + esc(T.discard) + '</button>';
+        return '<article class="pp-req__item">' +
+          '<div class="pp-req__top"><span class="pp-req__who">' + esc(r.nombre) +
+            (r.nueva ? '<span class="pp-req__new">' + esc(T.nueva) + '</span>' : '') +
+            (r.estado === 'respondida' ? '<span class="pp-req__done">' + esc(T.hecha) + '</span>' : '') + '</span>' +
+            '<span class="pp-req__meta">' + esc(T.ago(days(r.created_at))) + ' · ' + esc(T.urg[r.urgencia] || '') + '</span></div>' +
+          (r.texto ? '<p class="pp-req__text">' + esc(r.texto) + '</p>' : '') +
+          (r.direccion ? '<span class="pp-req__meta">📍 ' + esc(r.direccion) + '</span>' : '') +
+          (photos.length ? '<div class="pp-req__photos" aria-label="' + esc(T.fotos) + '">' + photos.map(function (u, i) { return '<a href="' + esc(u) + '" target="_blank" rel="noopener"><img src="' + esc(u) + '" alt="Foto ' + (i + 1) + '" loading="lazy"></a>'; }).join('') + '</div>' : '') +
+          '<div class="pp-req__actions">' + actions + '</div></article>';
+      }).join('');
+    }
+    function act(id, action, btn) {
+      if (btn) btn.disabled = true;
+      fetch('/api/quote-requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: state.slug, token: state.token, id: id, action: action }) })
+        .then(function (r) { if (!r.ok) throw new Error('x'); return r.json(); })
+        .then(function () {
+          state.confirm = null;
+          if (action === 'descartada') state.list = state.list.filter(function (r) { return r.id !== id; });
+          else state.list.forEach(function (r) { if (r.id === id) { r.estado = action; r.nueva = false; } });
+          render();
+        })
+        .catch(function () { if (btn) btn.disabled = false; alert(T.err); });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('#peticiones button'); if (!b) return;
+      if (b.dataset.reqAsk) { state.confirm = b.dataset.reqAsk; render(); }
+      else if (b.dataset.reqCancel) { state.confirm = null; render(); }
+      else if (b.dataset.req) act(b.dataset.id, b.dataset.req, b);
+    });
+    window.ppLoadQuoteRequests = function (slug, token) {
+      state.slug = slug; state.token = token;
+      fetch('/api/quote-requests?slug=' + encodeURIComponent(slug) + '&token=' + encodeURIComponent(token))
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (!j) return;
+          state.list = j.requests || [];
+          var sec = document.getElementById('peticiones'); if (sec) sec.hidden = false;
+          render();
+          if (location.hash === '#peticiones' && sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        })
+        .catch(function () {});
+    };
+  })();
+  </script>
 </body>
 </html>
