@@ -1,0 +1,65 @@
+/* Alta exprés en el hero de la landing (es/ca). Lógica en /js/quick-signup.js. */
+.pp-qs {
+  background: #fff;
+  border: 1px solid var(--color-gris-200);
+  border-radius: var(--pp-r-lg, 18px);
+  box-shadow: 0 12px 32px rgba(10, 31, 68, .08);
+  padding: 1.25rem 1.25rem 1rem;
+  margin-top: 1.5rem;
+  max-width: 460px;
+  scroll-margin-top: 90px;
+}
+.pp-qs__title { font-family: var(--font-display, Georgia, serif); font-size: 1.35rem; color: var(--color-tinta, #0A1F44); margin: 0 0 .15rem; }
+.pp-qs__count { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--color-verde-dark, #15803D); margin: 0 0 .85rem; }
+.pp-qs__label { display: block; font-size: 14px; font-weight: 600; color: var(--color-tinta, #0A1F44); margin: .75rem 0 .35rem; }
+.pp-qs__label:first-of-type { margin-top: 0; }
+.pp-qs__hint { font-size: 12.5px; color: var(--color-gris-500); margin: .3rem 0 0; }
+.pp-qs .pp-input { font-size: 16px; }              /* 16px: iOS no hace zoom al enfocar */
+.pp-qs__row { display: grid; grid-template-columns: 1.4fr 1fr; gap: .6rem; }
+.pp-qs__row .pp-qs__label { margin-top: .75rem; }
+.pp-qs__cta { margin-top: 1rem; }
+.pp-qs__back { background: none; border: 0; color: var(--color-gris-500); font-size: 14px; padding: .6rem 0 0; cursor: pointer; }
+.pp-qs__err { background: #FEF2F2; color: #991B1B; border-radius: 10px; padding: .6rem .8rem; font-size: 14px; margin-top: .85rem; }
+.pp-qs__micro { font-size: 12.5px; color: var(--color-gris-500); margin: .85rem 0 0; text-align: center; }
+.pp-qs__micro a { color: inherit; }
+.pp-qs__alt { display: block; text-align: center; font-size: 13.5px; font-weight: 600; color: var(--color-verde-dark, #15803D); margin-top: .5rem; text-decoration: none; }
+
+/* Mini vista previa dentro del formulario (en móvil no se ve la tarjeta grande) */
+.pp-qs__pv { display: flex; align-items: center; gap: .7rem; background: #F6F8FA; border-radius: 12px; padding: .65rem .8rem; margin-bottom: 1rem; }
+.pp-qs__pv-av { width: 40px; height: 40px; border-radius: 50%; background: var(--color-tinta, #0A1F44); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+.pp-qs__pv-txt { min-width: 0; line-height: 1.25; }
+.pp-qs__pv-name { display: block; font-weight: 700; color: var(--color-tinta, #0A1F44); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-qs__pv-url { display: block; font-size: 12.5px; color: var(--color-gris-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-qs__pv-url strong { color: var(--color-verde-dark, #15803D); }
+.pp-qs__pv.is-empty .pp-qs__pv-name { color: var(--color-gris-500); font-weight: 600; }
+
+/* Autocompletado de oficio */
+.pp-qs__ac { position: relative; }
+.pp-qs__list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; background: #fff; border: 1px solid var(--color-gris-200); border-radius: 12px; box-shadow: 0 10px 24px rgba(10, 31, 68, .12); list-style: none; margin: 0; padding: .3rem; max-height: 260px; overflow-y: auto; }
+.pp-qs__opt { padding: .6rem .7rem; border-radius: 8px; cursor: pointer; font-size: 15px; color: var(--color-tinta, #0A1F44); }
+.pp-qs__opt:hover, .pp-qs__opt.is-active { background: #EEF7F1; }
+
+/* Hecho */
+.pp-qs__done { text-align: center; padding: .5rem 0 .25rem; }
+.pp-qs__done-ico { font-size: 2.2rem; line-height: 1; }
+.pp-qs__done h3 { font-family: var(--font-display, Georgia, serif); font-size: 1.35rem; color: var(--color-tinta, #0A1F44); margin: .5rem 0 .35rem; }
+.pp-qs__done p { color: var(--color-gris-600, #4B5563); font-size: 15px; margin: 0 0 1rem; }
+.pp-qs__done-url { display: block; font-weight: 700; color: var(--color-verde-dark, #15803D); word-break: break-all; margin-bottom: 1rem; }
+.pp-qs__done .pp-btn + .pp-btn { margin-top: .6rem; }
+
+@media (min-width: 861px) {
+  .pp-qs__pv { display: none; }   /* en escritorio la tarjeta grande de la derecha hace de vista previa */
+}
+@media (max-width: 860px) {
+  .pp-qs { max-width: none; }
+}
+
+/* [hidden] tiene que ganar a los display de arriba (pv, alt, micro) */
+.pp-qs [hidden] { display: none !important; }
+
+/* Móvil: el formulario entra en la primera pantalla. El subtítulo largo
+   del hero se oculta; el h1 y la tarjeta del formulario cuentan lo mismo. */
+@media (max-width: 600px) {
+  .pp-hero__sub { display: none; }
+  .pp-qs { margin-top: 1rem; }
+}

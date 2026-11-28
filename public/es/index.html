@@ -15,6 +15,7 @@
   <meta name="description" content="Tu mini web profesional con URL propia, QR descargable y WhatsApp directo. Gratis para autónomos. Para equipos, hablamos. Furgo, escaparate, mostrador. En 2 minutos.">
   <link rel="stylesheet" href="/styles/fonts.css">
   <link rel="stylesheet" href="/styles/brand.css">
+  <link rel="stylesheet" href="/styles/quick-signup.css">
   <style>
     /* ── Hero badges "Sin cuenta · Sin diseñador · Sin hosting" ─── */
     .pp-hero-badges {
@@ -531,7 +532,7 @@
       </ul>
       <div class="pp-nav__actions">
         <a href="/es/empresas" style="font-size:13px;font-weight:600;color:var(--color-gris-500,#6B7280);text-decoration:none">Tengo equipo →</a>
-        <a href="/es/alta" class="pp-btn pp-btn--primary pp-btn--sm pp-btn--pill">Crear mi perfil</a>
+        <a href="#alta" class="pp-btn pp-btn--primary pp-btn--sm pp-btn--pill">Crear mi perfil</a>
       </div>
     </nav>
   </div>
@@ -557,42 +558,66 @@
           Una página, un QR, tu WhatsApp. Listo en 2 minutos. La mini web que trabaja por ti — pégala en tu furgo, tu escaparate o tu casco y te encuentran sin que muevas un dedo.
         </p>
 
-        <div class="pp-hero-badges pp-reveal is-in">
-          <span class="pp-hero-badge">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-            Sin cuenta
-          </span>
-          <span class="pp-hero-badge">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-            Sin diseñador
-          </span>
-          <span class="pp-hero-badge">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-            Sin hosting
-          </span>
-        </div>
-
-        <div class="pp-hero__actions pp-reveal is-in">
-          <a href="/es/alta" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Crear mi mini web gratis</a>
-          <a href="#anatomia" class="pp-btn pp-btn--secondary pp-btn--lg pp-btn--pill">Ver una en vivo →</a>
-        </div>
-        <p class="pp-hero__micro">Gratis para autónomos. Sin tarjeta de crédito, sin trampa.</p>
+        <form class="pp-qs pp-reveal is-in" id="alta" data-qs novalidate autocomplete="on">
+          <p class="pp-qs__title" data-qs-hide-on-done>Crea tu mini web gratis</p>
+          <div class="pp-qs__pv is-empty" aria-hidden="true" data-qs-hide-on-done>
+            <span class="pp-qs__pv-av" data-qs-initial>?</span>
+            <span class="pp-qs__pv-txt"><span class="pp-qs__pv-name" data-qs-name>Tu nombre</span><span class="pp-qs__pv-url">perfilapro.es/c/<strong data-qs-slug>tu-nombre</strong></span></span>
+          </div>
+          <div data-qs-step="1">
+            <p class="pp-qs__count">Paso 1 de 2</p>
+            <label class="pp-qs__label" for="qsNombre">¿Cómo te llamas?</label>
+            <input class="pp-input" id="qsNombre" name="name" autocomplete="name" placeholder="Ej. Paco Martínez" maxlength="80" enterkeyhint="next">
+            <label class="pp-qs__label" for="qsOficio">¿A qué te dedicas?</label>
+            <div class="pp-qs__ac">
+              <input class="pp-input" id="qsOficio" name="oficio" autocomplete="off" placeholder="Ej. fontanero, peluquera, electricista" maxlength="100" enterkeyhint="next" role="combobox" aria-controls="qsList" aria-autocomplete="list">
+              <ul class="pp-qs__list" id="qsList" role="listbox" hidden></ul>
+            </div>
+            <button type="button" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill pp-btn--block pp-qs__cta" data-qs-next>Continuar →</button>
+          </div>
+          <div data-qs-step="2" hidden>
+            <p class="pp-qs__count">Paso 2 de 2 · Para que te contacten</p>
+            <div class="pp-qs__row">
+              <div><label class="pp-qs__label" for="qsWa">WhatsApp</label>
+                <input class="pp-input" id="qsWa" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="600 123 456" maxlength="16"></div>
+              <div><label class="pp-qs__label" for="qsCp">Código postal</label>
+                <input class="pp-input" id="qsCp" name="postal-code" inputmode="numeric" autocomplete="postal-code" placeholder="03300" maxlength="5"></div>
+            </div>
+            <label class="pp-qs__label" for="qsEmail">Email</label>
+            <input class="pp-input" id="qsEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="tu@email.com" maxlength="120" enterkeyhint="go">
+            <p class="pp-qs__hint">Ahí te mandamos el enlace para editarla. Sin contraseñas.</p>
+            <button type="submit" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill pp-btn--block pp-qs__cta">Crear mi mini web gratis</button>
+            <button type="button" class="pp-qs__back" data-qs-back>← Atrás</button>
+            <p class="pp-qs__micro">Al crearla aceptas los <a href="/es/terminos">Términos</a> y la <a href="/es/privacidad">Privacidad</a>.</p>
+          </div>
+          <div class="pp-qs__err" role="alert" hidden></div>
+          <div class="pp-qs__done" hidden>
+            <div class="pp-qs__done-ico" aria-hidden="true">🎉</div>
+            <h3>¡Ya tienes tu mini web!</h3>
+            <a class="pp-qs__done-url" data-qs-done-url href="#" target="_blank" rel="noopener"></a>
+            <p>Te hemos mandado un email con el enlace para editarla.</p>
+            <a class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill pp-btn--block" data-qs-done-edit href="#">Añadir foto y servicios →</a>
+            <a class="pp-btn pp-btn--secondary pp-btn--lg pp-btn--pill pp-btn--block" data-qs-done-view href="#" target="_blank" rel="noopener">Ver mi mini web</a>
+          </div>
+          <p class="pp-qs__micro" data-qs-hide-on-done>Sin tarjeta · Sin cuenta · La foto y los servicios, después.</p>
+          <a class="pp-qs__alt" href="/es/alta" data-qs-hide-on-done>Prefiero el alta paso a paso →</a>
+        </form>
       </div>
 
       <!-- Right: profile card preview -->
       <div class="pp-hero__visual pp-reveal is-in" aria-hidden="true">
         <div class="pp-profile-card">
           <div class="pp-profile-card__top">
-            <div class="pp-avatar pp-avatar--xl">M</div>
+            <div class="pp-avatar pp-avatar--xl" data-qs-avatar>M</div>
             <div>
-              <p class="pp-profile-card__name">María Cano</p>
-              <p class="pp-profile-card__sub">Fisioterapeuta · Zaragoza</p>
+              <p class="pp-profile-card__name" data-qs-name>María Cano</p>
+              <p class="pp-profile-card__sub" data-qs-job>Fisioterapeuta · Zaragoza</p>
             </div>
           </div>
-          <div class="pp-profile-card__bio">
+          <div class="pp-profile-card__bio" data-qs-hide-on-type>
             Rehabilitación deportiva y dolor crónico. Consulta en centro y a domicilio.
           </div>
-          <div class="pp-profile-card__role">
+          <div class="pp-profile-card__role" data-qs-hide-on-type>
             <span>Fisioterapia</span>
             <span class="pp-profile-card__role-badge">Pro</span>
           </div>
@@ -605,7 +630,7 @@
           </div>
           <div class="pp-profile-card__meta">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            <span>perfilapro.es/c/<strong>tu-nombre</strong></span>
+            <span>perfilapro.es/c/<strong data-qs-slug>tu-nombre</strong></span>
           </div>
         </div>
       </div>
@@ -868,7 +893,7 @@
 
     <div class="pp-roles__foot">
       <p class="pp-roles__foot-note">¿No te ves en ninguno? Hay un campo libre para escribir tu oficio en cualquier momento.</p>
-      <a href="/es/alta" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Empezar mi alta gratis →</a>
+      <a href="#alta" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Empezar mi alta gratis →</a>
     </div>
   </div>
 </section>
@@ -1008,7 +1033,7 @@
     </div>
 
     <div style="text-align:center;margin-top:var(--pp-s-12)">
-      <a href="/es/alta" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Crear mi mini web gratis</a>
+      <a href="#alta" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Crear mi mini web gratis</a>
       <p style="font-size:13px;color:var(--color-gris-500);margin-top:var(--pp-s-3)">Sin tarjeta de crédito. Sin permanencias. ¿Tienes un equipo? <a href="/es/empresas" style="color:inherit;text-decoration:underline">Hablemos</a>.</p>
     </div>
   </div>
@@ -1067,6 +1092,7 @@
   document.querySelectorAll('.pp-reveal').forEach(function (el) { io.observe(el); });
 </script>
 
+  <script src="/js/quick-signup.js" defer></script>
   <script src="/js/lang-switcher.js" defer></script>
 </body>
 </html>
