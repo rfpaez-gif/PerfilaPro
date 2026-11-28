@@ -113,6 +113,12 @@ describe('send-edit-link handler', () => {
     expect(diffDays).toBeLessThan(7.1);
   });
 
+  it("next='peticiones' lleva el enlace a la vista de peticiones", async () => {
+    mockSingle.mockResolvedValue({ data: { ...baseCard, email: 'ana@example.com' }, error: null });
+    await handler(buildEvent({ body: { slug: 'ana-electricista', next: 'peticiones' } }));
+    expect(mockEmailSend.mock.calls[0][0].html).toMatch(/editar\?slug=ana-electricista&(amp;)?token=[0-9a-f]{64}#peticiones/);
+  });
+
   it('devuelve 200 aunque el email no exista (previene enumeración)', async () => {
     mockSingle.mockResolvedValue({ data: null, error: { message: 'not found' } });
     const res = await handler(buildEvent({ body: { email: 'noexiste@test.com' } }));

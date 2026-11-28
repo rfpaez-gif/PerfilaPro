@@ -11,12 +11,13 @@ const CARD = {
 };
 
 function fakeDb({ card = CARD, insertError = null, uploadError = null } = {}) {
-  const calls = { inserts: [], uploads: [], removes: [] };
+  const calls = { inserts: [], uploads: [], removes: [], updates: [] };
   const builder = (table) => {
     const b = {};
     ['select', 'eq', 'is', 'in'].forEach(m => { b[m] = vi.fn(() => b); });
     b.maybeSingle = vi.fn(async () => ({ data: table === 'cards' ? card : null, error: null }));
     b.insert = vi.fn(async (row) => { calls.inserts.push({ table, row }); return { error: insertError }; });
+    b.update = vi.fn((patch) => ({ eq: vi.fn(async (col, val) => { calls.updates.push({ table, patch, col, val }); return { error: null }; }) }));
     return b;
   };
   const bucket = {
@@ -84,6 +85,24 @@ describe('quote-request', () => {
     expect(msg.to).toBe('mohamed@example.com');
     expect(msg.subject).toBe('Marisa te pide presupuesto');
     expect(msg.html).toContain('editar?slug=mohamed-alami&amp;token=tok123#peticiones');
+  });
+
+  it('token caducado: genera uno nuevo para que el enlace del email abra las peticiones sin pedir acceso', async () => {
+    const { db, calls } = fakeDb({ card: Object.assign({}, CARD, { edit_token: 'viejo', edit_token_expires_at: '2000-01-01T00:00:00Z' }) });
+    const res = await makeHandler(db, email, { track, newId: () => 'req-1' })(post(okBody()));
+    expect(res.statusCode).toBe(200);
+    expect(calls.updates).toHaveLength(1);
+    const { patch, col, val } = calls.updates[0];
+    expect([calls.updates[0].table, col, val]).toEqual(['cards', 'slug', 'mohamed-alami']);
+    expect(patch.edit_token).toMatch(/^[0-9a-f]{64}$/);
+    expect(new Date(patch.edit_token_expires_at).getTime()).toBeGreaterThan(Date.now() + 6 * 864e5);
+    expect(email.emails.send.mock.calls[0][0].html).toContain('token=' + patch.edit_token + '#peticiones');
+  });
+
+  it('token vigente: no lo rota', async () => {
+    const { db, calls } = fakeDb();
+    await makeHandler(db, email, { track, newId: () => 'req-1' })(post(okBody()));
+    expect(calls.updates).toHaveLength(0);
   });
 
   it('honeypot: responde 200 pero no guarda nada', async () => {

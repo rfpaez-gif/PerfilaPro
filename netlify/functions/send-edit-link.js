@@ -116,7 +116,9 @@ function makeHandler(db, emailClient) {
 
       const siteUrl = process.env.URL || process.env.SITE_URL || 'https://perfilapro.es';
       const lang    = card.idioma === 'ca' ? 'ca' : 'es';
-      const editUrl = `${siteUrl}/${lang}/editar?slug=${card.slug}&token=${token}`;
+      // next='peticiones': el enlace vuelve a la vista de peticiones de presupuesto.
+      const hash    = body.next === 'peticiones' ? '#peticiones' : '';
+      const editUrl = `${siteUrl}/${lang}/editar?slug=${card.slug}&token=${token}${hash}`;
       const T       = EDIT_LINK_STRINGS[lang];
       const firstName = (card.nombre || '').split(' ')[0];
 

@@ -199,10 +199,27 @@ function buildQuoteNotifyEmail({ card, req, editUrl }) {
 
 function editUrlFor(card, siteUrl) {
   const lang = card.idioma === 'ca' ? 'ca' : 'es';
-  const tokenOk = card.edit_token && (!card.edit_token_expires_at || new Date(card.edit_token_expires_at) > new Date());
+  const tokenOk = tokenIsValid(card);
   return tokenOk
     ? `${siteUrl}/${lang}/editar?slug=${encodeURIComponent(card.slug)}&token=${encodeURIComponent(card.edit_token)}#peticiones`
     : `${siteUrl}/${lang}/editar?slug=${encodeURIComponent(card.slug)}#peticiones`;
+}
+
+// El email de aviso tiene que abrir las peticiones de un toque. Si el
+// edit_token del autónomo ha caducado, se genera uno nuevo (7 días, igual que
+// send-edit-link): va al mismo buzón del dueño, así que no abre nada nuevo.
+// Solo rota si está caducado o falta, para no invalidar un enlace en uso.
+const TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+function tokenIsValid(card, now = new Date()) {
+  return !!card.edit_token && (!card.edit_token_expires_at || new Date(card.edit_token_expires_at) > now);
+}
+async function ensureEditToken(db, card, now = new Date()) {
+  if (tokenIsValid(card, now)) return card;
+  const token = require('crypto').randomBytes(32).toString('hex');
+  const expires = new Date(now.getTime() + TOKEN_TTL_MS).toISOString();
+  const { error } = await db.from('cards').update({ edit_token: token, edit_token_expires_at: expires }).eq('slug', card.slug);
+  if (error) return card;
+  return Object.assign({}, card, { edit_token: token, edit_token_expires_at: expires });
 }
 
 function retentionCutoff(now = new Date()) {
@@ -218,5 +235,5 @@ const json = (statusCode, obj, headers = {}) => ({
 module.exports = {
   BUCKET, RETENTION_DAYS, MAX_FOTOS, MAX_FOTO_BYTES, URGENCIAS, ESTADOS,
   isQuoteActive, cardAcceptsQuotes, validateQuoteRequest, sniffImage, fotoPath,
-  buildQuoteNotifyEmail, waReplyText, editUrlFor, retentionCutoff, json, URG_LABEL,
+  buildQuoteNotifyEmail, waReplyText, editUrlFor, ensureEditToken, retentionCutoff, json, URG_LABEL,
 };

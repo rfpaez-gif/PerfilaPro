@@ -840,6 +840,11 @@
     }
     /* ── Peticiones de presupuesto (Fase 1 del Kit · migración 051) ── */
     .pp-req { background:#fff; border:1px solid var(--color-gris-200); border-radius:var(--pp-r-lg); padding:1.25rem; margin-bottom:1.5rem; }
+    #editPhase.pp-req-focus > :not(#peticiones):not(#editMsg) { display:none !important; }
+    #editPhase.pp-req-focus #peticiones { border:0; padding:0; margin-bottom:0; }
+    #editPhase.pp-req-focus .pp-req__title { font-size:1.6rem; }
+    .pp-req__exit { display:none; margin-top:1.25rem; width:100%; }
+    #editPhase.pp-req-focus .pp-req__exit { display:block; }
     .pp-req__head { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.35rem; }
     .pp-req__title { font-family:var(--font-serif); font-size:1.125rem; font-weight:600; margin:0; color:var(--color-tinta); }
     .pp-req__badge { background:#E5484D; color:#fff; font-size:12px; font-weight:700; border-radius:999px; padding:.1rem .55rem; }
@@ -884,10 +889,10 @@
 
       <!-- Phase 0: Slug-based send (desde el footer de la tarjeta) -->
       <div class="pp-edit-card" id="slugPhase" style="display:none">
-        <h1 class="pp-edit-card__title">Editar el meu perfil</h1>
-        <p class="pp-edit-card__sub">T'enviem l'enllaç d'accés.</p>
+        <h1 class="pp-edit-card__title" id="slugTitle">Editar el meu perfil</h1>
+        <p class="pp-edit-card__sub" id="slugSub">T'enviem l'enllaç d'accés.</p>
         <div id="slugMsg" style="display:none" class="pp-msg"></div>
-        <p style="font-size:14px;color:var(--color-gris-500);margin-bottom:1.5rem;line-height:1.6">
+        <p id="slugText" style="font-size:14px;color:var(--color-gris-500);margin-bottom:1.5rem;line-height:1.6">
           Enviarem l'enllaç d'edició a l'email amb què vas crear aquest perfil. Sense contrasenyes, sense complicacions.
         </p>
         <button class="pp-btn pp-btn--primary pp-btn--lg pp-btn--block pp-btn--pill" id="slugSendBtn" onclick="sendLinkBySlug()">Enviar enllaç d'edició</button>
@@ -922,6 +927,7 @@
           <header class="pp-req__head"><h2 class="pp-req__title" id="reqTitle">Peticions de pressupost</h2><span class="pp-req__badge" id="reqBadge" hidden></span></header>
           <p class="pp-req__sub">Te les envien els teus clients des del botó «Demanar pressupost amb fotos» de la teva mini web. Respon tu directament. S’esborren soles als 60 dies.</p>
           <div id="reqList"></div>
+          <button type="button" class="pp-btn pp-btn--ghost pp-btn--pill pp-req__exit" id="reqExit">Editar el meu perfil →</button>
         </section>
 
         <!-- Org branding banner — visible quan la card pertany a una organització (carril B2B) -->
@@ -1410,7 +1416,7 @@
       await fetch('/api/send-edit-link', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug }),
+        body: JSON.stringify(location.hash === '#peticiones' ? { slug, next: 'peticiones' } : { slug }),
       });
       showMsg(msg, 'ok', 'Llest! Rebràs l\'enllaç al teu email aviat. Revisa també la carpeta de correu brossa.');
       btn.textContent = 'Enllaç enviat ✓';
@@ -2139,18 +2145,34 @@
       else if (b.dataset.reqCancel) { state.confirm = null; render(); }
       else if (b.dataset.req) act(b.dataset.id, b.dataset.req, b);
     });
+    // Vista enfocada: el enlace del email (#peticiones) abre solo las peticiones,
+    // sin el formulario del perfil. «Editar el meu perfil →» vuelve al editor completo.
+    var FOCUS = location.hash === '#peticiones';
+    var Q = new URLSearchParams(location.search);
+    function setFocus(on) {
+      var ep = document.getElementById('editPhase'); if (ep) ep.classList.toggle('pp-req-focus', on);
+      if (!on && location.hash === '#peticiones') history.replaceState(null, '', location.pathname + location.search);
+    }
+    if (FOCUS && Q.get('slug') && Q.get('token')) setFocus(true);
+    if (FOCUS && Q.get('slug') && !Q.get('token')) {
+      var st = document.getElementById('slugTitle'), ss = document.getElementById('slugSub'), sx = document.getElementById('slugText'), sb = document.getElementById('slugSendBtn');
+      if (st) st.textContent = 'Peticions de pressupost'; if (ss) ss.textContent = "El teu enllaç d'accés ha caducat."; if (sx) sx.textContent = "T'enviem un de nou al teu email i entres directament a les teves peticions. Sense contrasenyes."; if (sb) sb.textContent = "Enviar-me l'enllaç";
+    }
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('#reqExit')) { setFocus(false); window.scrollTo(0, 0); }
+    });
     window.ppLoadQuoteRequests = function (slug, token) {
       state.slug = slug; state.token = token;
       fetch('/api/quote-requests?slug=' + encodeURIComponent(slug) + '&token=' + encodeURIComponent(token))
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (j) {
-          if (!j) return;
+          if (!j) { setFocus(false); return; }
           state.list = j.requests || [];
           var sec = document.getElementById('peticiones'); if (sec) sec.hidden = false;
           render();
-          if (location.hash === '#peticiones' && sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (FOCUS) window.scrollTo(0, 0);
         })
-        .catch(function () {});
+        .catch(function () { setFocus(false); });
     };
   })();
   </script>
