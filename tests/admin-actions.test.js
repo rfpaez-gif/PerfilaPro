@@ -190,6 +190,29 @@ describe('admin-actions handler', () => {
 
   // ── toggle_directory ──
 
+  describe('set_kit', () => {
+    it('P: tarjeta de prueba ilimitada, auditada', async () => {
+      const res = await handler(buildEvent({ body: { action: 'set_kit', slug: 'ana-electricista', mode: 'prueba' } }));
+      expect(res.statusCode).toBe(200);
+      expect(mockUpdate.mock.calls[0][0]).toEqual({ kit_until: '2099-12-31T23:59:59.000Z', kit_source: 'prueba' });
+      expect(mockInsert.mock.calls[0][0]).toMatchObject({ action: 'set_kit', entity_slug: 'ana-electricista' });
+    });
+
+    it('meses y quitar', async () => {
+      await handler(buildEvent({ body: { action: 'set_kit', slug: 'ana-electricista', mode: 'meses', months: 12 } }));
+      expect(mockUpdate.mock.calls[0][0].kit_source).toBe('manual');
+      expect(new Date(mockUpdate.mock.calls[0][0].kit_until) > new Date(Date.now() + 360 * 864e5)).toBe(true);
+      await handler(buildEvent({ body: { action: 'set_kit', slug: 'ana-electricista', mode: 'quitar' } }));
+      expect(mockUpdate.mock.calls[1][0]).toEqual({ kit_until: null, kit_source: null });
+    });
+
+    it('modo no válido → 400 sin tocar la tarjeta', async () => {
+      const res = await handler(buildEvent({ body: { action: 'set_kit', slug: 'ana-electricista', mode: 'meses', months: 500 } }));
+      expect(res.statusCode).toBe(400);
+      expect(mockUpdate).not.toHaveBeenCalled();
+    });
+  });
+
   describe('toggle_directory', () => {
     const fullCard = { ...baseCard, category_id: 'cat-uuid', city_slug: 'madrid', directory_visible: false, directory_featured: false };
 

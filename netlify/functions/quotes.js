@@ -10,6 +10,10 @@
 //   sent     {id}                 → lo marca enviado y la petición, respondida
 //   delete   {id}
 //
+// Acceso (migración 053, lib/kit): los 5 primeros presupuestos son gratis;
+// después, create devuelve 402 si la tarjeta no tiene el Kit. Lo ya creado
+// se puede seguir editando y enviando.
+//
 // Auth: slug + edit_token (mismo mecanismo que edit-card).
 // Gate: QUOTE_REQUESTS_ACTIVE=1 (el Kit entero). IA: ANTHROPIC_API_KEY.
 
@@ -18,10 +22,12 @@ const { checkRateLimit, rateLimitResponse } = require('./lib/rate-limit');
 const RQ = require('./lib/quote-requests');
 const QT = require('./lib/quotes');
 const AI = require('./lib/quote-ai');
+const KIT = require('./lib/kit');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 
-const CARD_FIELDS = 'slug, nombre, tagline, specialty_custom, zona, idioma, whatsapp, edit_token_expires_at';
+const CARD_FIELDS = 'slug, nombre, tagline, specialty_custom, zona, idioma, whatsapp, edit_token_expires_at, kit_until, kit_source, kit_free_used';
+const CARD_FIELDS_LEGACY = 'slug, nombre, tagline, specialty_custom, zona, idioma, whatsapp, edit_token_expires_at';
 const QUOTE_FIELDS = 'id, card_slug, request_id, numero, public_token, cliente_nombre, cliente_telefono, cliente_direccion, titulo, partidas, iva, notas, validez_dias, estado, ia, idioma, sent_at, viewed_at, responded_at, respuesta_nota, created_at, updated_at';
 const LOCKED = ['aceptado'];
 
@@ -37,20 +43,22 @@ function shape(q, card) {
   });
 }
 
+function kitInfo(card, lang) {
+  return Object.assign(KIT.kitStatus(card), { price: KIT.PRICE[lang] || KIT.PRICE.es, contact: KIT.CONTACT_EMAIL, nombre: card.nombre || '' });
+}
+
 function makeHandler(db, deps = {}) {
   const draft = deps.draft || AI.draftFromRequest;
   const loadImages = deps.loadImages || AI.loadImages;
 
   async function auth(slug, token) {
     if (!slug || !token) return { status: 400, error: 'Parámetros inválidos' };
-    const { data: card, error } = await db
-      .from('cards')
-      .select(CARD_FIELDS)
-      .eq('slug', slug)
-      .eq('edit_token', token)
-      .in('status', ['active', 'free'])
-      .is('deleted_at', null)
-      .single();
+    const q = (fields) => db.from('cards').select(fields).eq('slug', slug).eq('edit_token', token)
+      .in('status', ['active', 'free']).is('deleted_at', null).single();
+    let { data: card, error } = await q(CARD_FIELDS);
+    // Si la 053 aún no está aplicada, no dejamos a nadie fuera: sin columnas
+    // del Kit, todos tienen la cuota gratis entera.
+    if (error && /kit_/.test(error.message || '')) ({ data: card, error } = await q(CARD_FIELDS_LEGACY));
     if (error || !card) return { status: 401, error: 'Enlace inválido o expirado' };
     if (card.edit_token_expires_at && new Date(card.edit_token_expires_at) < new Date()) {
       return { status: 401, error: 'El enlace de edición ha expirado. Solicita uno nuevo.' };
@@ -97,6 +105,7 @@ function makeHandler(db, deps = {}) {
         if (error) return RQ.json(500, { error: 'No se han podido cargar los presupuestos' });
         return RQ.json(200, {
           ai: AI.isAiConfigured(),
+          kit: kitInfo(card, lang),
           quotes: (data || []).map(q => ({
             id: q.id, request_id: q.request_id, numero: q.numero, cliente_nombre: q.cliente_nombre, titulo: q.titulo,
             estado: q.estado, created_at: q.created_at, sent_at: q.sent_at, responded_at: q.responded_at,
@@ -108,7 +117,7 @@ function makeHandler(db, deps = {}) {
       case 'get': {
         const q = await loadQuote(slug, body.id);
         if (!q) return RQ.json(404, { error: 'Presupuesto no encontrado' });
-        return RQ.json(200, { ai: AI.isAiConfigured(), quote: shape(q, card) });
+        return RQ.json(200, { ai: AI.isAiConfigured(), kit: kitInfo(card, lang), quote: shape(q, card) });
       }
 
       case 'create': {
@@ -120,12 +129,16 @@ function makeHandler(db, deps = {}) {
           notas: QT.STR[lang].notaDefecto,
         };
         let ai = { ok: false, reason: 'skip' };
+        const kit = KIT.kitStatus(card);
+        const gate = () => (kit.can_create ? null : RQ.json(402, { error: 'kit_required', kit: kitInfo(card, lang) }));
+        if (!body.request_id) { const g = gate(); if (g) return g; }
         if (body.request_id) {
           // Si ya hay un presupuesto de esa petición, se abre ese (doble toque).
           const { data: existing } = await db.from('quotes').select(QUOTE_FIELDS)
             .eq('card_slug', slug).eq('request_id', body.request_id).order('created_at', { ascending: false }).limit(1).maybeSingle();
-          if (existing) return RQ.json(200, { ai: AI.isAiConfigured(), quote: shape(existing, card), reused: true });
+          if (existing) return RQ.json(200, { ai: AI.isAiConfigured(), kit: kitInfo(card, lang), quote: shape(existing, card), reused: true });
 
+          const g = gate(); if (g) return g;
           const { data: req } = await db.from('quote_requests')
             .select('id, nombre, telefono, direccion, texto, urgencia, fotos, idioma')
             .eq('id', body.request_id).eq('card_slug', slug).maybeSingle();
@@ -157,7 +170,12 @@ function makeHandler(db, deps = {}) {
         }
         const { data, error } = await insertQuote(row, slug);
         if (error) return RQ.json(500, { error: 'No se ha podido crear el presupuesto' });
-        return RQ.json(200, { ai: AI.isAiConfigured(), ai_result: ai.ok ? 'ok' : ai.reason, quote: shape(data, card) });
+        // Sin Kit, gasta uno de los gratis. Solo sube: borrar no lo devuelve.
+        if (!kit.active) {
+          card.kit_free_used = (Number(card.kit_free_used) || 0) + 1;
+          await db.from('cards').update({ kit_free_used: card.kit_free_used }).eq('slug', slug);
+        }
+        return RQ.json(200, { ai: AI.isAiConfigured(), ai_result: ai.ok ? 'ok' : ai.reason, kit: kitInfo(card, lang), quote: shape(data, card) });
       }
 
       case 'update': {

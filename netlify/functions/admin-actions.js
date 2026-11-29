@@ -3,6 +3,7 @@
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const { createClient } = require('@supabase/supabase-js');
 const { checkAdminAuth, unauthorizedResponse } = require('./admin-auth');
+const { kitPatch } = require('./lib/kit');
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -110,6 +111,18 @@ function makeHandler(stripeClient, db) {
       auditLog(db, ip, 'refund', slug, 'status', card.status, 'inactive');
       console.log(`Tarjeta reembolsada y desactivada: ${slug} — motivo: ${reason || 'sin especificar'}`);
       return { statusCode: 200, body: JSON.stringify({ ok: true }) };
+    }
+
+    // Kit del Autónomo (migración 053): solo el founder lo da o lo quita.
+    //   mode 'prueba' → ilimitado (tarjetas de prueba) · 'meses' + months → Kit
+    //   manual n meses · 'quitar' → sin Kit (vuelve a la cuota gratis).
+    if (action === 'set_kit') {
+      const patch = kitPatch(card, { mode: body.mode, months: body.months });
+      if (!patch) return { statusCode: 400, body: JSON.stringify({ error: 'Modo de Kit no válido' }) };
+      const { error } = await db.from('cards').update(patch).eq('slug', slug);
+      if (error) return { statusCode: 500, body: JSON.stringify({ error: error.message }) };
+      auditLog(db, ip, 'set_kit', slug, 'kit_until', card.kit_until, patch.kit_until ? `${patch.kit_source}:${patch.kit_until}` : null);
+      return { statusCode: 200, body: JSON.stringify({ ok: true, kit_until: patch.kit_until, kit_source: patch.kit_source }) };
     }
 
     if (action === 'toggle_directory') {

@@ -1072,6 +1072,7 @@
             <button class="pp-action-btn pp-action-btn--reactivate" onclick="runAction('reactivate','${card.slug}')">Reactivar</button>
             <button class="pp-action-btn pp-action-btn--extend"     onclick="runAction('extend','${card.slug}')">+30 días</button>
             ${card.email ? `<button class="pp-action-btn" onclick="sendEditLink('${card.slug}',this)" style="font-size:11px">✉ Enlace</button>` : ''}
+            <button class="pp-action-btn" onclick="setKit('${card.slug}',this)" style="font-size:11px" title="Kit del Autónomo: presupuestos">${kitLabel(card)}</button>
             <button class="pp-action-btn" onclick="changeEmail('${card.slug}')" style="font-size:11px" title="Cambiar el email asociado a esta tarjeta">✏ Email</button>
             ${card.stripe_session_id ? `<button class="pp-action-btn pp-action-btn--invoice" onclick="resendInvoice('${card.slug}',this)">📧 Factura</button>` : ''}
             ${card.stripe_session_id ? `<button class="pp-action-btn pp-action-btn--invoice" onclick="resendKit('${card.slug}',this)" title="${kitTitle}">📦 Kit</button>` : ''}
@@ -1419,6 +1420,43 @@
     if (!res.ok) { errEl.textContent = data.error || 'Error'; return; }
     closeAgentModal();
     loadAgents();
+  }
+
+  // ── Kit del Autónomo (presupuestos) ──
+  // 5 presupuestos gratis por tarjeta; después hace falta el Kit. Aquí el
+  // founder lo da (ilimitado para pruebas, o N meses) o lo quita.
+  function kitLabel(card) {
+    const until = card.kit_until ? new Date(card.kit_until) : null;
+    if (until && until > new Date()) {
+      return card.kit_source === 'prueba' ? '🧾 Ilimitado' : '🧾 Kit ' + until.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: '2-digit' });
+    }
+    return '🧾 ' + Math.min(5, card.kit_free_used || 0) + '/5';
+  }
+
+  async function setKit(slug, btn) {
+    const card = allCards.find(c => c.slug === slug) || {};
+    const ans = prompt(
+      `Kit del Autónomo · ${card.nombre || slug}\nAhora: ${kitLabel(card).replace('🧾 ', '')} (5 presupuestos gratis)\n\n` +
+      '  P  = ilimitado (tarjeta de prueba)\n  1–36 = activar ese número de meses\n  0  = quitar el Kit\n\nEscribe P, un número o 0:');
+    if (ans == null) return;
+    const v = ans.trim().toUpperCase();
+    const body = v === 'P' ? { mode: 'prueba' } : v === '0' ? { mode: 'quitar' } : /^\d{1,2}$/.test(v) ? { mode: 'meses', months: Number(v) } : null;
+    if (!body) { alert('Escribe P, un número de meses (1–36) o 0.'); return; }
+    btn.disabled = true;
+    try {
+      const res = await fetch('/.netlify/functions/admin-actions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': getPassword(), 'x-admin-session': getSession() },
+        body: JSON.stringify(Object.assign({ action: 'set_kit', slug }, body)),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Error');
+      card.kit_until = data.kit_until; card.kit_source = data.kit_source;
+      renderTable();
+    } catch (err) {
+      btn.disabled = false;
+      alert(`Error: ${err.message}`);
+    }
   }
 
   // ── Toggles de directorio ──

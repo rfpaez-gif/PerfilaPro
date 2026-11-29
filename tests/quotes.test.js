@@ -191,3 +191,47 @@ describe('quote-pdf', () => {
     expect((await makePdf(db2)(get({ slug: 'pepe', token: 'tok', id: 'q1' }))).statusCode).toBe(401);
   });
 });
+
+describe('quotes · Kit (5 gratis)', () => {
+  beforeEach(() => { _resetRateLimit(); process.env.QUOTE_REQUESTS_ACTIVE = '1'; });
+  afterEach(() => { delete process.env.QUOTE_REQUESTS_ACTIVE; });
+  const cardWith = (extra) => ({ data: Object.assign({}, CARD.data, extra), error: null });
+
+  it('sin Kit, crear gasta uno de los gratis', async () => {
+    const { db, log } = fakeDb({ 'cards.select.single': cardWith({ kit_free_used: 2 }) });
+    const res = await makeHandler(db)(body({ action: 'create' }));
+    expect(res.statusCode).toBe(200);
+    const upd = log.find(q => q.table === 'cards' && q.op === 'update');
+    expect(upd.patch).toEqual({ kit_free_used: 3 });
+    expect(JSON.parse(res.body).kit).toMatchObject({ free_left: 2, price: '6 € al mes' });
+  });
+
+  it('agotados los 5, crear devuelve 402 y no gasta IA ni inserta', async () => {
+    const draft = vi.fn();
+    const { db, log } = fakeDb({ 'cards.select.single': cardWith({ kit_free_used: 5 }), 'quote_requests.select.single': REQ });
+    const res = await makeHandler(db, { draft })(body({ action: 'create', request_id: 'r1', ai: true }));
+    expect(res.statusCode).toBe(402);
+    expect(JSON.parse(res.body)).toMatchObject({ error: 'kit_required', kit: { free_left: 0, can_create: false } });
+    expect(draft).not.toHaveBeenCalled();
+    expect(log.some(q => q.op === 'insert')).toBe(false);
+  });
+
+  it('agotados, abrir el presupuesto ya hecho de una petición sigue funcionando', async () => {
+    const { db } = fakeDb({ 'cards.select.single': cardWith({ kit_free_used: 5 }), 'quotes.select.single': { data: QUOTE, error: null } });
+    expect((await makeHandler(db)(body({ action: 'create', request_id: 'r1' }))).statusCode).toBe(200);
+  });
+
+  it('con Kit (o tarjeta de prueba) no hay límite ni se cuenta', async () => {
+    const { db, log } = fakeDb({ 'cards.select.single': cardWith({ kit_free_used: 5, kit_until: '2099-12-31T23:59:59Z', kit_source: 'prueba' }) });
+    const res = await makeHandler(db)(body({ action: 'create' }));
+    expect(res.statusCode).toBe(200);
+    expect(log.some(q => q.table === 'cards' && q.op === 'update')).toBe(false);
+    expect(JSON.parse(res.body).kit).toMatchObject({ active: true, unlimited: true });
+  });
+
+  it('sin la migración 053 aplicada, nadie se queda fuera', async () => {
+    let n = 0;
+    const { db } = fakeDb({ 'cards.select.single': () => (n++ === 0 ? { data: null, error: { message: 'column cards.kit_until does not exist' } } : CARD) });
+    expect((await makeHandler(db)(body({ action: 'list' }))).statusCode).toBe(200);
+  });
+});

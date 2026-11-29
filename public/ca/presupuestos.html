@@ -123,6 +123,13 @@
       errAuth: 'Este enlace ha caducado. Vuelve a entrar desde tu email o desde tu editor.', irEditor: 'Ir a mi editor',
       errGen: 'Algo ha fallado. Vuelve a probar.',
       lineasN: function (n) { return n + (n === 1 ? ' línea' : ' líneas'); },
+      kitLeft: function (n, t) { return n === 1 ? 'Te queda 1 de ' + t + ' presupuestos gratis.' : 'Te quedan ' + n + ' de ' + t + ' presupuestos gratis.'; },
+      kitOn: 'Kit del Autónomo activo: presupuestos sin límite.',
+      pwT: function (t) { return 'Has usado tus ' + t + ' presupuestos gratis'; },
+      pwP: function (p) { return 'Con el Kit del Autónomo sigues sin límite: borrador automático con las fotos del cliente, PDF y aceptación con un toque. Por ' + p + '.'; },
+      pwB: 'Quiero el Kit', pwVer: 'Ver mis presupuestos', pwSubj: 'Quiero el Kit del Autónomo',
+      pwMail: function (n, s) { return 'Hola, soy ' + n + ' (perfilapro.es/c/' + s + ') y quiero activar el Kit del Autónomo.'; },
+      pwNota: 'Tus peticiones siguen llegando gratis y puedes contestarlas por WhatsApp.',
     },
     ca: {
       mis: 'Els meus pressupostos', nuevo: '+ Nou pressupost', vacio: 'Encara no has fet cap pressupost. Es creen des d’una petició d’un client («Preparar pressupost») o amb el botó de dalt.',
@@ -153,6 +160,13 @@
       errAuth: 'Aquest enllaç ha caducat. Torna a entrar des del teu email o des del teu editor.', irEditor: 'Anar al meu editor',
       errGen: 'Alguna cosa ha fallat. Torna-ho a provar.',
       lineasN: function (n) { return n + (n === 1 ? ' línia' : ' línies'); },
+      kitLeft: function (n, t) { return n === 1 ? 'Et queda 1 de ' + t + ' pressupostos gratis.' : 'Et queden ' + n + ' de ' + t + ' pressupostos gratis.'; },
+      kitOn: 'Kit de l’Autònom actiu: pressupostos sense límit.',
+      pwT: function (t) { return 'Has fet servir els teus ' + t + ' pressupostos gratis'; },
+      pwP: function (p) { return 'Amb el Kit de l’Autònom continues sense límit: esborrany automàtic amb les fotos del client, PDF i acceptació amb un toc. Per ' + p + '.'; },
+      pwB: 'Vull el Kit', pwVer: 'Veure els meus pressupostos', pwSubj: 'Vull el Kit de l’Autònom',
+      pwMail: function (n, s) { return 'Hola, sóc ' + n + ' (perfilapro.es/c/' + s + ') i vull activar el Kit de l’Autònom.'; },
+      pwNota: 'Les teves peticions continuen arribant gratis i les pots respondre per WhatsApp.',
     },
   }[L];
 
@@ -190,6 +204,27 @@
       (status === 401 ? '<a class="b" href="/' + L + '/editar?slug=' + encodeURIComponent(S.slug) + '">' + esc(T.irEditor) + '</a>' : '');
   }
 
+  // ── Kit: cuota gratis y aviso ───────────────────────────────────
+  function kitLine(k) {
+    if (!k) return '';
+    if (k.active) return '<p class="hint" style="margin:-4px 0 12px">✅ ' + esc(T.kitOn) + '</p>';
+    return '<p class="hint" style="margin:-4px 0 12px">' + esc(T.kitLeft(k.free_left, k.free_total)) + '</p>';
+  }
+  function paywall(k, nombre) {
+    bar.hidden = true;
+    k = k || {};
+    var mail = 'mailto:' + (k.contact || 'hola@perfilapro.es') + '?subject=' + encodeURIComponent(T.pwSubj + ' · ' + S.slug) + '&body=' + encodeURIComponent(T.pwMail(k.nombre || nombre || S.slug, S.slug));
+    ev('kit_paywall_view', { used: k.free_used });
+    app.innerHTML = '<div class="top"><a class="back" href="' + esc(editorHref()) + '" aria-label="' + esc(T.volver) + '">←</a><h1>' + esc(T.mis) + '</h1></div>' +
+      '<div class="box" style="text-align:center;padding:26px 18px"><div style="font-size:40px">🧾</div>' +
+      '<h2 style="font-family:var(--font-serif);text-transform:none;letter-spacing:0;font-size:1.35rem;color:inherit;margin:8px 0">' + esc(T.pwT(k.free_total || 5)) + '</h2>' +
+      '<p style="margin:0 0 16px">' + esc(T.pwP(k.price || '6 €')) + '</p>' +
+      '<a class="b g" style="margin-bottom:8px" href="' + esc(mail) + '" id="pwMail">' + esc(T.pwB) + '</a>' +
+      '<a class="b" href="' + esc(selfHref()) + '">' + esc(T.pwVer) + '</a>' +
+      '<p class="hint" style="margin-top:14px">' + esc(T.pwNota) + '</p></div>';
+    var m = document.getElementById('pwMail'); if (m) m.addEventListener('click', function () { ev('kit_paywall_click', {}); });
+  }
+
   // ── Lista ───────────────────────────────────────────────────────
   function showList() {
     bar.hidden = true;
@@ -200,11 +235,11 @@
           '<span class="chip ' + esc(q.estado) + '">' + esc(T.est[q.estado] || q.estado) + '</span><span class="t">' + eur(q.total) + '</span></a>';
       }).join('');
       app.innerHTML = '<div class="top"><a class="back" href="' + esc(editorHref()) + '" aria-label="' + esc(T.volver) + '">←</a><h1>' + esc(T.mis) + '</h1></div>' +
-        '<button class="b g full" type="button" id="new" style="width:100%;margin-bottom:12px">' + esc(T.nuevo) + '</button>' +
+        '<button class="b g full" type="button" id="new" style="width:100%;margin-bottom:12px">' + esc(T.nuevo) + '</button>' + kitLine(j.kit) +
         '<div class="box list">' + (items || '<p class="empty">' + esc(T.vacio) + '</p>') + '</div>';
       document.getElementById('new').onclick = function () {
         this.disabled = true;
-        api('create').then(function (r) { if (r._status !== 200) return fail(r._status); openQuote(r.quote, null); });
+        api('create').then(function (r) { if (r._status === 402) return paywall(r.kit); if (r._status !== 200) return fail(r._status); openQuote(r.quote, null); });
       };
     }).catch(function () { fail(0); });
   }
@@ -214,6 +249,7 @@
     bar.hidden = true;
     app.innerHTML = '<div class="load"><div class="spin"></div><p><b>' + esc(T.preparando(nombre)) + '</b></p><p>' + esc(T.tarda) + '</p></div>';
     api('create', { request_id: reqId, ai: true }).then(function (r) {
+      if (r._status === 402) return paywall(r.kit);
       if (r._status !== 200) return fail(r._status);
       ev('quote_created', { from: 'peticion', ai: r.ai_result || (r.reused ? 'reused' : null) });
       openQuote(r.quote, r.reused ? null : r.ai_result);
