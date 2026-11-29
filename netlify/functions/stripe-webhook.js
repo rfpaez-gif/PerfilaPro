@@ -14,6 +14,7 @@ const {
   handleInvoicePaid,
 } = require('./lib/org-subscription');
 const cantera = require('./lib/cantera-webhook');
+const kitHooks = require('./lib/kit-webhook');
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -469,6 +470,29 @@ function makeHandler(stripeClient, db, emailClient = resend) {
         db, paymentIntent: stripeEvent.data.object, failed: stripeEvent.type.endsWith('payment_failed'),
       });
       if (!result.ok) console.log('cantera plan PI skipped:', result.reason);
+      return { statusCode: 200, body: JSON.stringify({ received: true, ...result }) };
+    }
+
+    // ── Kit del Autónomo (suscripción, migración 055) ───────────────────────
+    // Antes del B2B, que trataría cualquier suscripción como de una org.
+    if ((stripeEvent.type === 'customer.subscription.updated' ||
+         stripeEvent.type === 'customer.subscription.created' ||
+         stripeEvent.type === 'customer.subscription.deleted') &&
+        kitHooks.isKitSubscription(stripeEvent.data.object)) {
+      const result = await kitHooks.handleKitSubscription({
+        db, subscription: stripeEvent.data.object, deleted: stripeEvent.type === 'customer.subscription.deleted',
+      });
+      if (!result.ok) console.log('kit subscription skipped:', result.reason);
+      return { statusCode: 200, body: JSON.stringify({ received: true, ...result }) };
+    }
+    if (stripeEvent.type === 'invoice.paid' && kitHooks.isKitInvoice(stripeEvent.data.object)) {
+      const result = await kitHooks.handleKitInvoicePaid({ db, emailClient, invoice: stripeEvent.data.object, siteUrl });
+      if (!result.ok) console.log('kit invoice skipped:', result.reason);
+      return { statusCode: 200, body: JSON.stringify({ received: true, ...result }) };
+    }
+    if (stripeEvent.type === 'checkout.session.completed' && kitHooks.isKitSession(stripeEvent.data.object)) {
+      const result = await kitHooks.handleKitCheckoutCompleted({ db, session: stripeEvent.data.object });
+      if (!result.ok) console.log('kit checkout skipped:', result.reason);
       return { statusCode: 200, body: JSON.stringify({ received: true, ...result }) };
     }
 

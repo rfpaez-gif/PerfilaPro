@@ -82,6 +82,17 @@
     @keyframes s{to{transform:rotate(360deg)}}
     .ro .ln input,.ro .ln select,.ro .ln button{pointer-events:none}
     .err{background:#FEF2F2;color:#991B1B;border-radius:12px;padding:12px;margin-bottom:12px}
+    .lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:#00A865;cursor:pointer;text-decoration:underline}
+    .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+    @media (max-width:520px){.plans{grid-template-columns:1fr}}
+    .plan{position:relative;display:flex;flex-direction:column;gap:4px;align-items:center;border:1.5px solid var(--color-gris-200);background:#fff;border-radius:14px;padding:16px 10px 12px;cursor:pointer;font:inherit;color:inherit}
+    .plan b{font-size:15px}.plan-tot{font-size:22px;font-weight:800}.plan-tot small{font-size:13px;font-weight:600;color:var(--color-gris-500)}
+    .plan-pm{font-size:13px;color:var(--color-gris-500)}
+    .plan.best{border-color:#00C277;box-shadow:0 0 0 3px #E6F9F0}
+    .plan-tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:#00C277;color:#fff;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
+    .plan-tag.soft{background:#E6F9F0;color:#065F46}
+    .plan[disabled]{cursor:default;opacity:.9}.plan.loading{opacity:.6}
+    #fbox summary{list-style:none}#fbox summary::-webkit-details-marker{display:none}
     [hidden]{display:none!important}
   </style>
 </head>
@@ -130,6 +141,19 @@
       pwB: 'Quiero el Kit', pwVer: 'Ver mis presupuestos', pwSubj: 'Quiero el Kit del Autónomo',
       pwMail: function (n, s) { return 'Hola, soy ' + n + ' (perfilapro.es/c/' + s + ') y quiero activar el Kit del Autónomo.'; },
       pwNota: 'Tus peticiones siguen llegando gratis y puedes contestarlas por WhatsApp.',
+      pwTitulo: 'Kit del Autónomo', pwP2: 'Presupuestos sin límite, borrador automático con las fotos del cliente, PDF, aceptación con un toque y propuesta de factura.',
+      pwIva: 'IVA incluido. Sin permanencia: cancelas cuando quieras y el Kit sigue activo hasta el final de lo pagado.',
+      planNombre: { mensual: 'Mensual', trimestral: 'Trimestral', anual: 'Anual' },
+      planCada: { mensual: 'al mes', trimestral: 'cada 3 meses', anual: 'al año' },
+      planMes: function (x) { return 'Sale a ' + x + ' al mes'; }, planAhorro: function (x) { return 'Ahorras ' + x; },
+      kitVer: 'Ver planes del Kit →', kitManage: 'Gestionar mi suscripción', kitGracias: '¡Gracias! Tu Kit del Autónomo está activo: presupuestos sin límite.',
+      kitActivando: 'Estamos activando tu Kit. Si aún ves el límite, recarga la página en unos segundos.',
+      fT: '🧾 Propuesta de factura', fHint: 'Con los conceptos e importes de este presupuesto. No es una factura: pásala a tu programa de facturación o a tu gestoría.',
+      fPrep: 'Preparar propuesta de factura', fDesc: '📄 Descargar propuesta de factura', fCambiar: 'Cambiar datos',
+      fTus: 'Tus datos fiscales', fTusHint: 'Se guardan para la próxima vez.', fNom: 'Nombre o razón social', fNif: 'NIF', fDir: 'Dirección fiscal',
+      fCli: 'Datos del cliente', fCnom: 'Nombre o razón social', fCnif: 'NIF (opcional si es un particular)', fCdir: 'Dirección',
+      fIrpf: 'Retención de IRPF', fIrpfHint: 'Solo si facturas a una empresa o a otro autónomo: 15 % (7 % los tres primeros años de actividad). A un particular, sin retención.',
+      fGo: 'Descargar propuesta de factura (PDF)', fHecha: function (d) { return 'Preparada el ' + d + '.'; },
     },
     ca: {
       mis: 'Els meus pressupostos', nuevo: '+ Nou pressupost', vacio: 'Encara no has fet cap pressupost. Es creen des d’una petició d’un client («Preparar pressupost») o amb el botó de dalt.',
@@ -167,11 +191,24 @@
       pwB: 'Vull el Kit', pwVer: 'Veure els meus pressupostos', pwSubj: 'Vull el Kit de l’Autònom',
       pwMail: function (n, s) { return 'Hola, sóc ' + n + ' (perfilapro.es/c/' + s + ') i vull activar el Kit de l’Autònom.'; },
       pwNota: 'Les teves peticions continuen arribant gratis i les pots respondre per WhatsApp.',
+      pwTitulo: 'Kit de l’Autònom', pwP2: 'Pressupostos sense límit, esborrany automàtic amb les fotos del client, PDF, acceptació amb un toc i proposta de factura.',
+      pwIva: 'IVA inclòs. Sense permanència: cancel·les quan vulguis i el Kit continua actiu fins al final del que has pagat.',
+      planNombre: { mensual: 'Mensual', trimestral: 'Trimestral', anual: 'Anual' },
+      planCada: { mensual: 'al mes', trimestral: 'cada 3 mesos', anual: 'l’any' },
+      planMes: function (x) { return 'Surt a ' + x + ' al mes'; }, planAhorro: function (x) { return 'Estalvies ' + x; },
+      kitVer: 'Veure els plans del Kit →', kitManage: 'Gestionar la meva subscripció', kitGracias: 'Gràcies! El teu Kit de l’Autònom està actiu: pressupostos sense límit.',
+      kitActivando: 'Estem activant el teu Kit. Si encara veus el límit, recarrega la pàgina d’aquí a uns segons.',
+      fT: '🧾 Proposta de factura', fHint: 'Amb els conceptes i imports d’aquest pressupost. No és una factura: passa-la al teu programa de facturació o a la teva gestoria.',
+      fPrep: 'Preparar proposta de factura', fDesc: '📄 Descarregar la proposta de factura', fCambiar: 'Canviar dades',
+      fTus: 'Les teves dades fiscals', fTusHint: 'Es desen per a la propera vegada.', fNom: 'Nom o raó social', fNif: 'NIF', fDir: 'Adreça fiscal',
+      fCli: 'Dades del client', fCnom: 'Nom o raó social', fCnif: 'NIF (opcional si és un particular)', fCdir: 'Adreça',
+      fIrpf: 'Retenció d’IRPF', fIrpfHint: 'Només si factures a una empresa o a un altre autònom: 15 % (7 % els tres primers anys d’activitat). A un particular, sense retenció.',
+      fGo: 'Descarregar la proposta de factura (PDF)', fHecha: function (d) { return 'Preparada el ' + d + '.'; },
     },
   }[L];
 
   var P = new URLSearchParams(location.search);
-  var S = { slug: P.get('slug') || '', token: P.get('token') || '', q: null, aiResult: null, timer: null, saving: false, dirty: false };
+  var S = { slug: P.get('slug') || '', token: P.get('token') || '', q: null, fiscal: null, irpf: 0, aiResult: null, timer: null, saving: false, dirty: false };
   var app = document.getElementById('app');
   var bar = document.getElementById('bar');
   var LOCK = { aceptado: 1 };
@@ -180,6 +217,7 @@
   function r2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
   function num(v) { var n = Number(String(v).replace(',', '.')); return isFinite(n) ? n : 0; }
   function eur(n) { return new Intl.NumberFormat(L === 'ca' ? 'ca-ES' : 'es-ES', { style: 'currency', currency: 'EUR' }).format(n || 0); }
+  function eurR(n) { return new Intl.NumberFormat(L === 'ca' ? 'ca-ES' : 'es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 }).format(n || 0); }
   function fmtN(n) { return new Intl.NumberFormat(L === 'ca' ? 'ca-ES' : 'es-ES', { maximumFractionDigits: 2 }).format(n || 0); }
   function fmtD(d) { return new Date(d).toLocaleDateString(L === 'ca' ? 'ca-ES' : 'es-ES', { day: 'numeric', month: 'long' }); }
   function editorHref() { return '/' + L + '/editar?slug=' + encodeURIComponent(S.slug) + '&token=' + encodeURIComponent(S.token) + '#peticiones'; }
@@ -204,25 +242,71 @@
       (status === 401 ? '<a class="b" href="/' + L + '/editar?slug=' + encodeURIComponent(S.slug) + '">' + esc(T.irEditor) + '</a>' : '');
   }
 
-  // ── Kit: cuota gratis y aviso ───────────────────────────────────
+  // ── Kit: cuota gratis, planes y suscripción ─────────────────────
   function kitLine(k) {
     if (!k) return '';
-    if (k.active) return '<p class="hint" style="margin:-4px 0 12px">✅ ' + esc(T.kitOn) + '</p>';
-    return '<p class="hint" style="margin:-4px 0 12px">' + esc(T.kitLeft(k.free_left, k.free_total)) + '</p>';
+    var ok = P.get('kit') === 'ok';
+    if (k.active) {
+      return '<div class="hint kitl" style="margin:-4px 0 12px">✅ ' + esc(ok ? T.kitGracias : T.kitOn) +
+        (k.manage ? ' <button type="button" class="lnk" id="kitManage">' + esc(T.kitManage) + '</button>' : '') + '</div>';
+    }
+    if (ok) return '<div class="ai" style="margin:-4px 0 12px">⏳ ' + esc(T.kitActivando) + '</div>';
+    return '<div class="hint kitl" style="margin:-4px 0 12px">' + esc(T.kitLeft(k.free_left, k.free_total)) +
+      ' <button type="button" class="lnk" id="kitPlans">' + esc(T.kitVer) + '</button></div>';
   }
-  function paywall(k, nombre) {
+  function bindKitLine(k) {
+    var pl = document.getElementById('kitPlans'); if (pl) pl.onclick = function () { paywall(k, null, true); };
+    var mg = document.getElementById('kitManage'); if (mg) mg.onclick = function () { openPortal(mg); };
+  }
+  function openPortal(btn) {
+    btn.disabled = true;
+    fetch('/api/kit-portal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: S.slug, token: S.token }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) { if (j.url) location.href = j.url; else { btn.disabled = false; window.alert(j.error || T.errGen); } })
+      .catch(function () { btn.disabled = false; window.alert(T.errGen); });
+  }
+  function planCard(p) {
+    var best = p.id === 'anual';
+    return '<button type="button" class="plan' + (best ? ' best' : '') + '" data-plan="' + esc(p.id) + '"' + (p.online ? '' : ' disabled') + '>' +
+      (best ? '<span class="plan-tag">' + esc(T.planAhorro(eurR(p.saving))) + '</span>' : (p.saving ? '<span class="plan-tag soft">' + esc(T.planAhorro(eurR(p.saving))) + '</span>' : '')) +
+      '<b>' + esc(T.planNombre[p.id]) + '</b>' +
+      '<span class="plan-tot">' + eurR(p.total) + ' <small>' + esc(T.planCada[p.id]) + '</small></span>' +
+      (p.months > 1 ? '<span class="plan-pm">' + esc(T.planMes(eurR(p.per_month))) + '</span>' : '<span class="plan-pm">&nbsp;</span>') +
+      '</button>';
+  }
+  function paywall(k, nombre, voluntary) {
     bar.hidden = true;
     k = k || {};
     var mail = 'mailto:' + (k.contact || 'hola@perfilapro.es') + '?subject=' + encodeURIComponent(T.pwSubj + ' · ' + S.slug) + '&body=' + encodeURIComponent(T.pwMail(k.nombre || nombre || S.slug, S.slug));
-    ev('kit_paywall_view', { used: k.free_used });
-    app.innerHTML = '<div class="top"><a class="back" href="' + esc(editorHref()) + '" aria-label="' + esc(T.volver) + '">←</a><h1>' + esc(T.mis) + '</h1></div>' +
-      '<div class="box" style="text-align:center;padding:26px 18px"><div style="font-size:40px">🧾</div>' +
-      '<h2 style="font-family:var(--font-serif);text-transform:none;letter-spacing:0;font-size:1.35rem;color:inherit;margin:8px 0">' + esc(T.pwT(k.free_total || 5)) + '</h2>' +
-      '<p style="margin:0 0 16px">' + esc(T.pwP(k.price || '6 €')) + '</p>' +
-      '<a class="b g" style="margin-bottom:8px" href="' + esc(mail) + '" id="pwMail">' + esc(T.pwB) + '</a>' +
+    var plans = (k.plans || []);
+    ev('kit_paywall_view', { used: k.free_used, voluntary: !!voluntary, online: !!k.online });
+    app.innerHTML = '<div class="top"><a class="back" href="' + esc(selfHref()) + '" aria-label="' + esc(T.volver) + '">←</a><h1>' + esc(T.mis) + '</h1></div>' +
+      '<div class="box" style="text-align:center;padding:24px 16px"><div style="font-size:40px">🧾</div>' +
+      '<h2 style="font-family:var(--font-serif);text-transform:none;letter-spacing:0;font-size:1.35rem;color:inherit;margin:8px 0">' + esc(voluntary ? T.pwTitulo : T.pwT(k.free_total || 5)) + '</h2>' +
+      '<p style="margin:0 0 16px">' + esc(T.pwP2) + '</p>' +
+      (plans.length ? '<div class="plans">' + plans.map(planCard).join('') + '</div>' : '') +
+      '<div class="err" id="pwErr" hidden style="margin:12px 0 0;text-align:left"></div>' +
+      '<p class="hint" style="margin:12px 0 14px">' + esc(T.pwIva) + '</p>' +
+      (k.online ? '' : '<a class="b g" style="margin-bottom:8px" href="' + esc(mail) + '" id="pwMail">' + esc(T.pwB) + '</a>') +
       '<a class="b" href="' + esc(selfHref()) + '">' + esc(T.pwVer) + '</a>' +
-      '<p class="hint" style="margin-top:14px">' + esc(T.pwNota) + '</p></div>';
-    var m = document.getElementById('pwMail'); if (m) m.addEventListener('click', function () { ev('kit_paywall_click', {}); });
+      (voluntary ? '' : '<p class="hint" style="margin-top:14px">' + esc(T.pwNota) + '</p>') + '</div>';
+    var m = document.getElementById('pwMail'); if (m) m.addEventListener('click', function () { ev('kit_paywall_click', { via: 'email' }); });
+    app.querySelectorAll('[data-plan]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var err = document.getElementById('pwErr'); err.hidden = true;
+        app.querySelectorAll('[data-plan]').forEach(function (x) { x.disabled = true; });
+        b.classList.add('loading');
+        ev('kit_paywall_click', { via: 'stripe', plan: b.dataset.plan });
+        fetch('/api/kit-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ slug: S.slug, token: S.token, plan: b.dataset.plan }) })
+          .then(function (r) { return r.json().catch(function () { return {}; }); })
+          .then(function (j) {
+            if (j.url) { location.href = j.url; return; }
+            app.querySelectorAll('[data-plan]').forEach(function (x) { x.disabled = false; }); b.classList.remove('loading');
+            err.textContent = j.error || T.errGen; err.hidden = false;
+          })
+          .catch(function () { app.querySelectorAll('[data-plan]').forEach(function (x) { x.disabled = false; }); b.classList.remove('loading'); err.textContent = T.errGen; err.hidden = false; });
+      });
+    });
   }
 
   // ── Lista ───────────────────────────────────────────────────────
@@ -237,6 +321,7 @@
       app.innerHTML = '<div class="top"><a class="back" href="' + esc(editorHref()) + '" aria-label="' + esc(T.volver) + '">←</a><h1>' + esc(T.mis) + '</h1></div>' +
         '<button class="b g full" type="button" id="new" style="width:100%;margin-bottom:12px">' + esc(T.nuevo) + '</button>' + kitLine(j.kit) +
         '<div class="box list">' + (items || '<p class="empty">' + esc(T.vacio) + '</p>') + '</div>';
+      bindKitLine(j.kit);
       document.getElementById('new').onclick = function () {
         this.disabled = true;
         api('create').then(function (r) { if (r._status === 402) return paywall(r.kit); if (r._status !== 200) return fail(r._status); openQuote(r.quote, null); });
@@ -256,8 +341,10 @@
     }).catch(function () { fail(0); });
   }
 
-  function openQuote(q, aiResult) {
+  function openQuote(q, aiResult, fiscal) {
     S.q = q; S.aiResult = aiResult;
+    if (fiscal) S.fiscal = fiscal;
+    S.irpf = q.factura && q.factura.irpf ? q.factura.irpf : 0;
     history.replaceState(null, '', selfHref(q.id));
     render();
   }
@@ -294,7 +381,7 @@
 
     app.innerHTML =
       '<div class="top"><a class="back" href="' + esc(selfHref()) + '" aria-label="' + esc(T.volver) + '">←</a><h1>' + esc(T.presu) + ' <small>' + esc(q.numero) + '</small></h1><span class="chip ' + esc(q.estado) + '">' + esc(T.est[q.estado] || q.estado) + '</span></div>' +
-      status + aiBox +
+      status + (q.estado === 'aceptado' ? facturaBox(q) : '') + aiBox +
       '<div class="box' + (ro ? ' ro' : '') + '" id="form">' +
         '<details class="cli"' + (q.cliente_nombre ? '' : ' open') + '><summary>' + esc(T.cliente) + ' <span>' + esc(q.cliente_nombre || '') + '</span></summary>' +
           '<label class="lbl" for="cn">' + esc(T.nombre) + '</label><input class="in" id="cn" data-k="cliente_nombre" maxlength="80" value="' + esc(q.cliente_nombre || '') + '"' + (ro ? ' readonly' : '') + '>' +
@@ -322,6 +409,51 @@
     sendBtn.textContent = q.estado === 'borrador' ? T.enviar : T.reenviar;
     sendBtn.hidden = ro;
     paintTotals();
+  }
+
+  // ── Propuesta de factura (Fase 2b) ──────────────────────────────
+  function invoicePdfHref(q) { return '/api/quote-pdf?slug=' + encodeURIComponent(S.slug) + '&token=' + encodeURIComponent(S.token) + '&id=' + encodeURIComponent(q.id) + '&doc=factura'; }
+  function facturaBox(q) {
+    var F = q.factura || {}, E = S.fiscal || F.emisor || {};
+    var inp = function (id, lbl, val, max, extra) { return '<label class="lbl" for="' + id + '">' + esc(lbl) + '</label><input class="in" id="' + id + '" maxlength="' + max + '" value="' + esc(val || '') + '"' + (extra || '') + '>'; };
+    var irpf = [0, 7, 15].map(function (v) { return '<button type="button" data-irpf="' + v + '" class="' + (S.irpf === v ? 'on' : '') + '">' + v + ' %</button>'; }).join('');
+    var form = '<h2 style="margin-top:14px">' + esc(T.fTus) + '</h2><p class="hint" style="margin:-6px 0 0">' + esc(T.fTusHint) + '</p>' +
+      inp('fNom', T.fNom, E.nombre, 120, ' autocomplete="organization"') + inp('fNif', T.fNif, E.nif, 12, ' autocapitalize="characters"') + inp('fDir', T.fDir, E.direccion, 200, ' autocomplete="street-address"') +
+      '<h2 style="margin-top:16px">' + esc(T.fCli) + '</h2>' +
+      inp('fCnom', T.fCnom, F.cliente_nombre || q.cliente_nombre, 120) + inp('fCnif', T.fCnif, F.cliente_nif, 12, ' autocapitalize="characters"') + inp('fCdir', T.fCdir, F.cliente_direccion || q.cliente_direccion, 200) +
+      '<label class="lbl">' + esc(T.fIrpf) + '</label><div class="seg" id="irpf">' + irpf + '</div><p class="hint">' + esc(T.fIrpfHint) + '</p>' +
+      '<div class="err" id="fErr" hidden style="margin:12px 0 0"></div>' +
+      '<button class="b g" type="button" id="fGo" style="width:100%;margin-top:12px">' + esc(T.fGo) + '</button>';
+    var done = q.factura && q.factura.emisor;
+    return '<div class="box" id="fbox"><h2 style="color:inherit;font-size:15px;letter-spacing:0;text-transform:none">' + esc(T.fT) + '</h2><p class="hint" style="margin:-4px 0 12px">' + esc(T.fHint) + '</p>' +
+      (done
+        ? '<a class="b g" target="_blank" rel="noopener" href="' + esc(invoicePdfHref(q)) + '">' + esc(T.fDesc) + '</a><p class="hint">' + esc(T.fHecha(fmtD(q.factura.generated_at))) + '</p>' +
+          '<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:600">' + esc(T.fCambiar) + '</summary>' + form + '</details>'
+        : '<details' + (S.fiscal ? '' : ' open') + '><summary class="b" style="list-style:none">' + esc(T.fPrep) + '</summary>' + form + '</details>') +
+      '</div>';
+  }
+  function submitFactura(btn) {
+    var q = S.q, v = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
+    var errBox = document.getElementById('fErr');
+    var win = window.open('', '_blank');
+    btn.disabled = true; errBox.hidden = true;
+    api('invoice', { id: q.id,
+      fiscal: { nombre: v('fNom'), nif: v('fNif'), direccion: v('fDir') },
+      factura: { cliente_nombre: v('fCnom'), cliente_nif: v('fCnif'), cliente_direccion: v('fCdir'), irpf: S.irpf } })
+      .then(function (r) {
+        btn.disabled = false;
+        if (r._status !== 200) {
+          if (win) win.close();
+          errBox.textContent = r.error || T.errGen; errBox.hidden = false;
+          var map = { nombre: 'fNom', nif: 'fNif', direccion: 'fDir', cliente_nombre: 'fCnom', cliente_nif: 'fCnif' };
+          var f = map[r.field] && document.getElementById(map[r.field]); if (f) f.focus();
+          return;
+        }
+        S.q.factura = r.factura; S.fiscal = r.fiscal;
+        ev('invoice_proposal_created', { irpf: S.irpf, cliente_nif: !!r.factura.cliente_nif });
+        if (win) win.location.href = invoicePdfHref(q); else location.href = invoicePdfHref(q);
+        render();
+      }).catch(function () { btn.disabled = false; if (win) win.close(); errBox.textContent = T.errGen; errBox.hidden = false; });
   }
 
   function paintTotals() {
@@ -405,6 +537,11 @@
       render(); schedule();
       var ins = app.querySelectorAll('.ln [data-f="concepto"]'); var last = ins[ins.length - 1];
       if (last) { last.focus(); last.select(); }
+    } else if (b.dataset.irpf) {
+      S.irpf = Number(b.dataset.irpf);
+      app.querySelectorAll('#irpf button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    } else if (b.id === 'fGo') {
+      submitFactura(b);
     } else if (b.dataset.iva) {
       q.iva = Number(b.dataset.iva);
       app.querySelectorAll('#iva button').forEach(function (x) { x.classList.toggle('on', x === b); });
@@ -450,7 +587,7 @@
   if (!S.slug || !S.token) return fail(401);
   var id = P.get('id'), peticion = P.get('peticion');
   if (peticion) createFromRequest(peticion, P.get('n') || '');
-  else if (id) api('get', { id: id }).then(function (r) { if (r._status !== 200) return fail(r._status); openQuote(r.quote, null); }).catch(function () { fail(0); });
+  else if (id) api('get', { id: id }).then(function (r) { if (r._status !== 200) return fail(r._status); openQuote(r.quote, null, r.fiscal); }).catch(function () { fail(0); });
   else showList();
 })();
 </script>

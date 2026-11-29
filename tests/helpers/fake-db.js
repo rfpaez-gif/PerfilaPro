@@ -8,7 +8,7 @@ export function fakeDb(cfg = {}) {
   const from = vi.fn((table) => {
     const q = { table, op: 'select', filters: [], row: null, patch: null };
     const b = { then(res, rej) { return Promise.resolve(result(q)).then(res, rej); } };
-    ['select', 'eq', 'is', 'in', 'neq', 'gte', 'lt', 'like', 'not', 'order', 'limit'].forEach((m) => {
+    ['select', 'eq', 'is', 'in', 'neq', 'gte', 'lt', 'like', 'ilike', 'not', 'order', 'limit'].forEach((m) => {
       b[m] = vi.fn((...a) => { if (m !== 'select') q.filters.push([m, ...a]); return b; });
     });
     b.insert = vi.fn((row) => { q.op = 'insert'; q.row = row; log.push(q); return b; });

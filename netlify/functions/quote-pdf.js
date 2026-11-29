@@ -2,13 +2,16 @@
 //
 // GET /api/quote-pdf?t=<public_token>            → el cliente (enlace /q/:token)
 // GET /api/quote-pdf?slug=&token=&id=            → el autónomo, desde el editor
+// GET /api/quote-pdf?slug=&token=&id=&doc=factura → propuesta de factura
+//      (Fase 2b, migración 054): solo el autónomo, solo de un presupuesto
+//      aceptado y con la propuesta ya preparada (quotes action 'invoice')
 //
 // private, no-store: lleva datos del cliente final.
 
 const { createClient } = require('@supabase/supabase-js');
 const { checkRateLimit, rateLimitResponse } = require('./lib/rate-limit');
 const RQ = require('./lib/quote-requests');
-const { buildQuotePDF } = require('./lib/quote-pdf');
+const { buildQuotePDF, buildInvoiceProposalPDF } = require('./lib/quote-pdf');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 
@@ -17,6 +20,7 @@ const TOKEN_RE = /^[a-f0-9]{48}$/;
 
 function makeHandler(db, deps = {}) {
   const build = deps.buildQuotePDF || buildQuotePDF;
+  const buildInvoice = deps.buildInvoiceProposalPDF || buildInvoiceProposalPDF;
   return async (event) => {
     if (!RQ.isQuoteActive()) return RQ.json(410, { error: 'No disponible' });
     if (event.httpMethod !== 'GET') return RQ.json(405, { error: 'Método no permitido' });
@@ -24,6 +28,8 @@ function makeHandler(db, deps = {}) {
     if (rl.limited) return rateLimitResponse(rl.retryAfter);
 
     const p = event.queryStringParameters || {};
+    const isInvoice = p.doc === 'factura';
+    if (isInvoice && p.t) return RQ.json(404, { error: 'No encontrado' });
     let quote = null;
     let card = null;
 
@@ -43,6 +49,22 @@ function makeHandler(db, deps = {}) {
       const { data } = await db.from('quotes').select('*').eq('id', p.id).eq('card_slug', c.slug).maybeSingle();
       if (!data) return RQ.json(404, { error: 'No encontrado' });
       quote = data;
+    }
+
+    if (isInvoice) {
+      if (quote.estado !== 'aceptado' || !quote.factura || !quote.factura.emisor) return RQ.json(404, { error: 'No encontrado' });
+      const pdf = await buildInvoice({ quote, card, fiscal: quote.factura.emisor, factura: quote.factura });
+      return {
+        statusCode: 200,
+        headers: {
+          'Content-Type': 'application/pdf',
+          'Content-Disposition': `inline; filename="propuesta-factura-${quote.numero}.pdf"`,
+          'Cache-Control': 'private, no-store',
+          'X-Robots-Tag': 'noindex',
+        },
+        body: pdf.toString('base64'),
+        isBase64Encoded: true,
+      };
     }
 
     const pdf = await build({ quote, card });

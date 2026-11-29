@@ -9,6 +9,10 @@
 //   update   {id, patch}          → guarda cambios (no en aceptados)
 //   sent     {id}                 → lo marca enviado y la petición, respondida
 //   delete   {id}
+//   invoice  {id, fiscal, factura} → propuesta de factura de un presupuesto
+//                                    aceptado (Fase 2b, migración 054): guarda
+//                                    los datos fiscales y el PDF sale de
+//                                    quote-pdf con doc=factura
 //
 // Acceso (migración 053, lib/kit): los 5 primeros presupuestos son gratis;
 // después, create devuelve 402 si la tarjeta no tiene el Kit. Lo ya creado
@@ -23,12 +27,16 @@ const RQ = require('./lib/quote-requests');
 const QT = require('./lib/quotes');
 const AI = require('./lib/quote-ai');
 const KIT = require('./lib/kit');
+const IP = require('./lib/invoice-proposal');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 
-const CARD_FIELDS = 'slug, nombre, tagline, specialty_custom, zona, idioma, whatsapp, edit_token_expires_at, kit_until, kit_source, kit_free_used';
+const CARD_FIELDS_053 = 'slug, nombre, tagline, specialty_custom, zona, idioma, whatsapp, edit_token_expires_at, kit_until, kit_source, kit_free_used';
+const CARD_FIELDS_054 = CARD_FIELDS_053 + ', datos_fiscales';
+const CARD_FIELDS = CARD_FIELDS_054 + ', kit_stripe_customer_id';
 const CARD_FIELDS_LEGACY = 'slug, nombre, tagline, specialty_custom, zona, idioma, whatsapp, edit_token_expires_at';
-const QUOTE_FIELDS = 'id, card_slug, request_id, numero, public_token, cliente_nombre, cliente_telefono, cliente_direccion, titulo, partidas, iva, notas, validez_dias, estado, ia, idioma, sent_at, viewed_at, responded_at, respuesta_nota, created_at, updated_at';
+const QUOTE_FIELDS_052 = 'id, card_slug, request_id, numero, public_token, cliente_nombre, cliente_telefono, cliente_direccion, titulo, partidas, iva, notas, validez_dias, estado, ia, idioma, sent_at, viewed_at, responded_at, respuesta_nota, created_at, updated_at';
+const QUOTE_FIELDS = QUOTE_FIELDS_052 + ', factura';
 const LOCKED = ['aceptado'];
 
 const siteUrl = () => process.env.SITE_URL || process.env.URL || 'https://perfilapro.es';
@@ -44,20 +52,40 @@ function shape(q, card) {
 }
 
 function kitInfo(card, lang) {
-  return Object.assign(KIT.kitStatus(card), { price: KIT.PRICE[lang] || KIT.PRICE.es, contact: KIT.CONTACT_EMAIL, nombre: card.nombre || '' });
+  const plans = KIT.planList();
+  return Object.assign(KIT.kitStatus(card), {
+    price: KIT.PRICE[lang] || KIT.PRICE.es, contact: KIT.CONTACT_EMAIL, nombre: card.nombre || '',
+    plans, online: plans.some(p => p.online),
+    // Si paga por Stripe, puede gestionar la suscripción desde el portal.
+    manage: !!card.kit_stripe_customer_id,
+  });
 }
 
 function makeHandler(db, deps = {}) {
   const draft = deps.draft || AI.draftFromRequest;
   const loadImages = deps.loadImages || AI.loadImages;
+  // Si la 054 aún no está aplicada, se sigue funcionando sin la columna
+  // `factura` (solo la propuesta de factura queda fuera).
+  let quoteFields = QUOTE_FIELDS;
+  async function withQF(run) {
+    let r = await run(quoteFields);
+    if (r && r.error && /factura/.test(r.error.message || '') && quoteFields !== QUOTE_FIELDS_052) {
+      quoteFields = QUOTE_FIELDS_052;
+      r = await run(quoteFields);
+    }
+    return r;
+  }
 
   async function auth(slug, token) {
     if (!slug || !token) return { status: 400, error: 'Parámetros inválidos' };
     const q = (fields) => db.from('cards').select(fields).eq('slug', slug).eq('edit_token', token)
       .in('status', ['active', 'free']).is('deleted_at', null).single();
     let { data: card, error } = await q(CARD_FIELDS);
-    // Si la 053 aún no está aplicada, no dejamos a nadie fuera: sin columnas
-    // del Kit, todos tienen la cuota gratis entera.
+    // Si la 055, la 054 o la 053 aún no están aplicadas, no dejamos a nadie fuera:
+    // sin datos fiscales no hay propuesta de factura, y sin columnas del
+    // Kit todos tienen la cuota gratis entera.
+    if (error && /kit_stripe/.test(error.message || '')) ({ data: card, error } = await q(CARD_FIELDS_054));
+    if (error && /datos_fiscales/.test(error.message || '')) ({ data: card, error } = await q(CARD_FIELDS_053));
     if (error && /kit_/.test(error.message || '')) ({ data: card, error } = await q(CARD_FIELDS_LEGACY));
     if (error || !card) return { status: 401, error: 'Enlace inválido o expirado' };
     if (card.edit_token_expires_at && new Date(card.edit_token_expires_at) < new Date()) {
@@ -68,14 +96,15 @@ function makeHandler(db, deps = {}) {
 
   async function loadQuote(slug, id) {
     if (!id || typeof id !== 'string') return null;
-    const { data } = await db.from('quotes').select(QUOTE_FIELDS).eq('id', id).eq('card_slug', slug).maybeSingle();
+    const { data } = await withQF(f => db.from('quotes').select(f).eq('id', id).eq('card_slug', slug).maybeSingle());
     return data || null;
   }
 
   async function insertQuote(row, slug) {
     for (let i = 0; i < 2; i++) {
       row.numero = await QT.nextNumero(db, slug);
-      const { data, error } = await db.from('quotes').insert(row).select(QUOTE_FIELDS).single();
+      // Un presupuesto nuevo no tiene propuesta de factura: se pide sin ella.
+      const { data, error } = await db.from('quotes').insert(row).select(QUOTE_FIELDS_052).single();
       if (!error) return { data };
       if (!/duplicate|unique/i.test(error.message || '')) return { error };
     }
@@ -117,7 +146,7 @@ function makeHandler(db, deps = {}) {
       case 'get': {
         const q = await loadQuote(slug, body.id);
         if (!q) return RQ.json(404, { error: 'Presupuesto no encontrado' });
-        return RQ.json(200, { ai: AI.isAiConfigured(), kit: kitInfo(card, lang), quote: shape(q, card) });
+        return RQ.json(200, { ai: AI.isAiConfigured(), kit: kitInfo(card, lang), fiscal: card.datos_fiscales || null, quote: shape(q, card) });
       }
 
       case 'create': {
@@ -134,8 +163,8 @@ function makeHandler(db, deps = {}) {
         if (!body.request_id) { const g = gate(); if (g) return g; }
         if (body.request_id) {
           // Si ya hay un presupuesto de esa petición, se abre ese (doble toque).
-          const { data: existing } = await db.from('quotes').select(QUOTE_FIELDS)
-            .eq('card_slug', slug).eq('request_id', body.request_id).order('created_at', { ascending: false }).limit(1).maybeSingle();
+          const { data: existing } = await withQF(f => db.from('quotes').select(f)
+            .eq('card_slug', slug).eq('request_id', body.request_id).order('created_at', { ascending: false }).limit(1).maybeSingle());
           if (existing) return RQ.json(200, { ai: AI.isAiConfigured(), kit: kitInfo(card, lang), quote: shape(existing, card), reused: true });
 
           const g = gate(); if (g) return g;
@@ -184,7 +213,7 @@ function makeHandler(db, deps = {}) {
         if (LOCKED.includes(q.estado)) return RQ.json(409, { error: 'Este presupuesto ya está aceptado y no se puede cambiar. Haz uno nuevo.' });
         const patch = QT.sanitizePatch(body.patch);
         patch.updated_at = new Date().toISOString();
-        const { data, error } = await db.from('quotes').update(patch).eq('id', q.id).eq('card_slug', slug).select(QUOTE_FIELDS).single();
+        const { data, error } = await withQF(f => db.from('quotes').update(patch).eq('id', q.id).eq('card_slug', slug).select(f).single());
         if (error || !data) return RQ.json(500, { error: 'No se ha podido guardar' });
         return RQ.json(200, { quote: shape(data, card) });
       }
@@ -196,7 +225,7 @@ function makeHandler(db, deps = {}) {
         const now = new Date().toISOString();
         const patch = { sent_at: q.sent_at || now, updated_at: now };
         if (q.estado === 'borrador') patch.estado = 'enviado';
-        const { data, error } = await db.from('quotes').update(patch).eq('id', q.id).eq('card_slug', slug).select(QUOTE_FIELDS).single();
+        const { data, error } = await withQF(f => db.from('quotes').update(patch).eq('id', q.id).eq('card_slug', slug).select(f).single());
         if (error || !data) return RQ.json(500, { error: 'No se ha podido marcar como enviado' });
         if (q.request_id) {
           await db.from('quote_requests').update({ estado: 'respondida', updated_at: now })
@@ -211,6 +240,28 @@ function makeHandler(db, deps = {}) {
         const { error } = await db.from('quotes').delete().eq('id', q.id).eq('card_slug', slug);
         if (error) return RQ.json(500, { error: 'No se ha podido borrar' });
         return RQ.json(200, { ok: true });
+      }
+
+      case 'invoice': {
+        const q = await loadQuote(slug, body.id);
+        if (!q) return RQ.json(404, { error: 'Presupuesto no encontrado' });
+        if (q.estado !== 'aceptado') return RQ.json(409, { error: lang === 'ca' ? 'La proposta de factura es prepara des d’un pressupost acceptat.' : 'La propuesta de factura se prepara desde un presupuesto aceptado.' });
+        if (!(q.partidas || []).length) return RQ.json(400, { error: 'El presupuesto no tiene líneas.' });
+        const f = IP.sanitizeFiscal(body.fiscal);
+        if (f.error) return RQ.json(400, { error: IP.ERRORS[lang][f.error], field: f.error });
+        const fa = IP.sanitizeFactura(body.factura);
+        if (fa.error) return RQ.json(400, { error: IP.ERRORS[lang][fa.error], field: fa.error });
+        // El emisor va también dentro: el PDF sale de aquí aunque luego cambie.
+        const factura = Object.assign({}, fa.factura, { emisor: f.fiscal, generated_at: new Date().toISOString() });
+        const { error } = await db.from('quotes').update({ factura }).eq('id', q.id).eq('card_slug', slug);
+        if (error) {
+          if (/factura/.test(error.message || '')) return RQ.json(503, { error: lang === 'ca' ? 'La proposta de factura encara no està disponible.' : 'La propuesta de factura aún no está disponible.' });
+          return RQ.json(500, { error: 'No se ha podido guardar' });
+        }
+        // Se recuerdan sus datos fiscales para la próxima. Best-effort: si
+        // falla, la propuesta ya está guardada y el PDF sale igual.
+        await db.from('cards').update({ datos_fiscales: f.fiscal }).eq('slug', slug).then(() => {}, () => {});
+        return RQ.json(200, { fiscal: f.fiscal, factura, totales: IP.invoiceTotals(q, factura.irpf) });
       }
 
       default:

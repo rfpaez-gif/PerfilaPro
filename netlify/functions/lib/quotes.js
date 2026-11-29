@@ -110,6 +110,7 @@ const STR = {
     accBody: (c, n, t) => `<strong>${c || 'Tu cliente'}</strong> ha aceptado el presupuesto <strong>${n}</strong> de <strong>${t}</strong>. Llámale o escríbele para cerrar el día.`,
     recBody: (c, n) => `<strong>${c || 'Tu cliente'}</strong> ha respondido «ahora no» al presupuesto <strong>${n}</strong>.`,
     nota: 'Su mensaje',
+    accFactura: 'Cuando termines el trabajo, desde el presupuesto preparas la propuesta de factura en un clic.',
     cta: 'Ver el presupuesto',
     wa2: 'Escribirle por WhatsApp',
   },
@@ -123,6 +124,7 @@ const STR = {
     accBody: (c, n, t) => `<strong>${c || 'El teu client'}</strong> ha acceptat el pressupost <strong>${n}</strong> de <strong>${t}</strong>. Truca-li o escriu-li per tancar el dia.`,
     recBody: (c, n) => `<strong>${c || 'El teu client'}</strong> ha respost «ara no» al pressupost <strong>${n}</strong>.`,
     nota: 'El seu missatge',
+    accFactura: 'Quan acabis la feina, des del pressupost prepares la proposta de factura amb un clic.',
     cta: 'Veure el pressupost',
     wa2: 'Escriure-li per WhatsApp',
   },
@@ -146,6 +148,7 @@ function buildResponseEmail({ card, quote, accepted, nota, editUrl }) {
   const tel = String(quote.cliente_telefono || '').replace(/\D/g, '');
   const body = `
     <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${COLORS.ink}">${accepted ? T.accBody(cli, escHtml(quote.numero), total) : T.recBody(cli, escHtml(quote.numero))}</p>
+    ${accepted ? `<p style="margin:0 0 16px;font-size:14px;line-height:1.5;color:${COLORS.inkSoft}">${T.accFactura}</p>` : ''}
     ${nota ? `<p style="margin:0 0 6px;font-size:13px;color:${COLORS.inkSoft}">${T.nota}</p><p style="margin:0 0 18px;padding:12px 14px;background:#F6F8FA;border-radius:10px;font-size:15px;line-height:1.5;color:${COLORS.ink}">${escHtml(nota)}</p>` : ''}
     <p style="margin:0 0 10px"><a href="${escHtml(editUrl)}" style="display:inline-block;background:${COLORS.accent};color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px">${T.cta}</a></p>
     ${tel ? `<p style="margin:0"><a href="https://wa.me/${tel}" style="color:${COLORS.accentDeep};font-weight:600">${T.wa2}</a></p>` : ''}`;
