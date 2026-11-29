@@ -153,6 +153,8 @@ El hero de la landing lleva el alta dentro (`<form id="alta" data-qs>`, lógica 
 
 ### Pedir presupuesto con fotos (Kit del Autónomo · Fase 1)
 
+> **Estado actual del Kit + siguiente tarea** (decisión del 29/11: un solo producto de pago, el Kit; fuera los planes de 9 €/19 €/5 €): ver `docs/kit-handoff.md`. Leerlo al arrancar un hilo nuevo sobre el Kit.
+
 Primera pieza del Kit del Autónomo: en la mini web `/c/:slug` aparece un botón «Pedir presupuesto con fotos» que lleva a `/{es,ca}/presupuesto?c=slug`. El cliente final sube hasta 4 fotos, describe el trabajo (texto o dictado del teclado), elige urgencia y deja nombre, teléfono y dirección opcional. La petición le llega al autónomo por email y la ve en su editor (`/editar#peticiones`), desde donde contesta por WhatsApp o llamada. Activación runtime con `QUOTE_REQUESTS_ACTIVE=1`; con cualquier otro valor los endpoints devuelven 410 y el botón no se pinta.
 
 - **Quién lo recibe** (`lib/quote-requests.cardAcceptsQuotes`): solo autónomos propios (`card_kind='autonomo'`), activos o free, sin `organization_id`, no `demo-*`, no ocultos (`public_card=false`) y con `email` donde avisar. El botón se oculta también en el embed de la landing.
