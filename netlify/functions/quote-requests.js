@@ -71,6 +71,16 @@ function makeHandler(db) {
         await db.from('quote_requests').update({ estado: 'vista', updated_at: new Date().toISOString() }).in('id', nuevas).eq('card_slug', slug);
       }
 
+      // Presupuesto ya hecho para cada petición (Fase 2a · migración 052).
+      // Defensivo: sin la tabla quotes, la lista sale igual que antes.
+      const quoteByReq = {};
+      if (list.length) {
+        try {
+          const { data: qs } = await db.from('quotes').select('id, request_id, estado').eq('card_slug', slug).in('request_id', list.map(r => r.id));
+          (qs || []).forEach(x => { if (x.request_id && !quoteByReq[x.request_id]) quoteByReq[x.request_id] = x; });
+        } catch (_) { /* sin presupuestos */ }
+      }
+
       return Q.json(200, {
         retention_days: Q.RETENTION_DAYS,
         requests: list.map(r => ({
@@ -86,6 +96,8 @@ function makeHandler(db) {
           created_at: r.created_at,
           fotos: (Array.isArray(r.fotos) ? r.fotos : []).map(p => signed[p]).filter(Boolean),
           wa_text: Q.waReplyText({ cliente: r.nombre, autonomo: a.card.nombre, idioma: r.idioma }),
+          quote_id: quoteByReq[r.id] ? quoteByReq[r.id].id : null,
+          quote_estado: quoteByReq[r.id] ? quoteByReq[r.id].estado : null,
         })),
       });
     }

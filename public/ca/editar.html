@@ -863,6 +863,8 @@
     .pp-req__actions { display:flex; flex-wrap:wrap; gap:.4rem; }
     .pp-req__btn { display:inline-flex; align-items:center; justify-content:center; gap:.35rem; min-height:42px; padding:.5rem .9rem; border-radius:999px; border:1px solid var(--color-gris-200); background:#fff; color:var(--color-tinta); font:600 13.5px var(--font-sans); text-decoration:none; cursor:pointer; }
     .pp-req__btn--wa { background:#25D366; border-color:#25D366; color:#fff; }
+    .pp-req__btn--q { background:#0A1F44; border-color:#0A1F44; color:#fff; }
+    .pp-req__all { display:inline-block; margin:0 0 .75rem; font-weight:700; font-size:14px; color:var(--color-verde-dark,#00A865); text-decoration:none; }
     .pp-req__btn--danger { color:#B42328; }
     .pp-req__empty { margin:0; font-size:14px; color:var(--color-gris-500); }
     @media (max-width:380px) { .pp-req__photos { grid-template-columns:repeat(2,minmax(0,1fr)); } }
@@ -926,6 +928,7 @@
         <section id="peticiones" class="pp-req" hidden aria-labelledby="reqTitle">
           <header class="pp-req__head"><h2 class="pp-req__title" id="reqTitle">Peticions de pressupost</h2><span class="pp-req__badge" id="reqBadge" hidden></span></header>
           <p class="pp-req__sub">Te les envien els teus clients des del botó «Demanar pressupost amb fotos» de la teva mini web. Respon tu directament. S’esborren soles als 60 dies.</p>
+          <a class="pp-req__all" id="reqAll" href="#" hidden></a>
           <div id="reqList"></div>
           <button type="button" class="pp-btn pp-btn--ghost pp-btn--pill pp-req__exit" id="reqExit">Editar el meu perfil →</button>
         </section>
@@ -2084,11 +2087,13 @@
     var L = document.documentElement.lang === 'ca' ? 'ca' : 'es';
     var T = {
       es: { urg: { urgente: 'Urgente', semana: 'Esta semana', sin_prisa: 'Cuando se pueda' }, nueva: 'Nueva', hecha: 'Contestada',
+            prep: '✨ Preparar presupuesto', verQ: 'Ver presupuesto', misQ: 'Mis presupuestos →', estQ: { borrador: 'borrador', enviado: 'enviado', visto: 'visto', aceptado: 'aceptado ✅', rechazado: 'ahora no' },
             wa: 'Contestar por WhatsApp', call: 'Llamar', done: 'Ya la he contestado', undone: 'Marcar como pendiente', discard: 'Descartar',
             confirm: '¿Descartar? Se borran sus fotos.', yes: 'Sí, descartar', no: 'Cancelar', fotos: 'Fotos del cliente',
             empty: 'Aún no tienes peticiones. Cuando un cliente pulse «Pedir presupuesto con fotos» en tu mini web, aparecerá aquí y te llegará un email.',
             err: 'No se ha podido guardar. Vuelve a probar.', ago: function (d) { return d === 0 ? 'hoy' : d === 1 ? 'ayer' : 'hace ' + d + ' días'; } },
       ca: { urg: { urgente: 'Urgent', semana: 'Aquesta setmana', sin_prisa: 'Quan es pugui' }, nueva: 'Nova', hecha: 'Resposta',
+            prep: '✨ Preparar pressupost', verQ: 'Veure el pressupost', misQ: 'Els meus pressupostos →', estQ: { borrador: 'esborrany', enviado: 'enviat', visto: 'vist', aceptado: 'acceptat ✅', rechazado: 'ara no' },
             wa: 'Respondre per WhatsApp', call: 'Trucar', done: 'Ja l’he resposta', undone: 'Marcar com a pendent', discard: 'Descartar',
             confirm: 'Descartar-la? S’esborren les fotos.', yes: 'Sí, descartar', no: 'Cancel·lar', fotos: 'Fotos del client',
             empty: 'Encara no tens peticions. Quan un client premi «Demanar pressupost amb fotos» a la teva mini web, apareixerà aquí i et arribarà un email.',
@@ -2099,6 +2104,13 @@
     function days(iso) { return Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 864e5)); }
     function fmtTel(t) { var d = String(t || '').replace(/\D/g, ''); if (d.length === 11 && d.indexOf('34') === 0) d = d.slice(2); return d.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4'); }
     function safeUrl(u) { return /^https:\/\//.test(String(u)) ? u : ''; }
+    // Fase 2a: de la petición al presupuesto. El idioma de la página del
+    // editor sigue al del autónomo (L), no al del cliente.
+    function qHref(extra) { return '/' + L + '/presupuestos?slug=' + encodeURIComponent(state.slug) + '&token=' + encodeURIComponent(state.token) + extra; }
+    function quoteBtn(r) {
+      if (r.quote_id) return '<a class="pp-req__btn pp-req__btn--q" href="' + esc(qHref('&id=' + encodeURIComponent(r.quote_id))) + '">' + esc(T.verQ) + (T.estQ[r.quote_estado] ? ' · ' + esc(T.estQ[r.quote_estado]) : '') + '</a>';
+      return '<a class="pp-req__btn pp-req__btn--q" href="' + esc(qHref('&peticion=' + encodeURIComponent(r.id) + '&n=' + encodeURIComponent(String(r.nombre || '').split(' ')[0]))) + '">' + esc(T.prep) + '</a>';
+    }
     function render() {
       var box = document.getElementById('reqList'), badge = document.getElementById('reqBadge');
       if (!box) return;
@@ -2110,7 +2122,7 @@
         var photos = (r.fotos || []).map(safeUrl).filter(Boolean);
         var actions = state.confirm === r.id
           ? '<span class="pp-req__meta" style="align-self:center">' + esc(T.confirm) + '</span><button type="button" class="pp-req__btn pp-req__btn--danger" data-req="descartada" data-id="' + esc(r.id) + '">' + esc(T.yes) + '</button><button type="button" class="pp-req__btn" data-req-cancel="1">' + esc(T.no) + '</button>'
-          : '<a class="pp-req__btn pp-req__btn--wa" href="https://wa.me/' + esc(tel) + '?text=' + encodeURIComponent(r.wa_text || '') + '" target="_blank" rel="noopener">' + esc(T.wa) + '</a>' +
+          : quoteBtn(r) + '<a class="pp-req__btn pp-req__btn--wa" href="https://wa.me/' + esc(tel) + '?text=' + encodeURIComponent(r.wa_text || '') + '" target="_blank" rel="noopener">' + esc(T.wa) + '</a>' +
             '<a class="pp-req__btn" href="tel:+' + esc(tel) + '">' + esc(T.call) + ' · ' + esc(fmtTel(tel)) + '</a>' +
             (r.estado === 'respondida'
               ? '<button type="button" class="pp-req__btn" data-req="nueva" data-id="' + esc(r.id) + '">' + esc(T.undone) + '</button>'
@@ -2169,6 +2181,7 @@
           if (!j) { setFocus(false); return; }
           state.list = j.requests || [];
           var sec = document.getElementById('peticiones'); if (sec) sec.hidden = false;
+          var all = document.getElementById('reqAll'); if (all) { all.href = qHref(''); all.textContent = T.misQ; all.hidden = false; }
           render();
           if (FOCUS) window.scrollTo(0, 0);
         })

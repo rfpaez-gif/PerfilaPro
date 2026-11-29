@@ -113,17 +113,21 @@ describe('purge-quote-requests', () => {
         ? { data: [{ id: 'old', fotos: ['a/old/1.jpg'] }], error: null }
         : { data: [{ id: 'gone', fotos: [] }], error: null },
       'cards.select': { data: [{ slug: 'baja' }], error: null },
+      'quotes.delete': (q) => ({ data: q.filters.some(f => f[0] === 'lt') ? [{ id: 'q-viejo' }] : [{ id: 'q-baja' }], error: null }),
     });
     const r = await purge(db, { now: new Date('2026-11-28T00:00:00Z') });
-    expect(r).toEqual({ purged: 2, errors: 0 });
+    expect(r).toEqual({ purged: 2, quotes_purged: 2, errors: 0 });
+    const qDels = log.filter(q => q.table === 'quotes' && q.op === 'delete');
+    expect(qDels[0].filters).toContainEqual(['lt', 'created_at', '2025-11-28T00:00:00.000Z']);
+    expect(qDels[1].filters).toContainEqual(['in', 'card_slug', ['baja']]);
     expect(bucket.remove).toHaveBeenCalledWith(['a/old/1.jpg']);
-    const dels = log.filter(q => q.op === 'delete').map(q => q.filters.find(f => f[0] === 'in')[2]);
+    const dels = log.filter(q => q.op === 'delete' && q.table === 'quote_requests').map(q => q.filters.find(f => f[0] === 'in')[2]);
     expect(dels).toEqual([['old'], ['gone']]);
   });
 
   it('sin nada que borrar no hace nada', async () => {
     const { db, bucket } = fakeDb({ 'cards.select': { data: [], error: null } });
-    expect(await purge(db)).toEqual({ purged: 0, errors: 0 });
+    expect(await purge(db)).toEqual({ purged: 0, quotes_purged: 0, errors: 0 });
     expect(bucket.remove).not.toHaveBeenCalled();
   });
 });

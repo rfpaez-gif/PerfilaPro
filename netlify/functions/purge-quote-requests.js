@@ -9,6 +9,7 @@
 
 const { createClient } = require('@supabase/supabase-js');
 const Q = require('./lib/quote-requests');
+const QT = require('./lib/quotes');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 
@@ -49,8 +50,20 @@ async function purge(db, { now = new Date() } = {}) {
     else { const r = await purgeRows(db, rows); purged += r.purged; errors += r.errors; }
   }
 
-  console.log(`purge-quote-requests: ${purged} peticiones borradas, ${errors} errores`);
-  return { purged, errors };
+  // 3) Presupuestos (Fase 2a · migración 052): fuera a los 365 días y, en
+  //    cuentas dadas de baja, en el momento. No llevan fotos.
+  let quotesPurged = 0;
+  const { data: oldQ, error: oldQErr } = await db.from('quotes').delete().lt('created_at', QT.retentionCutoff(now)).select('id');
+  if (oldQErr) { console.error('purge-quote-requests: presupuestos caducados:', oldQErr.message); errors++; }
+  else quotesPurged += (oldQ || []).length;
+  if (gone && gone.length) {
+    const { data: goneQ, error: goneQErr } = await db.from('quotes').delete().in('card_slug', gone.map(c => c.slug)).select('id');
+    if (goneQErr) { console.error('purge-quote-requests: presupuestos de bajas:', goneQErr.message); errors++; }
+    else quotesPurged += (goneQ || []).length;
+  }
+
+  console.log(`purge-quote-requests: ${purged} peticiones y ${quotesPurged} presupuestos borrados, ${errors} errores`);
+  return { purged, quotes_purged: quotesPurged, errors };
 }
 
 function makeHandler(db) {
