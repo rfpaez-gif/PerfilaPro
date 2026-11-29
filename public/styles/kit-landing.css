@@ -73,3 +73,25 @@
 .pp-faq__item summary::after { content: "+"; position: absolute; right: 0; top: 13px; font-size: 22px; font-weight: 400; color: var(--color-gris-500); }
 .pp-faq__item[open] summary::after { content: "−"; }
 .pp-faq__item p { margin: 0 0 16px; color: var(--color-gris-600, #4B5563); line-height: 1.55; }
+
+/* Modo Oficios / Servicios (landing-mode.js). Sin JS se ve Oficios. */
+body:not([data-mode="servicios"]) .m-sv { display: none !important; }
+body[data-mode="servicios"] .m-of { display: none !important; }
+.pp-mode { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 var(--pp-s-4); background: #fff; border: 1px solid var(--color-gris-200); border-radius: var(--pp-r-pill); box-shadow: var(--pp-sh-sm); }
+.pp-mode__btn { border: 0; background: none; font: inherit; font-family: var(--font-sans); font-size: 15px; font-weight: 700; color: var(--color-gris-600, #4B5563); padding: 8px 16px; border-radius: var(--pp-r-pill); cursor: pointer; }
+.pp-mode__btn.is-on { background: var(--color-tinta); color: #fff; }
+.pp-profile-card__quote { margin: 12px 0 0; text-align: center; background: var(--color-verde-match, #00C277); color: #fff; font-family: var(--font-sans); font-weight: 800; font-size: 15px; border-radius: var(--pp-r-pill); padding: 11px 14px; }
+.pp-kit__tag--soft { background: #E8F0FE; color: #1E40AF; }
+
+/* Maqueta de la mini web (#mini-web) */
+.pp-mw { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 46px 18px 18px; background: #fff; font-family: var(--font-sans); color: var(--color-tinta); text-align: center; height: 100%; overflow: hidden; }
+.pp-mw__av { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; background: var(--color-tinta); color: #fff; font-family: var(--font-serif); font-size: 34px; }
+.pp-mw__name { margin: 4px 0 0; font-family: var(--font-serif); font-size: 22px; font-weight: 700; }
+.pp-mw__job { margin: 0; font-size: 13.5px; color: var(--color-gris-500); }
+.pp-mw__svc { list-style: none; margin: 6px 0 2px; padding: 0; width: 100%; display: grid; gap: 6px; }
+.pp-mw__svc li { background: var(--color-piedra, #FAF7F0); border-radius: 10px; padding: 9px 12px; font-size: 14px; font-weight: 600; text-align: left; }
+.pp-mw__quote { width: 100%; background: var(--color-verde-match, #00C277); color: #fff; font-weight: 800; font-size: 15px; border-radius: 999px; padding: 12px; box-shadow: 0 0 0 5px #E6F9F0; }
+.pp-mw__wa { width: 100%; background: #25D366; color: #fff; font-weight: 700; font-size: 14px; border-radius: 999px; padding: 10px; opacity: .9; }
+.pp-mw__url { font-size: 12px; color: var(--color-gris-500); margin-top: 2px; }
+.pp-mw-ico { font-size: 18px; }
+#empezar .pp-section__title { margin-bottom: var(--pp-s-3); }

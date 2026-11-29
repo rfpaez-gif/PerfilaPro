@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="/styles/brand.css">
   <link rel="stylesheet" href="/styles/quick-signup.css">
   <link rel="stylesheet" href="/styles/kit-landing.css">
+  <script src="/js/landing-mode.js" defer></script>
   <style>
     /* ── Hero badges "Sin cuenta · Sin diseñador · Sin hosting" ─── */
     .pp-hero-badges {
@@ -529,7 +530,7 @@
     <nav class="pp-nav">
       <a href="/" class="pp-logo pp-logo--sm" aria-label="PerfilaPro inici">Perfila<span class="pp-logo__pro">Pro</span></a>
       <ul class="pp-nav__links" role="list">
-        <li><a href="#como-funciona">Com funciona</a></li>
+        <li><a href="#kit">Com funciona</a></li>
         <li><a href="#precios">Preus</a></li>
       </ul>
       <div class="pp-nav__actions">
@@ -548,22 +549,20 @@
     <div class="pp-hero__inner">
 
       <div class="pp-hero__text">
+        <div class="pp-mode pp-reveal is-in" role="group" aria-label="A què et dediques?">
+          <button type="button" class="pp-mode__btn is-on" data-mode-btn="oficios" aria-pressed="true">🔧 Oficis</button>
+          <button type="button" class="pp-mode__btn" data-mode-btn="servicios" aria-pressed="false">✂️ Serveis</button>
+        </div>
         <div class="pp-hero__eyebrow pp-reveal is-in">
           <span class="pp-hero__eyebrow-dot"></span>
-          Per a autònoms d’ofici · Gratis per començar
+          Per a autònoms d’oficis i serveis · Gratis per començar
         </div>
         <h1 class="pp-hero__h1 pp-reveal is-in">
-          T’envien fotos.<br>
-          <em>Tu envies el pressupost.</em>
+          <span class="m-of">T’envien fotos.<br><em>Tu envies el pressupost.</em></span><span class="m-sv">Et demanen servei.<br><em>Tu respons amb preu.</em></span>
         </h1>
-        <p class="pp-hero__sub pp-reveal is-in">
-          El teu client et demana pressupost amb fotos des de la teva miniweb. La IA et prepara l’esborrany, tu l’ajustes i l’envies per WhatsApp. Quan l’accepta, treus la proposta de factura amb un clic.
-        </p>
-        <ul class="pp-kit-chips pp-reveal is-in" aria-label="El que inclou">
-          <li>📸 Peticions amb fotos</li>
-          <li>✨ Pressupostos amb IA</li>
-          <li>🧾 Proposta de factura amb un clic</li>
-        </ul>
+        <p class="pp-hero__sub pp-reveal is-in"><span class="m-of">El teu client et demana pressupost amb fotos des de la teva miniweb. La IA et prepara l’esborrany, tu l’ajustes i l’envies per WhatsApp. Quan l’accepta, treus la proposta de factura amb un clic.</span><span class="m-sv">El teu client et demana el servei des de la teva miniweb: què necessita i quan li va bé. Tu respons amb preu tancat per WhatsApp i, quan l’accepta, treus la proposta de factura amb un clic.</span></p>
+        <ul class="pp-kit-chips m-of pp-reveal is-in" aria-label="El que inclou"><li>📸 Peticions amb fotos</li><li>✨ Pressupostos amb IA</li><li>🧾 Proposta de factura amb un clic</li></ul>
+        <ul class="pp-kit-chips m-sv pp-reveal is-in" aria-label="El que inclou"><li>📩 Peticions de servei</li><li>💬 Resposta amb preu tancat</li><li>🧾 Proposta de factura amb un clic</li></ul>
 
         <form class="pp-qs pp-reveal is-in" id="alta" data-qs novalidate autocomplete="on">
           <p class="pp-qs__title" data-qs-hide-on-done>Crea la teva mini web gratis</p>
@@ -615,20 +614,17 @@
       <div class="pp-hero__visual pp-reveal is-in" aria-hidden="true">
         <div class="pp-profile-card">
           <div class="pp-profile-card__top">
-            <div class="pp-avatar pp-avatar--xl" data-qs-avatar>
-              <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/Avatars/isabel-netejadora-1778324459187.jpg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">
-            </div>
+            <div class="pp-avatar pp-avatar--xl" data-qs-avatar><span class="m-of">P</span><span class="m-sv">L</span></div>
             <div>
-              <p class="pp-profile-card__name" data-qs-name>Isabel Netejadora</p>
-              <p class="pp-profile-card__sub" data-qs-job>Empleada de la llar · Montblanc</p>
+              <p class="pp-profile-card__name" data-qs-name><span class="m-of">Paco Martínez</span><span class="m-sv">Lucía Gómez</span></p>
+              <p class="pp-profile-card__sub" data-qs-job><span class="m-of">Reformes · Reus</span><span class="m-sv">Perruqueria i estètica · Girona</span></p>
             </div>
           </div>
-          <div class="pp-profile-card__bio" data-qs-hide-on-type>
-            Especialista en neteja i manteniment de la llar. Servei de confiança, regular o puntual, a domicili.
-          </div>
+          <div class="pp-profile-card__bio" data-qs-hide-on-type><span class="m-of">Reformes de banys i cuines, enrajolat i pintura. Pressupost sense compromís.</span><span class="m-sv">Tall, color i tractaments. Al saló o a domicili.</span></div>
           <div class="pp-profile-card__role" data-qs-hide-on-type>
-            <span>Neteja per hores</span>
+            <span><span class="m-of">Reformes</span><span class="m-sv">Perruqueria</span></span>
           </div>
+          <div class="pp-profile-card__quote"><span class="m-of">📸 Demanar pressupost amb fotos</span><span class="m-sv">📩 Demanar pressupost</span></div>
           <div class="pp-profile-card__actions">
             <button class="pp-btn pp-btn--wa pp-btn--pill" style="cursor:default;opacity:.85" type="button" aria-disabled="true">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.528 5.855L.057 23.882l6.198-1.462A11.93 11.93 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.886 0-3.656-.495-5.187-1.362l-.372-.22-3.679.867.908-3.576-.241-.379A9.935 9.935 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
@@ -652,10 +648,10 @@
   <div class="pp-wrap">
     <div class="pp-section__head">
       <span class="pp-section__kicker">Kit de l’Autònom</span>
-      <h2 class="pp-section__title pp-reveal is-in">De la foto del client a la factura, des del mòbil</h2>
+      <h2 class="pp-section__title pp-reveal is-in"><span class="m-of">De la foto del client a la factura, des del mòbil</span><span class="m-sv">De la petició al cobrament, des del mòbil</span></h2>
       <p class="pp-section__copy pp-reveal is-in">Sense apuntar res en paper ni passar pressupostos a net a la nit. Tu hi poses l’ofici i els preus; la resta ho fa PerfilaPro.</p>
     </div>
-    <div class="pp-kit">
+    <div class="pp-kit m-of">
       <article class="pp-kit__step pp-reveal is-in">
         <span class="pp-kit__n">1 · Et demanen pressupost</span>
         <h3>Amb fotos, des de la teva miniweb</h3>
@@ -695,10 +691,133 @@
         </div>
       </article>
     </div>
+    <div class="pp-kit m-sv">
+      <article class="pp-kit__step"><span class="pp-kit__n">1 · Et demanen el servei</span><h3>Des de la teva miniweb</h3><p>El teu client explica què necessita i quan li va bé. T’arriba al moment, per email i al teu editor.</p>
+        <div class="pp-kit__mock" aria-hidden="true"><div class="pp-kit__quote">«Teniu forat dijous a la tarda per a tall i color?»</div><span class="pp-kit__tag pp-kit__tag--soft">Aquesta setmana</span></div></article>
+      <article class="pp-kit__step"><span class="pp-kit__n">2 · Respons amb preu</span><h3>Preu tancat, per WhatsApp</h3><p>Hi poses el preu, l’envies per WhatsApp i el client l’accepta amb un toc. Sense anar i venir de missatges.</p>
+        <div class="pp-kit__mock" aria-hidden="true"><div class="pp-kit__ln"><span>Tall i color</span><b>35,00 €</b></div><div class="pp-kit__tot"><span>Total amb IVA</span><span>35,00 €</span></div><div class="pp-kit__wa">Enviar per WhatsApp</div></div></article>
+      <article class="pp-kit__step"><span class="pp-kit__n">3 · L’accepta</span><h3>Proposta de factura amb un clic</h3><p>Amb el mateix concepte i import, el teu NIF i el del client. A punt per al teu programa de facturació o la teva gestoria.</p>
+        <div class="pp-kit__mock" aria-hidden="true"><div class="pp-kit__doc"><small>PROPOSTA DE FACTURA</small>
+          <div class="who"><span>Emissora<b>Lucía Gómez</b>NIF 12345678Z</span><span>Client<b>Marta Ruiz</b>&nbsp;</span></div>
+          <div class="pp-kit__ln"><span>Base imposable</span><b>28,93 €</b></div><div class="pp-kit__ln"><span>IVA 21 %</span><b>6,07 €</b></div>
+          <div class="pp-kit__tot"><span>Total</span><span>35,00 €</span></div></div><div class="pp-kit__ok">📄 Descarregar PDF</div></div></article>
+    </div>
     <div class="pp-kit__foot">
       <p><strong>Les peticions amb fotos, sempre gratis. Els teus primers 5 pressupostos, també.</strong> Després, pressupostos sense límit amb el Kit de l’Autònom <a href="#precios">des de 5 € al mes</a>. I la miniweb, amb URL pròpia, QR i WhatsApp directe, la tens en 2 minuts.</p>
       <a href="#alta" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Començar gratis →</a>
       <small>La proposta de factura no és una factura: l’emets tu des del teu programa de facturació o amb la teva gestoria.</small>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ 2 · LA MINI WEB, PUERTA DE ENTRADA ══════════════════ -->
+<section class="pp-section pp-section--alt" id="mini-web">
+  <div class="pp-wrap">
+    <div class="pp-section__head">
+      <span class="pp-section__kicker">La teva miniweb</span>
+      <h2 class="pp-section__title pp-reveal is-in">La teva miniweb és el teu taulell</h2>
+      <p class="pp-section__copy pp-reveal is-in">Gratis i llesta en 2 minuts. És on et troben i des d’on et demanen feina.</p>
+    </div>
+    <div class="pp-anatomy">
+      <div class="pp-anatomy__visual pp-reveal is-in">
+        <div class="pp-iphone"><div class="pp-iphone__notch" aria-hidden="true"></div>
+          <div class="pp-iphone__screen pp-mw" aria-hidden="true">
+            <div class="pp-mw__av"><span class="m-of">P</span><span class="m-sv">L</span></div>
+            <p class="pp-mw__name"><span class="m-of">Paco Martínez</span><span class="m-sv">Lucía Gómez</span></p>
+            <p class="pp-mw__job"><span class="m-of">Reformes · Reus</span><span class="m-sv">Perruqueria i estètica · Girona</span></p>
+            <ul class="pp-mw__svc m-of"><li>Reformes de bany</li><li>Cuines</li><li>Pintura</li></ul><ul class="pp-mw__svc m-sv"><li>Tall i pentinat</li><li>Color</li><li>Tractaments</li></ul>
+            <div class="pp-mw__quote"><span class="m-of">📸 Demanar pressupost amb fotos</span><span class="m-sv">📩 Demanar pressupost</span></div>
+            <div class="pp-mw__wa">WhatsApp</div>
+            <div class="pp-mw__url">perfilapro.es/c/<span class="m-of">paco-martinez</span><span class="m-sv">lucia-gomez</span></div>
+          </div>
+        </div>
+        <p class="pp-anatomy__cta"><a href="/c/isabel-limpiadora" target="_blank" rel="noopener">Veure una miniweb de veritat →</a></p>
+      </div>
+      <div class="pp-anatomy__list">
+        <div class="pp-anatomy-item pp-reveal is-in"><span class="pp-anatomy-item__icon pp-mw-ico">🔗</span>
+          <div><p class="pp-anatomy-item__title">Et troben</p><p class="pp-anatomy-item__text">El teu enllaç propi i el teu QR per a la furgo, l’aparador, les xarxes o la teva fitxa de Google.</p></div></div>
+        <div class="pp-anatomy-item pp-reveal is-in"><span class="pp-anatomy-item__icon pp-mw-ico">📩</span>
+          <div><p class="pp-anatomy-item__title"><span class="m-of">Et demanen pressupost amb fotos</span><span class="m-sv">Et demanen el servei</span></p><p class="pp-anatomy-item__text"><span class="m-of">Fotos del problema, què cal fer i la urgència. Tot en una petició ordenada.</span><span class="m-sv">Què necessiten i quan els va bé, en una petició ordenada.</span></p></div></div>
+        <div class="pp-anatomy-item pp-reveal is-in"><span class="pp-anatomy-item__icon pp-mw-ico">💬</span>
+          <div><p class="pp-anatomy-item__title">O t’escriuen per WhatsApp</p><p class="pp-anatomy-item__text">Un toc i obren la conversa amb tu, sense copiar números.</p></div></div>
+        <div class="pp-anatomy-item pp-reveal is-in"><span class="pp-anatomy-item__icon pp-mw-ico">🙂</span>
+          <div><p class="pp-anatomy-item__title">La teva cara, el teu ofici i la teva zona</p><p class="pp-anatomy-item__text">El que dona confiança abans de demanar-te res. I es guarden el teu contacte amb un toc.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ 4.5 · PENSADO PARA ESTOS OFICIOS ══════════════════
+     17 tarjetas alineadas con el picker de /alta.html (public/data/archetypes.json
+     filtrado por diana:true y ordenado por diana_order). Si cambias el set diana,
+     actualiza también esta sección — son la misma promesa visual al usuario. -->
+<section class="pp-section">
+  <div class="pp-wrap">
+    <div class="pp-section__head">
+      <span class="pp-section__kicker">Per a qui</span>
+      <h2 class="pp-section__title pp-reveal is-in">Pensat per a oficis i serveis</h2>
+      <p class="pp-section__copy pp-reveal is-in">Si el teu ofici no hi apareix, l’escrius tu en donar-te d’alta.</p>
+    </div>
+
+    <div class="pp-roles" role="list">
+    </div>
+
+    <div class="pp-roles__foot">
+      <p class="pp-roles__foot-note">No t'hi veus en cap? Hi ha un camp lliure per escriure el teu ofici en qualsevol moment.</p>
+      <a href="#alta" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Començar la meva alta gratis →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ 5 · PROFESIONALES REALES ══════════════════ -->
+<section class="pp-rail-section">
+  <div class="pp-wrap">
+    <p class="pp-section__kicker">Ja són a dins</p>
+    <h2 class="pp-section__title pp-reveal is-in" style="text-align:left;margin-bottom:var(--pp-s-3)">Professionals que ja es veuen</h2>
+    <div class="pp-photos-rail" aria-label="Professionals a PerfilaPro">
+
+      <figure class="pp-pro-photo">
+        <div class="pp-pro-photo__img">
+          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/Antonio%20Cuidador.jpg" alt="Antonio cuidador" loading="lazy" width="240" height="300">
+        </div>
+        <figcaption class="pp-pro-photo__cap">Antonio cuidador</figcaption>
+      </figure>
+
+      <figure class="pp-pro-photo">
+        <div class="pp-pro-photo__img">
+          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/Isabel.jpg" alt="Isabel netejadora" loading="lazy" width="240" height="300">
+        </div>
+        <figcaption class="pp-pro-photo__cap">Isabel netejadora</figcaption>
+      </figure>
+
+      <figure class="pp-pro-photo">
+        <div class="pp-pro-photo__img">
+          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/laura%20fisio.png" alt="Laura fisio" loading="lazy" width="240" height="300">
+        </div>
+        <figcaption class="pp-pro-photo__cap">Laura fisio</figcaption>
+      </figure>
+
+      <figure class="pp-pro-photo">
+        <div class="pp-pro-photo__img">
+          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/Mohamed%20fontanero.jpg" alt="Mohamed lampista" loading="lazy" width="240" height="300">
+        </div>
+        <figcaption class="pp-pro-photo__cap">Mohamed lampista</figcaption>
+      </figure>
+
+      <figure class="pp-pro-photo">
+        <div class="pp-pro-photo__img">
+          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/Ruben%20Entrenador.jpg" alt="Ruben entrenador" loading="lazy" width="240" height="300">
+        </div>
+        <figcaption class="pp-pro-photo__cap">Ruben entrenador</figcaption>
+      </figure>
+
+      <figure class="pp-pro-photo">
+        <div class="pp-pro-photo__img">
+          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/Sonia.jpg" alt="Sonia maquilladora" loading="lazy" width="240" height="300">
+        </div>
+        <figcaption class="pp-pro-photo__cap">Sonia maquilladora</figcaption>
+      </figure>
+
     </div>
   </div>
 </section>
@@ -759,332 +878,6 @@
   </div>
 </section>
 
-<!-- ══════════════════ 2 · ANATOMÍA · LO QUE VEN ══════════════════ -->
-<section class="pp-section pp-section--alt" id="anatomia">
-  <div class="pp-wrap">
-    <div class="pp-section__head">
-      <span class="pp-section__kicker">El producte</span>
-      <h2 class="pp-section__title pp-reveal is-in">Això és el que veuen quan els ho ensenyes</h2>
-      <p class="pp-section__copy pp-reveal is-in">Una targeta que obre WhatsApp, que truca, que s'imprimeix i que s'escaneja. Tot en un enllaç.</p>
-    </div>
-
-    <div class="pp-anatomy">
-      <div class="pp-anatomy__visual pp-reveal is-in">
-        <div class="pp-iphone">
-          <div class="pp-iphone__notch" aria-hidden="true"></div>
-          <div class="pp-iphone__screen">
-            <iframe
-              src="/c/isabel-netejadora"
-              title="Targeta en directe d'Isabel netejadora"
-              scrolling="no"
-              loading="lazy"
-              aria-hidden="true"></iframe>
-          </div>
-        </div>
-        <p class="pp-anatomy__cta">
-          <a href="/c/isabel-netejadora" target="_blank" rel="noopener">Veure aquesta targeta en directe →</a>
-        </p>
-      </div>
-
-      <div class="pp-anatomy__list">
-        <div class="pp-anatomy-item pp-reveal">
-          <span class="pp-anatomy-item__icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          </span>
-          <div>
-            <p class="pp-anatomy-item__title">Foto, nom i a què et dediques</p>
-            <p class="pp-anatomy-item__text">El primer que veu qui entra. La teva cara i el que fas, sense scroll.</p>
-          </div>
-        </div>
-        <div class="pp-anatomy-item pp-reveal">
-          <span class="pp-anatomy-item__icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-          </span>
-          <div>
-            <p class="pp-anatomy-item__title">Serveis llistats</p>
-            <p class="pp-anatomy-item__text">Fins a 3 coses concretes que fas. Clares, llegibles, sense màrqueting.</p>
-          </div>
-        </div>
-        <div class="pp-anatomy-item pp-reveal">
-          <span class="pp-anatomy-item__icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          </span>
-          <div>
-            <p class="pp-anatomy-item__title">Zona de cobertura</p>
-            <p class="pp-anatomy-item__text">On treballes. Perquè no et truquin de Cadis si només cobreixes Lleida.</p>
-          </div>
-        </div>
-        <div class="pp-anatomy-item pp-reveal">
-          <span class="pp-anatomy-item__icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          </span>
-          <div>
-            <p class="pp-anatomy-item__title">Botó de WhatsApp directe</p>
-            <p class="pp-anatomy-item__text">Un toc i obre la conversa amb tu. Sense copiar números.</p>
-          </div>
-        </div>
-        <div class="pp-anatomy-item pp-reveal">
-          <span class="pp-anatomy-item__icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-          </span>
-          <div>
-            <p class="pp-anatomy-item__title">QR descarregable</p>
-            <p class="pp-anatomy-item__text">El teu QR net, descarregable en PNG. Vinil, cartell, targeta — on calgui.</p>
-          </div>
-        </div>
-        <div class="pp-anatomy-item pp-reveal">
-          <span class="pp-anatomy-item__icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-          </span>
-          <div>
-            <p class="pp-anatomy-item__title">Afegir a contactes</p>
-            <p class="pp-anatomy-item__text">Qui et vol recordar, et desa al telèfon amb un toc.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════ 3 · OMNICANAL · DONDE LO ENSEÑAS ══════════════════ -->
-<section class="pp-section">
-  <div class="pp-wrap">
-    <div class="pp-section__head">
-      <span class="pp-section__kicker">Distribució</span>
-      <h2 class="pp-section__title pp-reveal is-in">Un enllaç. On tu vulguis.</h2>
-      <p class="pp-section__copy pp-reveal is-in">La teva URL serveix per a tot. Xarxes, missatges, paper imprès o enganxada a la furgo.</p>
-    </div>
-
-    <div class="pp-omni">
-      <div class="pp-omni__hub pp-reveal is-in">
-        <div class="pp-omni__url">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-          perfilapro.es/c/<strong>el-teu-nom</strong>
-        </div>
-      </div>
-
-      <div class="pp-omni__grid">
-        <article class="pp-omni-card pp-reveal">
-          <figure class="pp-omni-card__media pp-omni-card__media--zoom-11">
-            <img src="/assets/landing/instagram-isabel.jpg" alt="Bio d'Instagram amb enllaç al perfil de PerfilaPro" loading="lazy">
-          </figure>
-          <h3 class="pp-omni-card__title">Xarxes socials</h3>
-          <p class="pp-omni-card__text">Una bio que obre el teu perfil complet. Instagram, TikTok, LinkedIn, Facebook.</p>
-        </article>
-
-        <article class="pp-omni-card pp-reveal">
-          <figure class="pp-omni-card__media pp-omni-card__media--contain pp-omni-card__media--zoom-125">
-            <img src="/assets/landing/furgo-qr.jpg" alt="Furgoneta amb QR de PerfilaPro enganxat al lateral" loading="lazy">
-          </figure>
-          <h3 class="pp-omni-card__title">Món físic</h3>
-          <p class="pp-omni-card__text">El QR enganxat a la furgo, a l'aparador, en un cartell d'obra.</p>
-        </article>
-
-        <article class="pp-omni-card pp-reveal">
-          <figure class="pp-omni-card__media pp-omni-card__media--zoom-11-down-16">
-            <img src="/assets/landing/whatsapp-isabel.jpg" alt="Conversa de WhatsApp amb previsualització enriquida del perfil PerfilaPro" loading="lazy">
-          </figure>
-          <h3 class="pp-omni-card__title">Converses</h3>
-          <p class="pp-omni-card__text">L'enganxes al WhatsApp i va amb foto, descripció i botó de contacte.</p>
-        </article>
-
-        <article class="pp-omni-card pp-reveal">
-          <figure class="pp-omni-card__media pp-omni-card__media--contain pp-omni-card__media--top pp-omni-card__media--zoom-115">
-            <img src="/assets/landing/tarjeta-isabel.jpg" alt="Targeta de visita impresa amb QR de PerfilaPro" loading="lazy">
-          </figure>
-          <h3 class="pp-omni-card__title">Targeta de visita</h3>
-          <p class="pp-omni-card__text">Imprimeix-la i lliura-la en mà. Qui l'escanegi, et té al telèfon.</p>
-        </article>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════ 4 · CÓMO FUNCIONA ══════════════════ -->
-<section class="pp-section pp-section--alt" id="como-funciona">
-  <div class="pp-wrap">
-    <div class="pp-section__head">
-      <span class="pp-section__kicker">Com va</span>
-      <h2 class="pp-section__title pp-reveal is-in">Tres passos. Zero fricció.</h2>
-      <p class="pp-section__copy pp-reveal is-in">De zero a la teva URL en un cafè. Sense login, sense dissenyador, sense saber què és un domini.</p>
-    </div>
-    <div class="pp-grid-3">
-      <div class="pp-step pp-reveal">
-        <div class="pp-step__num">1</div>
-        <h3 class="pp-step__title">Omples l'important</h3>
-        <p class="pp-step__text">Nom, sector, zona, WhatsApp i tres serveis. Res més.</p>
-      </div>
-      <div class="pp-step pp-reveal">
-        <div class="pp-step__num">2</div>
-        <h3 class="pp-step__title">La teva miniweb ja està viva</h3>
-        <p class="pp-step__text">URL pública, WhatsApp directe i QR. Llesta, sense pagar. Actives la foto i el kit imprimible quan et convingui.</p>
-      </div>
-      <div class="pp-step pp-reveal">
-        <div class="pp-step__num">3</div>
-        <h3 class="pp-step__title">L'ensenyes on vulguis</h3>
-        <p class="pp-step__text">La teva URL a les xarxes, el teu QR a la furgo, la teva targeta a la butxaca. Treballa per tu 24/7.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════ 4.5 · PENSADO PARA ESTOS OFICIOS ══════════════════
-     17 tarjetas alineadas con el picker de /alta.html (public/data/archetypes.json
-     filtrado por diana:true y ordenado por diana_order). Si cambias el set diana,
-     actualiza también esta sección — son la misma promesa visual al usuario. -->
-<section class="pp-section">
-  <div class="pp-wrap">
-    <div class="pp-section__head">
-      <span class="pp-section__kicker">Mercat</span>
-      <h2 class="pp-section__title pp-reveal is-in">Pensat per a aquests oficis</h2>
-      <p class="pp-section__copy pp-reveal is-in">17 perfils per començar. Si el teu ofici no hi apareix, l'escrius tu.</p>
-    </div>
-
-    <div class="pp-roles" role="list">
-      <div class="pp-roles-card pp-reveal" role="listitem">
-        <span class="pp-roles-card__icon"><i data-lucide="wrench"></i></span>
-        <span class="pp-roles-card__label">Lampisteria</span>
-      </div>
-      <div class="pp-roles-card pp-reveal" role="listitem">
-        <span class="pp-roles-card__icon"><i data-lucide="zap"></i></span>
-        <span class="pp-roles-card__label">Electricitat / Instal·lacions</span>
-      </div>
-      <div class="pp-roles-card pp-reveal" role="listitem">
-        <span class="pp-roles-card__icon"><i data-lucide="shopping-bag"></i></span>
-        <span class="pp-roles-card__label">Botiga / Comerç</span>
-      </div>
-      <div class="pp-roles-card pp-reveal" role="listitem">
-        <span class="pp-roles-card__icon"><i data-lucide="hard-hat"></i></span>
-        <span class="pp-roles-card__label">Reforma / Pintura</span>
-      </div>
-      <div class="pp-roles-card pp-reveal" role="listitem">
-        <span class="pp-roles-card__icon"><i data-lucide="dumbbell"></i></span>
-        <span class="pp-roles-card__label">Entrenament personal</span>
-      </div>
-      <div class="pp-roles-card pp-reveal" role="listitem">
-        <span class="pp-roles-card__icon"><i data-lucide="activity"></i></span>
-        <span class="pp-roles-card__label">Fisioterapeuta</span>
-      </div>
-      <div class="pp-roles-card pp-reveal" role="listitem">
-        <span class="pp-roles-card__icon"><i data-lucide="truck"></i></span>
-        <span class="pp-roles-card__label">Transport / Repartiment</span>
-      </div>
-      <div class="pp-roles-card pp-reveal" role="listitem">
-        <span class="pp-roles-card__icon"><i data-lucide="coffee"></i></span>
-        <span class="pp-roles-card__label">Hostaleria / Bar</span>
-      </div>
-      <div class="pp-roles-card pp-reveal" role="listitem">
-        <span class="pp-roles-card__icon"><i data-lucide="snowflake"></i></span>
-        <span class="pp-roles-card__label">Instal·lació / Climatització</span>
-      </div>
-      <div class="pp-roles-card pp-reveal" role="listitem">
-        <span class="pp-roles-card__icon"><i data-lucide="scissors"></i></span>
-        <span class="pp-roles-card__label">Perruqueria / Estètica</span>
-      </div>
-      <div class="pp-roles-card pp-reveal" role="listitem">
-        <span class="pp-roles-card__icon"><i data-lucide="book-open"></i></span>
-        <span class="pp-roles-card__label">Classes particulars</span>
-      </div>
-      <div class="pp-roles-card pp-reveal" role="listitem">
-        <span class="pp-roles-card__icon"><i data-lucide="car"></i></span>
-        <span class="pp-roles-card__label">Mecànica / Taller</span>
-      </div>
-      <div class="pp-roles-card pp-reveal" role="listitem">
-        <span class="pp-roles-card__icon"><i data-lucide="camera"></i></span>
-        <span class="pp-roles-card__label">Fotografia</span>
-      </div>
-      <div class="pp-roles-card pp-reveal" role="listitem">
-        <span class="pp-roles-card__icon"><i data-lucide="heart-handshake"></i></span>
-        <span class="pp-roles-card__label">Cures / Assistència</span>
-      </div>
-      <div class="pp-roles-card pp-reveal" role="listitem">
-        <span class="pp-roles-card__icon"><i data-lucide="home"></i></span>
-        <span class="pp-roles-card__label">Serveis de la llar</span>
-      </div>
-      <div class="pp-roles-card pp-reveal" role="listitem">
-        <span class="pp-roles-card__icon"><i data-lucide="apple"></i></span>
-        <span class="pp-roles-card__label">Nutricionista / Coach</span>
-      </div>
-      <div class="pp-roles-card pp-reveal" role="listitem">
-        <span class="pp-roles-card__icon"><i data-lucide="monitor"></i></span>
-        <span class="pp-roles-card__label">Assessoria / Consultoria</span>
-      </div>
-    </div>
-
-    <div class="pp-roles__foot">
-      <p class="pp-roles__foot-note">No t'hi veus en cap? Hi ha un camp lliure per escriure el teu ofici en qualsevol moment.</p>
-      <a href="#alta" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Començar la meva alta gratis →</a>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════ 5 · PROFESIONALES REALES ══════════════════ -->
-<section class="pp-rail-section">
-  <div class="pp-wrap">
-    <p class="pp-section__kicker">Ja són a dins</p>
-    <h2 class="pp-section__title pp-reveal is-in" style="text-align:left;margin-bottom:var(--pp-s-3)">Professionals que ja es veuen</h2>
-    <div class="pp-photos-rail" aria-label="Professionals a PerfilaPro">
-
-      <figure class="pp-pro-photo">
-        <div class="pp-pro-photo__img">
-          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/Ana%20profe.jpg" alt="Ana profe" loading="lazy" width="240" height="300">
-        </div>
-        <figcaption class="pp-pro-photo__cap">Ana profe</figcaption>
-      </figure>
-
-      <figure class="pp-pro-photo">
-        <div class="pp-pro-photo__img">
-          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/Antonio%20Cuidador.jpg" alt="Antonio cuidador" loading="lazy" width="240" height="300">
-        </div>
-        <figcaption class="pp-pro-photo__cap">Antonio cuidador</figcaption>
-      </figure>
-
-      <figure class="pp-pro-photo">
-        <div class="pp-pro-photo__img">
-          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/Isabel.jpg" alt="Isabel netejadora" loading="lazy" width="240" height="300">
-        </div>
-        <figcaption class="pp-pro-photo__cap">Isabel netejadora</figcaption>
-      </figure>
-
-      <figure class="pp-pro-photo">
-        <div class="pp-pro-photo__img">
-          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/laura%20fisio.png" alt="Laura fisio" loading="lazy" width="240" height="300">
-        </div>
-        <figcaption class="pp-pro-photo__cap">Laura fisio</figcaption>
-      </figure>
-
-      <figure class="pp-pro-photo">
-        <div class="pp-pro-photo__img">
-          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/Mohamed%20fontanero.jpg" alt="Mohamed lampista" loading="lazy" width="240" height="300">
-        </div>
-        <figcaption class="pp-pro-photo__cap">Mohamed lampista</figcaption>
-      </figure>
-
-      <figure class="pp-pro-photo">
-        <div class="pp-pro-photo__img">
-          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/Ruben%20Entrenador.jpg" alt="Ruben entrenador" loading="lazy" width="240" height="300">
-        </div>
-        <figcaption class="pp-pro-photo__cap">Ruben entrenador</figcaption>
-      </figure>
-
-      <figure class="pp-pro-photo">
-        <div class="pp-pro-photo__img">
-          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/Sergio%20comercial.png" alt="Sergio comercial" loading="lazy" width="240" height="300">
-        </div>
-        <figcaption class="pp-pro-photo__cap">Sergio comercial</figcaption>
-      </figure>
-
-      <figure class="pp-pro-photo">
-        <div class="pp-pro-photo__img">
-          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/Sonia.jpg" alt="Sonia maquilladora" loading="lazy" width="240" height="300">
-        </div>
-        <figcaption class="pp-pro-photo__cap">Sonia maquilladora</figcaption>
-      </figure>
-
-    </div>
-  </div>
-</section>
-
 <!-- ══════════════════ 6 · BANDA B2B · EQUIPOS ══════════════════ -->
 <section class="pp-section" id="equipos">
   <div class="pp-wrap">
@@ -1120,42 +913,12 @@
   </div>
 </section>
 
-<!-- ══════════════════ 8 · DICHOTOMÍA + CTA FINAL ══════════════════ -->
-<section class="pp-section pp-section--alt" id="por-que">
-  <div class="pp-wrap">
-    <div class="pp-section__head">
-      <span class="pp-section__kicker">Per què</span>
-      <h2 class="pp-section__title pp-reveal is-in">Això no és un web. És una miniweb que treballa per tu.</h2>
-      <p class="pp-section__copy pp-reveal is-in">Sense dissenyador, sense plantilles, sense pagar 600 € per una cosa que tardes un cap de setmana a muntar.</p>
-    </div>
-
-    <div class="pp-compare">
-      <div class="pp-compare__card pp-compare__card--bad pp-reveal">
-        <h3 class="pp-compare__title">Això NO és</h3>
-        <ul class="pp-compare__list pp-compare__list--bad">
-          <li>Una xarxa social on competeixes per likes</li>
-          <li>Un web de cap de setmana amb plantilles</li>
-          <li>Un perfil dins del feed de ningú</li>
-          <li>Una targeta de plàstic que es perd</li>
-          <li>Un directori gegant amb 800 lampistes més</li>
-        </ul>
-      </div>
-      <div class="pp-compare__card pp-compare__card--good pp-reveal">
-        <h3 class="pp-compare__title">Això SÍ que és</h3>
-        <ul class="pp-compare__list pp-compare__list--good">
-          <li>La teva URL. El teu QR. El teu control.</li>
-          <li>Una pàgina. Llesta en 2 minuts.</li>
-          <li>Fet per imprimir-se, no per fer-hi scroll.</li>
-          <li>Un QR. Mil llocs on plantar-lo.</li>
-          <li>Pensat per a furgo, aparador i mostrador. No per a Instagram.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div style="text-align:center;margin-top:var(--pp-s-12)">
-      <a href="#alta" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Crear la meva miniweb gratis</a>
-      <p style="font-size:13px;color:var(--color-gris-500);margin-top:var(--pp-s-3)">Sense targeta de crèdit. Sense permanències. Tens un equip? <a href="/ca/empresas" style="color:inherit;text-decoration:underline">Parlem-ne</a>.</p>
-    </div>
+<!-- ══════════════════ 8 · CIERRE ══════════════════ -->
+<section class="pp-section pp-section--alt" id="empezar">
+  <div class="pp-wrap pp-kit__foot">
+    <h2 class="pp-section__title">Comença gratis avui</h2>
+    <p>La teva miniweb en 2 minuts. Les peticions, sempre gratis. Els teus primers 5 pressupostos, també.</p>
+    <a href="#alta" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Crear la meva miniweb gratis →</a>
   </div>
 </section>
 
@@ -1174,7 +937,7 @@
       <div class="pp-footer__col">
         <h4>Producte</h4>
         <a href="/ca/alta">Crear perfil</a>
-        <a href="#como-funciona">Com funciona</a>
+        <a href="#kit">Com funciona</a>
         <a href="#precios">Preus</a>
         <a href="/directorio">Directori</a>
         <a href="/ca/empresas">Per a empreses →</a>
