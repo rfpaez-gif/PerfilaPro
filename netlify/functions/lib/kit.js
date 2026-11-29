@@ -11,7 +11,8 @@ const SOURCES = ['prueba', 'manual', 'stripe'];
 
 // Texto del precio en el aviso. Hasta que exista el cobro en Stripe, el
 // autónomo lo pide por email y el founder lo activa a mano.
-const PRICE = { es: '6 € al mes', ca: '6 € al mes' };
+// Con IVA incluido (decisión del founder, 29/11).
+const PRICE = { es: '6 € al mes, IVA incluido', ca: '6 € al mes, IVA inclòs' };
 const CONTACT_EMAIL = 'hola@perfilapro.es';
 
 function kitStatus(card, now = new Date()) {

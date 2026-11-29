@@ -203,7 +203,7 @@ describe('quotes · Kit (5 gratis)', () => {
     expect(res.statusCode).toBe(200);
     const upd = log.find(q => q.table === 'cards' && q.op === 'update');
     expect(upd.patch).toEqual({ kit_free_used: 3 });
-    expect(JSON.parse(res.body).kit).toMatchObject({ free_left: 2, price: '6 € al mes' });
+    expect(JSON.parse(res.body).kit).toMatchObject({ free_left: 2, price: '6 € al mes, IVA incluido' });
   });
 
   it('agotados los 5, crear devuelve 402 y no gasta IA ni inserta', async () => {
