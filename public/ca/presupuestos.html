@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Els meus pressupostos · PerfilaPro</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="/styles/fonts.css">
+  <link rel="stylesheet" href="/styles/brand.css">
+  <style>
+    /* Kit del Autónomo · Fase 2a · editor de presupuestos del autónomo.
+       Una sola plantilla para /es y /ca: el idioma lo da <html lang>.
+       Pensado para el móvil y para corregir rápido lo que propone la IA:
+       cada número se toca y se cambia, sin menús. */
+    *{box-sizing:border-box;min-width:0}
+    body{margin:0;background:var(--color-piedra,#FAF7F0);color:var(--color-tinta,#0A1F44);font-family:var(--font-sans);font-size:16px;line-height:1.45}
+    .w{max-width:620px;margin:0 auto;padding:12px 14px 140px}
+    .top{display:flex;align-items:center;gap:10px;margin:4px 0 14px}
+    .back{width:42px;height:42px;border-radius:50%;border:1px solid var(--color-gris-200);background:#fff;display:grid;place-items:center;text-decoration:none;color:inherit;font-size:20px;flex:none}
+    .top h1{margin:0;font-family:var(--font-serif);font-size:1.35rem;font-weight:600;line-height:1.15;flex:1}
+    .top small{display:block;font-family:var(--font-sans);font-size:13px;color:var(--color-gris-500);font-weight:400}
+    .chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#EEF1F5;color:#374151;white-space:nowrap}
+    .chip.enviado{background:#E8F0FE;color:#1E40AF}.chip.visto{background:#FEF3C7;color:#92400E}.chip.aceptado{background:#E6F9F0;color:#065F46}.chip.rechazado{background:#FEE2E2;color:#991B1B}
+    .box{background:#fff;border:1px solid var(--color-gris-200);border-radius:16px;padding:14px;margin-bottom:12px}
+    .box h2{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-gris-500)}
+    .ai{background:#EEF7F1;border:1px solid #CDEBD9;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14.5px}
+    .ai ul{margin:6px 0 0;padding-left:18px}.ai li{margin:2px 0}
+    .warn{background:#FFF7ED;border:1px solid #FED7AA;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14.5px}
+    .lbl{display:block;font-size:13px;font-weight:600;color:var(--color-gris-500);margin:8px 0 4px}
+    input,select,textarea{font:inherit;color:inherit}
+    .in{width:100%;border:1px solid var(--color-gris-200);border-radius:10px;padding:11px 12px;font-size:16px;background:#fff}
+    .in:focus,.qty input:focus,.pr input:focus{outline:2px solid #00C277;outline-offset:0;border-color:#00C277}
+    textarea.in{min-height:84px;resize:vertical}
+    details.cli summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:8px}
+    details.cli summary::-webkit-details-marker{display:none}
+    details.cli summary span{color:var(--color-gris-500);font-weight:400;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .ln{border-top:1px solid #F0F1F3;padding:12px 0}
+    .ln:first-child{border-top:0;padding-top:2px}
+    .ln .c{display:flex;gap:6px;align-items:center}
+    .ln .c input{flex:1;border:0;border-bottom:1px dashed transparent;padding:6px 0;font-size:16px;font-weight:600;background:none}
+    .ln .c input:focus{outline:0;border-bottom-color:#00C277}
+    .x{width:36px;height:36px;border:0;border-radius:50%;background:none;color:#9CA3AF;font-size:20px;cursor:pointer;flex:none}
+    .x:hover{background:#FEF2F2;color:#B91C1C}
+    .r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+    .qty{display:flex;align-items:center;border:1px solid var(--color-gris-200);border-radius:12px;overflow:hidden;background:#fff}
+    .qty button{width:36px;height:42px;border:0;background:#F6F8FA;font-size:20px;cursor:pointer;color:inherit}
+    .qty input{width:46px;height:42px;border:0;text-align:center;font-size:16px;font-weight:600}
+    .un{height:42px;border:1px solid var(--color-gris-200);border-radius:12px;padding:0 4px;max-width:96px;background:#fff;font-size:15px}
+    .tm{color:var(--color-gris-500)}
+    .pr{display:flex;align-items:center;border:1px solid var(--color-gris-200);border-radius:12px;background:#fff;padding-right:10px;height:42px}
+    .pr input{width:68px;border:0;text-align:right;font-size:16px;font-weight:600;padding:0 4px 0 10px;height:40px;border-radius:12px}
+    .pr.est{border-color:#F59E0B;background:#FFFBEB}.pr.est input{background:#FFFBEB}
+    .est-b{font-size:12px;font-weight:700;color:#B45309}
+    .imp{font-weight:800;white-space:nowrap;font-size:15px}
+    .adds{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .add{border:1.5px dashed #CBD5E1;background:none;border-radius:999px;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer;color:inherit}
+    .seg{display:flex;gap:6px;flex-wrap:wrap}
+    .seg button{border:1.5px solid var(--color-gris-200);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:15px;color:inherit}
+    .seg button.on{border-color:#0A1F44;background:#0A1F44;color:#fff}
+    .hint{font-size:13px;color:var(--color-gris-500);margin:6px 0 0}
+    .tt div{display:flex;justify-content:space-between;padding:3px 0;font-size:15px;color:#4B5563}
+    .tt .big{font-size:20px;font-weight:800;color:inherit;border-top:2px solid #0A1F44;margin-top:6px;padding-top:8px}
+    .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .b{display:flex;align-items:center;justify-content:center;gap:6px;border-radius:999px;padding:13px 16px;font-weight:700;font-size:15px;border:1.5px solid var(--color-gris-200);background:#fff;color:inherit;text-decoration:none;cursor:pointer;text-align:center}
+    .b.g{background:#00C277;border-color:#00C277;color:#fff}.b.wa{background:#25D366;border-color:#25D366;color:#fff}
+    .b.d{color:#B91C1C}.b.full{grid-column:1/-1}
+    .b[disabled]{opacity:.55;cursor:default}
+    .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--color-gris-200);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px rgba(10,31,68,.06);z-index:10}
+    .bar .in2{max-width:620px;margin:0 auto;display:flex;align-items:center;gap:12px}
+    .bar .tot{flex:1;line-height:1.1}.bar .tot small{display:block;color:var(--color-gris-500);font-size:12px}.bar .tot b{font-size:22px}
+    .bar .b{padding:14px 18px}
+    .save{font-size:12px;color:var(--color-gris-500);text-align:right;min-height:16px;margin:-6px 0 8px}
+    .list a{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid #F0F1F3;color:inherit;text-decoration:none}
+    .list a:first-child{border-top:0}
+    .list .l1{flex:1}.list .l1 b{display:block}.list .l1 span{font-size:13px;color:var(--color-gris-500)}
+    .list .t{font-weight:800;white-space:nowrap}
+    .empty{color:var(--color-gris-500);font-size:15px}
+    .load{text-align:center;padding:60px 10px;color:var(--color-gris-500)}
+    .spin{width:34px;height:34px;border:3px solid #DDE3EA;border-top-color:#00C277;border-radius:50%;animation:s 1s linear infinite;margin:0 auto 14px}
+    @keyframes s{to{transform:rotate(360deg)}}
+    .ro .ln input,.ro .ln select,.ro .ln button{pointer-events:none}
+    .err{background:#FEF2F2;color:#991B1B;border-radius:12px;padding:12px;margin-bottom:12px}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+<main class="w" id="app" aria-live="polite"><div class="load"><div class="spin"></div></div></main>
+<div class="bar" id="bar" hidden><div class="in2"><div class="tot"><small id="barLbl"></small><b id="barTot">0 €</b></div><button class="b wa" type="button" id="barSend"></button></div></div>
+
+<script>
+(function () {
+  'use strict';
+  var L = document.documentElement.lang === 'ca' ? 'ca' : 'es';
+  var T = {
+    es: {
+      mis: 'Mis presupuestos', nuevo: '+ Nuevo presupuesto', vacio: 'Aún no has hecho ningún presupuesto. Se crean desde una petición de un cliente («Preparar presupuesto») o con el botón de arriba.',
+      volver: 'Volver', presu: 'Presupuesto', sinCliente: 'Sin cliente',
+      est: { borrador: 'Borrador', enviado: 'Enviado', visto: 'Visto', aceptado: 'Aceptado', rechazado: 'Ahora no' },
+      preparando: function (n) { return 'Preparando el borrador con lo que te ha mandado ' + (n || 'tu cliente') + '…'; },
+      tarda: 'Tarda unos segundos.',
+      aiOk: function (n) { return '✨ Borrador preparado con las fotos y el texto de ' + (n || 'tu cliente') + '. Los precios en naranja son orientativos: tócalos y pon los tuyos.'; },
+      dudas: 'Antes de cerrar el precio, quizá quieras preguntarle:',
+      aiFail: 'Esta vez no se ha podido preparar el borrador automático. Añade tú las líneas, es rápido.',
+      cliente: 'Cliente', nombre: 'Nombre', tel: 'Teléfono', dir: 'Dirección', titulo: 'Título del trabajo', tituloPh: 'Ej. Cambiar el grifo de la cocina',
+      lineas: 'Lo que cobras', concepto: 'Concepto', orient: '≈ orientativo',
+      addMat: '+ Material', addMo: '+ Mano de obra', addDesp: '+ Desplazamiento', addOtro: '+ Otra línea',
+      defMat: 'Material', defMo: 'Mano de obra', defDesp: 'Desplazamiento', defOtro: 'Concepto',
+      units: { ud: 'ud', h: 'horas', m: 'metros', m2: 'm²', servicio: 'servicio' },
+      iva: 'IVA', ivaHint: 'El 10 % es para reformas en vivienda particular, si cumple los requisitos.',
+      notas: 'Condiciones', validez: 'Válido durante', dias: 'días',
+      base: 'Base', total: 'Total con IVA',
+      pdf: '📄 Ver PDF', preview: '👁 Como lo ve el cliente', copiar: '🔗 Copiar enlace', copiado: 'Enlace copiado ✓', borrar: 'Borrar',
+      enviar: 'Enviar por WhatsApp', reenviar: 'Volver a enviar',
+      confBorrar: '¿Borrar este presupuesto?', confEst: function (n) { return 'Tienes ' + n + (n === 1 ? ' precio orientativo' : ' precios orientativos') + ' sin revisar. ¿Lo envías igualmente?'; },
+      sinLineas: 'Añade al menos una línea antes de enviarlo.',
+      guardando: 'Guardando…', guardado: 'Guardado ✓', errGuardar: 'No se ha guardado. Revisa la conexión.',
+      aceptado: function (d) { return '✅ El cliente lo aceptó el ' + d + '. Ya no se puede cambiar.'; },
+      rechazado: function (d) { return 'El cliente respondió «ahora no» el ' + d + '.'; },
+      suNota: 'Su mensaje:',
+      visto: function (d) { return '👀 El cliente lo abrió el ' + d + '.'; },
+      errAuth: 'Este enlace ha caducado. Vuelve a entrar desde tu email o desde tu editor.', irEditor: 'Ir a mi editor',
+      errGen: 'Algo ha fallado. Vuelve a probar.',
+      lineasN: function (n) { return n + (n === 1 ? ' línea' : ' líneas'); },
+    },
+    ca: {
+      mis: 'Els meus pressupostos', nuevo: '+ Nou pressupost', vacio: 'Encara no has fet cap pressupost. Es creen des d’una petició d’un client («Preparar pressupost») o amb el botó de dalt.',
+      volver: 'Tornar', presu: 'Pressupost', sinCliente: 'Sense client',
+      est: { borrador: 'Esborrany', enviado: 'Enviat', visto: 'Vist', aceptado: 'Acceptat', rechazado: 'Ara no' },
+      preparando: function (n) { return 'Preparant l’esborrany amb el que t’ha enviat ' + (n || 'el teu client') + '…'; },
+      tarda: 'Triga uns segons.',
+      aiOk: function (n) { return '✨ Esborrany preparat amb les fotos i el text de ' + (n || 'el teu client') + '. Els preus en taronja són orientatius: toca’ls i posa els teus.'; },
+      dudas: 'Abans de tancar el preu, potser li vols preguntar:',
+      aiFail: 'Aquesta vegada no s’ha pogut preparar l’esborrany automàtic. Afegeix tu les línies, és ràpid.',
+      cliente: 'Client', nombre: 'Nom', tel: 'Telèfon', dir: 'Adreça', titulo: 'Títol de la feina', tituloPh: 'Ex. Canviar l’aixeta de la cuina',
+      lineas: 'El que cobres', concepto: 'Concepte', orient: '≈ orientatiu',
+      addMat: '+ Material', addMo: '+ Mà d’obra', addDesp: '+ Desplaçament', addOtro: '+ Una altra línia',
+      defMat: 'Material', defMo: 'Mà d’obra', defDesp: 'Desplaçament', defOtro: 'Concepte',
+      units: { ud: 'u', h: 'hores', m: 'metres', m2: 'm²', servicio: 'servei' },
+      iva: 'IVA', ivaHint: 'El 10 % és per a reformes en habitatge particular, si compleix els requisits.',
+      notas: 'Condicions', validez: 'Vàlid durant', dias: 'dies',
+      base: 'Base', total: 'Total amb IVA',
+      pdf: '📄 Veure PDF', preview: '👁 Com el veu el client', copiar: '🔗 Copiar l’enllaç', copiado: 'Enllaç copiat ✓', borrar: 'Esborrar',
+      enviar: 'Enviar per WhatsApp', reenviar: 'Tornar a enviar',
+      confBorrar: 'Esborrar aquest pressupost?', confEst: function (n) { return 'Tens ' + n + (n === 1 ? ' preu orientatiu' : ' preus orientatius') + ' sense revisar. L’envies igualment?'; },
+      sinLineas: 'Afegeix almenys una línia abans d’enviar-lo.',
+      guardando: 'Desant…', guardado: 'Desat ✓', errGuardar: 'No s’ha desat. Revisa la connexió.',
+      aceptado: function (d) { return '✅ El client el va acceptar el ' + d + '. Ja no es pot canviar.'; },
+      rechazado: function (d) { return 'El client va respondre «ara no» el ' + d + '.'; },
+      suNota: 'El seu missatge:',
+      visto: function (d) { return '👀 El client el va obrir el ' + d + '.'; },
+      errAuth: 'Aquest enllaç ha caducat. Torna a entrar des del teu email o des del teu editor.', irEditor: 'Anar al meu editor',
+      errGen: 'Alguna cosa ha fallat. Torna-ho a provar.',
+      lineasN: function (n) { return n + (n === 1 ? ' línia' : ' línies'); },
+    },
+  }[L];
+
+  var P = new URLSearchParams(location.search);
+  var S = { slug: P.get('slug') || '', token: P.get('token') || '', q: null, aiResult: null, timer: null, saving: false, dirty: false };
+  var app = document.getElementById('app');
+  var bar = document.getElementById('bar');
+  var LOCK = { aceptado: 1 };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function r2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+  function num(v) { var n = Number(String(v).replace(',', '.')); return isFinite(n) ? n : 0; }
+  function eur(n) { return new Intl.NumberFormat(L === 'ca' ? 'ca-ES' : 'es-ES', { style: 'currency', currency: 'EUR' }).format(n || 0); }
+  function fmtN(n) { return new Intl.NumberFormat(L === 'ca' ? 'ca-ES' : 'es-ES', { maximumFractionDigits: 2 }).format(n || 0); }
+  function fmtD(d) { return new Date(d).toLocaleDateString(L === 'ca' ? 'ca-ES' : 'es-ES', { day: 'numeric', month: 'long' }); }
+  function editorHref() { return '/' + L + '/editar?slug=' + encodeURIComponent(S.slug) + '&token=' + encodeURIComponent(S.token) + '#peticiones'; }
+  function selfHref(id) { return '/' + L + '/presupuestos?slug=' + encodeURIComponent(S.slug) + '&token=' + encodeURIComponent(S.token) + (id ? '&id=' + encodeURIComponent(id) : ''); }
+  function ev(n, p) { if (typeof window.ppEvent === 'function') window.ppEvent(n, p || {}); }
+
+  function api(action, extra) {
+    var body = Object.assign({ slug: S.slug, token: S.token, action: action }, extra || {});
+    return fetch('/api/quotes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
+  }
+
+  function totals(q) {
+    var base = r2((q.partidas || []).reduce(function (a, p) { return a + num(p.cantidad) * num(p.precio); }, 0));
+    var iva = r2(base * num(q.iva) / 100);
+    return { base: base, iva: iva, total: r2(base + iva) };
+  }
+
+  function fail(status) {
+    bar.hidden = true;
+    app.innerHTML = '<div class="err">' + esc(status === 401 ? T.errAuth : T.errGen) + '</div>' +
+      (status === 401 ? '<a class="b" href="/' + L + '/editar?slug=' + encodeURIComponent(S.slug) + '">' + esc(T.irEditor) + '</a>' : '');
+  }
+
+  // ── Lista ───────────────────────────────────────────────────────
+  function showList() {
+    bar.hidden = true;
+    api('list').then(function (j) {
+      if (j._status !== 200) return fail(j._status);
+      var items = (j.quotes || []).map(function (q) {
+        return '<a href="' + esc(selfHref(q.id)) + '"><span class="l1"><b>' + esc(q.cliente_nombre || T.sinCliente) + '</b><span>' + esc(q.numero) + ' · ' + esc(q.titulo || T.lineasN(q.lineas)) + '</span></span>' +
+          '<span class="chip ' + esc(q.estado) + '">' + esc(T.est[q.estado] || q.estado) + '</span><span class="t">' + eur(q.total) + '</span></a>';
+      }).join('');
+      app.innerHTML = '<div class="top"><a class="back" href="' + esc(editorHref()) + '" aria-label="' + esc(T.volver) + '">←</a><h1>' + esc(T.mis) + '</h1></div>' +
+        '<button class="b g full" type="button" id="new" style="width:100%;margin-bottom:12px">' + esc(T.nuevo) + '</button>' +
+        '<div class="box list">' + (items || '<p class="empty">' + esc(T.vacio) + '</p>') + '</div>';
+      document.getElementById('new').onclick = function () {
+        this.disabled = true;
+        api('create').then(function (r) { if (r._status !== 200) return fail(r._status); openQuote(r.quote, null); });
+      };
+    }).catch(function () { fail(0); });
+  }
+
+  // ── Crear desde una petición ────────────────────────────────────
+  function createFromRequest(reqId, nombre) {
+    bar.hidden = true;
+    app.innerHTML = '<div class="load"><div class="spin"></div><p><b>' + esc(T.preparando(nombre)) + '</b></p><p>' + esc(T.tarda) + '</p></div>';
+    api('create', { request_id: reqId, ai: true }).then(function (r) {
+      if (r._status !== 200) return fail(r._status);
+      ev('quote_created', { from: 'peticion', ai: r.ai_result || (r.reused ? 'reused' : null) });
+      openQuote(r.quote, r.reused ? null : r.ai_result);
+    }).catch(function () { fail(0); });
+  }
+
+  function openQuote(q, aiResult) {
+    S.q = q; S.aiResult = aiResult;
+    history.replaceState(null, '', selfHref(q.id));
+    render();
+  }
+
+  // ── Editor ──────────────────────────────────────────────────────
+  function lineHtml(p, i, ro) {
+    var units = ['ud', 'h', 'm', 'm2', 'servicio'].map(function (u) { return '<option value="' + u + '"' + (p.unidad === u ? ' selected' : '') + '>' + esc(T.units[u]) + '</option>'; }).join('');
+    return '<div class="ln" data-i="' + i + '">' +
+      '<div class="c"><input data-f="concepto" value="' + esc(p.concepto) + '" maxlength="120" aria-label="' + esc(T.concepto) + '"' + (ro ? ' readonly' : '') + '>' +
+      '<span class="imp" data-imp>' + eur(num(p.cantidad) * num(p.precio)) + '</span>' +
+      (ro ? '' : '<button class="x" type="button" data-del="' + i + '" aria-label="✕">✕</button>') + '</div>' +
+      '<div class="r"><span class="qty"><button type="button" data-step="-1" aria-label="−">−</button><input data-f="cantidad" inputmode="decimal" value="' + esc(fmtN(p.cantidad)) + '"><button type="button" data-step="1" aria-label="+">+</button></span>' +
+      '<select class="un" data-f="unidad">' + units + '</select><span class="tm">×</span>' +
+      '<span class="pr' + (p.estimado ? ' est' : '') + '"><input data-f="precio" inputmode="decimal" value="' + esc(fmtN(p.precio)) + '">€</span></div>' +
+      (p.estimado ? '<div class="est-b">' + esc(T.orient) + '</div>' : '') + '</div>';
+  }
+
+  function render() {
+    var q = S.q, ro = !!LOCK[q.estado];
+    var dudas = q.ia && Array.isArray(q.ia.dudas) ? q.ia.dudas : [];
+    var aiBox = '';
+    if (S.aiResult === 'ok' || (q.ia && q.estado === 'borrador')) {
+      aiBox = '<div class="ai">' + esc(T.aiOk(q.cliente_nombre)) + (dudas.length ? '<div style="margin-top:8px"><b>' + esc(T.dudas) + '</b><ul>' + dudas.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul></div>' : '') + '</div>';
+    } else if (S.aiResult && ['timeout', 'error', 'refusal', 'limit'].indexOf(S.aiResult) >= 0) {
+      aiBox = '<div class="warn">' + esc(T.aiFail) + '</div>';
+    }
+    var status = '';
+    if (q.estado === 'aceptado') status = '<div class="ai">' + esc(T.aceptado(fmtD(q.responded_at))) + '</div>';
+    else if (q.estado === 'rechazado') status = '<div class="warn">' + esc(T.rechazado(fmtD(q.responded_at))) + (q.respuesta_nota ? '<br><b>' + esc(T.suNota) + '</b> ' + esc(q.respuesta_nota) : '') + '</div>';
+    else if (q.estado === 'visto' && q.viewed_at) status = '<div class="ai" style="background:#FFFBEB;border-color:#FDE68A">' + esc(T.visto(fmtD(q.viewed_at))) + '</div>';
+
+    var ivaBtns = [21, 10, 0].map(function (v) { return '<button type="button" data-iva="' + v + '" class="' + (Number(q.iva) === v ? 'on' : '') + '">' + v + ' %</button>'; }).join('');
+    var validez = [15, 30, 60, 90].map(function (v) { return '<option value="' + v + '"' + (Number(q.validez_dias) === v ? ' selected' : '') + '>' + v + ' ' + esc(T.dias) + '</option>'; }).join('');
+
+    app.innerHTML =
+      '<div class="top"><a class="back" href="' + esc(selfHref()) + '" aria-label="' + esc(T.volver) + '">←</a><h1>' + esc(T.presu) + ' <small>' + esc(q.numero) + '</small></h1><span class="chip ' + esc(q.estado) + '">' + esc(T.est[q.estado] || q.estado) + '</span></div>' +
+      status + aiBox +
+      '<div class="box' + (ro ? ' ro' : '') + '" id="form">' +
+        '<details class="cli"' + (q.cliente_nombre ? '' : ' open') + '><summary>' + esc(T.cliente) + ' <span>' + esc(q.cliente_nombre || '') + '</span></summary>' +
+          '<label class="lbl" for="cn">' + esc(T.nombre) + '</label><input class="in" id="cn" data-k="cliente_nombre" maxlength="80" value="' + esc(q.cliente_nombre || '') + '"' + (ro ? ' readonly' : '') + '>' +
+          '<label class="lbl" for="ct">' + esc(T.tel) + '</label><input class="in" id="ct" data-k="cliente_telefono" type="tel" inputmode="tel" maxlength="20" value="' + esc(q.cliente_telefono || '') + '"' + (ro ? ' readonly' : '') + '>' +
+          '<label class="lbl" for="cd">' + esc(T.dir) + '</label><input class="in" id="cd" data-k="cliente_direccion" maxlength="160" value="' + esc(q.cliente_direccion || '') + '"' + (ro ? ' readonly' : '') + '>' +
+        '</details>' +
+        '<label class="lbl" for="tt">' + esc(T.titulo) + '</label><input class="in" id="tt" data-k="titulo" maxlength="120" placeholder="' + esc(T.tituloPh) + '" value="' + esc(q.titulo || '') + '"' + (ro ? ' readonly' : '') + '>' +
+      '</div>' +
+      '<div class="box' + (ro ? ' ro' : '') + '"><h2>' + esc(T.lineas) + '</h2><div id="lines">' + (q.partidas || []).map(function (p, i) { return lineHtml(p, i, ro); }).join('') + '</div>' +
+        (ro ? '' : '<div class="adds"><button class="add" type="button" data-add="material">' + esc(T.addMat) + '</button><button class="add" type="button" data-add="mano_obra">' + esc(T.addMo) + '</button><button class="add" type="button" data-add="desplazamiento">' + esc(T.addDesp) + '</button><button class="add" type="button" data-add="otro">' + esc(T.addOtro) + '</button></div>') +
+      '</div>' +
+      '<div class="box' + (ro ? ' ro' : '') + '"><h2>' + esc(T.iva) + '</h2><div class="seg" id="iva">' + ivaBtns + '</div><p class="hint">' + esc(T.ivaHint) + '</p>' +
+        '<div class="tt" id="tt2" style="margin-top:12px"></div></div>' +
+      '<div class="box"><label class="lbl" for="nt" style="margin-top:0">' + esc(T.notas) + '</label><textarea class="in" id="nt" data-k="notas" maxlength="1000"' + (ro ? ' readonly' : '') + '>' + esc(q.notas || '') + '</textarea>' +
+        '<label class="lbl" for="vd">' + esc(T.validez) + '</label><select class="in" id="vd" data-k="validez_dias"' + (ro ? ' disabled' : '') + '>' + validez + '</select></div>' +
+      '<p class="save" id="save"></p>' +
+      '<div class="acts"><a class="b" target="_blank" rel="noopener" href="/api/quote-pdf?slug=' + encodeURIComponent(S.slug) + '&token=' + encodeURIComponent(S.token) + '&id=' + encodeURIComponent(q.id) + '">' + esc(T.pdf) + '</a>' +
+        '<a class="b" target="_blank" rel="noopener" href="' + esc(q.public_url) + '?p=1">' + esc(T.preview) + '</a>' +
+        '<button class="b" type="button" id="copy">' + esc(T.copiar) + '</button>' +
+        (ro ? '' : '<button class="b d" type="button" id="del">' + esc(T.borrar) + '</button>') + '</div>';
+
+    bar.hidden = false;
+    document.getElementById('barLbl').textContent = T.total;
+    var sendBtn = document.getElementById('barSend');
+    sendBtn.textContent = q.estado === 'borrador' ? T.enviar : T.reenviar;
+    sendBtn.hidden = ro;
+    paintTotals();
+  }
+
+  function paintTotals() {
+    var t = totals(S.q);
+    var box = document.getElementById('tt2');
+    if (box) box.innerHTML = '<div><span>' + esc(T.base) + '</span><span>' + eur(t.base) + '</span></div><div><span>' + esc(T.iva) + ' ' + num(S.q.iva) + ' %</span><span>' + eur(t.iva) + '</span></div><div class="big"><span>' + esc(T.total) + '</span><span>' + eur(t.total) + '</span></div>';
+    document.getElementById('barTot').textContent = eur(t.total);
+  }
+
+  // ── Guardado automático ─────────────────────────────────────────
+  function setSave(txt) { var s = document.getElementById('save'); if (s) s.textContent = txt; }
+  function patchOf(q) {
+    return { cliente_nombre: q.cliente_nombre, cliente_telefono: q.cliente_telefono, cliente_direccion: q.cliente_direccion, titulo: q.titulo,
+      partidas: q.partidas, iva: q.iva, notas: q.notas, validez_dias: q.validez_dias };
+  }
+  function schedule() {
+    if (LOCK[S.q.estado]) return;
+    S.dirty = true; setSave(T.guardando);
+    clearTimeout(S.timer); S.timer = setTimeout(save, 700);
+  }
+  function save() {
+    if (!S.dirty) return Promise.resolve(true);
+    S.dirty = false;
+    return api('update', { id: S.q.id, patch: patchOf(S.q) }).then(function (r) {
+      if (r._status !== 200) { S.dirty = true; setSave(r.error || T.errGuardar); return false; }
+      S.q.public_url = r.quote.public_url; S.q.wa_text = r.quote.wa_text; S.q.numero = r.quote.numero;
+      setSave(T.guardado); return true;
+    }).catch(function () { S.dirty = true; setSave(T.errGuardar); return false; });
+  }
+
+  app.addEventListener('input', function (e) {
+    var t = e.target; if (!S.q) return;
+    if (t.dataset.k) { S.q[t.dataset.k] = t.value; schedule(); return; }
+    var ln = t.closest('.ln'); if (!ln || !t.dataset.f) return;
+    var p = S.q.partidas[Number(ln.dataset.i)];
+    if (t.dataset.f === 'concepto') p.concepto = t.value;
+    else if (t.dataset.f === 'cantidad') p.cantidad = Math.max(0, num(t.value));
+    else if (t.dataset.f === 'precio') {
+      p.precio = Math.max(0, num(t.value));
+      if (p.estimado) { p.estimado = false; t.parentNode.classList.remove('est'); var b = ln.querySelector('.est-b'); if (b) b.remove(); }
+    }
+    ln.querySelector('[data-imp]').textContent = eur(num(p.cantidad) * num(p.precio));
+    paintTotals(); schedule();
+  });
+  app.addEventListener('change', function (e) {
+    var t = e.target; if (!S.q) return;
+    if (t.dataset.k) { S.q[t.dataset.k] = t.tagName === 'SELECT' ? Number(t.value) : t.value; schedule(); return; }
+    var ln = t.closest('.ln');
+    if (ln && t.dataset.f === 'unidad') { S.q.partidas[Number(ln.dataset.i)].unidad = t.value; schedule(); }
+  });
+  // Al salir de un número, se reescribe bonito (1,5 en vez de 1.50).
+  app.addEventListener('focusout', function (e) {
+    var t = e.target, ln = t.closest && t.closest('.ln');
+    if (ln && (t.dataset.f === 'cantidad' || t.dataset.f === 'precio')) t.value = fmtN(S.q.partidas[Number(ln.dataset.i)][t.dataset.f]);
+  });
+  // Al entrar en un precio, se selecciona todo para escribir encima.
+  app.addEventListener('focusin', function (e) {
+    var t = e.target; if (!t.dataset || (t.dataset.f !== 'precio' && t.dataset.f !== 'cantidad')) return;
+    var v0 = t.value; try { t.select(); } catch (_) {}
+    // Safari móvil deshace la selección al soltar el dedo: se repite, pero solo si aún no ha escrito nada.
+    setTimeout(function () { if (t.value === v0) try { t.select(); } catch (_) {} }, 0);
+  });
+
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !S.q) return;
+    var q = S.q;
+    if (b.dataset.step) {
+      var ln = b.closest('.ln'), p = q.partidas[Number(ln.dataset.i)];
+      var step = p.unidad === 'h' ? 0.5 : 1;
+      p.cantidad = Math.max(0, r2(num(p.cantidad) + step * Number(b.dataset.step)));
+      ln.querySelector('[data-f="cantidad"]').value = fmtN(p.cantidad);
+      ln.querySelector('[data-imp]').textContent = eur(num(p.cantidad) * num(p.precio));
+      paintTotals(); schedule();
+    } else if (b.dataset.del) {
+      q.partidas.splice(Number(b.dataset.del), 1); render(); schedule();
+    } else if (b.dataset.add) {
+      var tipo = b.dataset.add;
+      var lastMo = q.partidas.filter(function (x) { return x.tipo === 'mano_obra'; }).pop();
+      var def = { material: [T.defMat, 'ud', 0], mano_obra: [T.defMo, 'h', lastMo ? lastMo.precio : 0], desplazamiento: [T.defDesp, 'servicio', 0], otro: [T.defOtro, 'ud', 0] }[tipo];
+      q.partidas.push({ concepto: def[0], tipo: tipo, cantidad: 1, unidad: def[1], precio: def[2], estimado: false });
+      render(); schedule();
+      var ins = app.querySelectorAll('.ln [data-f="concepto"]'); var last = ins[ins.length - 1];
+      if (last) { last.focus(); last.select(); }
+    } else if (b.dataset.iva) {
+      q.iva = Number(b.dataset.iva);
+      app.querySelectorAll('#iva button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      paintTotals(); schedule();
+    } else if (b.id === 'copy') {
+      save().then(function () {
+        var url = q.public_url;
+        var done = function () { b.textContent = T.copiado; setTimeout(function () { b.textContent = T.copiar; }, 1800); };
+        (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(done, function () { window.prompt('', url); });
+        if (q.estado === 'borrador' && q.partidas.length) api('sent', { id: q.id }).then(function (r) { if (r._status === 200) { S.q = Object.assign(S.q, { estado: r.quote.estado, sent_at: r.quote.sent_at }); render(); } });
+      });
+    } else if (b.id === 'del') {
+      if (!window.confirm(T.confBorrar)) return;
+      api('delete', { id: q.id }).then(function () { location.href = selfHref(); });
+    }
+  });
+
+  document.getElementById('barSend').addEventListener('click', function () {
+    var q = S.q; if (!q) return;
+    if (!q.partidas.length) { setSave(T.sinLineas); return; }
+    var est = q.partidas.filter(function (p) { return p.estimado; }).length;
+    if (est && !window.confirm(T.confEst(est))) return;
+    // Se abre la ventana ya (gesto del usuario) y se rellena al guardar:
+    // si se abre después de un fetch, Safari la bloquea.
+    var win = window.open('', '_blank');
+    var btn = this; btn.disabled = true;
+    save().then(function () { return api('sent', { id: q.id }); }).then(function (r) {
+      btn.disabled = false;
+      if (r._status !== 200) { if (win) win.close(); setSave(r.error || T.errGen); return; }
+      S.q = Object.assign(S.q, { estado: r.quote.estado, sent_at: r.quote.sent_at, wa_text: r.quote.wa_text, public_url: r.quote.public_url });
+      var tel = String(q.cliente_telefono || '').replace(/\D/g, '');
+      if (tel.length === 9) tel = '34' + tel;
+      var url = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(S.q.wa_text);
+      ev('quote_sent', { lineas: q.partidas.length, ai: !!q.ia });
+      if (win) win.location.href = url; else location.href = url;
+      render();
+    }).catch(function () { btn.disabled = false; if (win) win.close(); setSave(T.errGen); });
+  });
+
+  window.addEventListener('beforeunload', function () { if (S.dirty) save(); });
+
+  // ── Arranque ────────────────────────────────────────────────────
+  if (!S.slug || !S.token) return fail(401);
+  var id = P.get('id'), peticion = P.get('peticion');
+  if (peticion) createFromRequest(peticion, P.get('n') || '');
+  else if (id) api('get', { id: id }).then(function (r) { if (r._status !== 200) return fail(r._status); openQuote(r.quote, null); }).catch(function () { fail(0); });
+  else showList();
+})();
+</script>
+<script src="/js/posthog-init.js" defer></script>
+</body>
+</html>

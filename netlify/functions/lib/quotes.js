@@ -1,0 +1,162 @@
+'use strict';
+
+// Kit del Autónomo · Fase 2a · presupuestos. Lógica pura compartida por
+// quotes (autónomo), quote-page / quote-respond (cliente) y quote-pdf.
+// La petición (lib/quote-requests) la manda el cliente; el presupuesto lo
+// prepara y manda el autónomo. Ver migración 052.
+
+const crypto = require('crypto');
+const { buildEmailLayout, COLORS } = require('./email-layout');
+
+const TIPOS = ['material', 'mano_obra', 'desplazamiento', 'otro'];
+const UNIDADES = ['ud', 'h', 'm', 'm2', 'servicio'];
+const IVAS = [21, 10, 4, 0];
+const ESTADOS = ['borrador', 'enviado', 'visto', 'aceptado', 'rechazado'];
+const MAX_PARTIDAS = 40;
+const RETENTION_DAYS = 365;
+
+function stripTags(s) {
+  return String(s == null ? '' : s).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+}
+function stripTagsMultiline(s) {
+  return String(s == null ? '' : s).replace(/<[^>]*>/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+}
+const r2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+function num(v, min, max) {
+  const n = typeof v === 'string' ? Number(v.replace(',', '.')) : Number(v);
+  if (!Number.isFinite(n)) return min;
+  return r2(Math.min(max, Math.max(min, n)));
+}
+
+// Normaliza las líneas que llegan del editor o de la IA. Nunca lanza:
+// descarta lo que no tiene concepto y acota cantidades y precios.
+function sanitizePartidas(arr) {
+  if (!Array.isArray(arr)) return [];
+  return arr.slice(0, MAX_PARTIDAS).map((p) => {
+    if (!p || typeof p !== 'object') return null;
+    const concepto = stripTags(p.concepto).slice(0, 120);
+    if (!concepto) return null;
+    return {
+      concepto,
+      tipo: TIPOS.includes(p.tipo) ? p.tipo : 'otro',
+      cantidad: num(p.cantidad, 0, 100000),
+      unidad: UNIDADES.includes(p.unidad) ? p.unidad : 'ud',
+      precio: num(p.precio, 0, 1000000),
+      estimado: p.estimado === true,
+    };
+  }).filter(Boolean);
+}
+
+function totals(q) {
+  const base = r2((q.partidas || []).reduce((a, p) => a + num(p.cantidad, 0, 1e5) * num(p.precio, 0, 1e6), 0));
+  const ivaPct = IVAS.includes(Number(q.iva)) ? Number(q.iva) : 21;
+  const iva = r2(base * ivaPct / 100);
+  return { base, iva_pct: ivaPct, iva, total: r2(base + iva) };
+}
+
+// Campos que el autónomo puede tocar. Lo que no está aquí se ignora.
+function sanitizePatch(body) {
+  const b = body || {};
+  const out = {};
+  const txt = (k, max) => { if (k in b) { const v = stripTags(b[k]).slice(0, max); out[k] = v || null; } };
+  txt('cliente_nombre', 80);
+  txt('cliente_direccion', 160);
+  txt('titulo', 120);
+  if ('cliente_telefono' in b) {
+    const t = String(b.cliente_telefono || '').replace(/[^\d+]/g, '').slice(0, 20);
+    out.cliente_telefono = t || null;
+  }
+  if ('notas' in b) { const v = stripTagsMultiline(b.notas).slice(0, 1000); out.notas = v || null; }
+  if ('iva' in b && IVAS.includes(Number(b.iva))) out.iva = Number(b.iva);
+  if ('validez_dias' in b) out.validez_dias = Math.round(num(b.validez_dias, 1, 365));
+  if ('partidas' in b) out.partidas = sanitizePartidas(b.partidas);
+  return out;
+}
+
+function newPublicToken() {
+  return crypto.randomBytes(24).toString('hex');
+}
+
+// Numeración por autónomo y año: P-2026-0001. No es una serie fiscal.
+async function nextNumero(db, slug, now = new Date()) {
+  const year = now.getUTCFullYear();
+  const prefix = `P-${year}-`;
+  const { data } = await db.from('quotes').select('numero').eq('card_slug', slug).like('numero', `${prefix}%`);
+  const max = (data || []).reduce((m, r) => {
+    const n = parseInt(String(r.numero).slice(prefix.length), 10);
+    return Number.isFinite(n) && n > m ? n : m;
+  }, 0);
+  return prefix + String(max + 1).padStart(4, '0');
+}
+
+function publicUrl(siteUrl, token) {
+  return `${siteUrl}/q/${token}`;
+}
+
+function retentionCutoff(now = new Date()) {
+  return new Date(now.getTime() - RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
+}
+
+const fmtEur = (n, lang) => new Intl.NumberFormat(lang === 'ca' ? 'ca-ES' : 'es-ES', { style: 'currency', currency: 'EUR' }).format(n);
+
+const STR = {
+  es: {
+    wa: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, soy ${nom}. Te paso el presupuesto: ${total} con IVA. Lo puedes ver y aceptar aquí: ${url}`,
+    notaDefecto: 'Precios con IVA incluido. Validez de 30 días. Material y mano de obra según se detalla.',
+    accSubject: (c) => `${c || 'Tu cliente'} ha aceptado el presupuesto`,
+    recSubject: (c) => `${c || 'Tu cliente'} ha dicho «ahora no» al presupuesto`,
+    accTitle: '¡Presupuesto aceptado!',
+    recTitle: 'Presupuesto no aceptado (por ahora)',
+    accBody: (c, n, t) => `<strong>${c || 'Tu cliente'}</strong> ha aceptado el presupuesto <strong>${n}</strong> de <strong>${t}</strong>. Llámale o escríbele para cerrar el día.`,
+    recBody: (c, n) => `<strong>${c || 'Tu cliente'}</strong> ha respondido «ahora no» al presupuesto <strong>${n}</strong>.`,
+    nota: 'Su mensaje',
+    cta: 'Ver el presupuesto',
+    wa2: 'Escribirle por WhatsApp',
+  },
+  ca: {
+    wa: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, sóc ${nom}. Et passo el pressupost: ${total} amb IVA. El pots veure i acceptar aquí: ${url}`,
+    notaDefecto: 'Preus amb IVA inclòs. Validesa de 30 dies. Material i mà d’obra segons es detalla.',
+    accSubject: (c) => `${c || 'El teu client'} ha acceptat el pressupost`,
+    recSubject: (c) => `${c || 'El teu client'} ha dit «ara no» al pressupost`,
+    accTitle: 'Pressupost acceptat!',
+    recTitle: 'Pressupost no acceptat (de moment)',
+    accBody: (c, n, t) => `<strong>${c || 'El teu client'}</strong> ha acceptat el pressupost <strong>${n}</strong> de <strong>${t}</strong>. Truca-li o escriu-li per tancar el dia.`,
+    recBody: (c, n) => `<strong>${c || 'El teu client'}</strong> ha respost «ara no» al pressupost <strong>${n}</strong>.`,
+    nota: 'El seu missatge',
+    cta: 'Veure el pressupost',
+    wa2: 'Escriure-li per WhatsApp',
+  },
+};
+
+function waSendText({ card, quote, url }) {
+  const lang = card.idioma === 'ca' ? 'ca' : 'es';
+  const first = String(quote.cliente_nombre || '').split(' ')[0];
+  const nom = String(card.nombre || '').split(' ')[0] || card.nombre || '';
+  return STR[lang].wa(first, nom, fmtEur(totals(quote).total, lang), url);
+}
+
+const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Aviso al autónomo cuando el cliente responde desde /q/:token.
+function buildResponseEmail({ card, quote, accepted, nota, editUrl }) {
+  const lang = card.idioma === 'ca' ? 'ca' : 'es';
+  const T = STR[lang];
+  const total = fmtEur(totals(quote).total, lang);
+  const cli = escHtml(quote.cliente_nombre || '');
+  const tel = String(quote.cliente_telefono || '').replace(/\D/g, '');
+  const body = `
+    <p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:${COLORS.ink}">${accepted ? T.accBody(cli, escHtml(quote.numero), total) : T.recBody(cli, escHtml(quote.numero))}</p>
+    ${nota ? `<p style="margin:0 0 6px;font-size:13px;color:${COLORS.inkSoft}">${T.nota}</p><p style="margin:0 0 18px;padding:12px 14px;background:#F6F8FA;border-radius:10px;font-size:15px;line-height:1.5;color:${COLORS.ink}">${escHtml(nota)}</p>` : ''}
+    <p style="margin:0 0 10px"><a href="${escHtml(editUrl)}" style="display:inline-block;background:${COLORS.accent};color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px">${T.cta}</a></p>
+    ${tel ? `<p style="margin:0"><a href="https://wa.me/${tel}" style="color:${COLORS.accentDeep};font-weight:600">${T.wa2}</a></p>` : ''}`;
+  return {
+    subject: accepted ? T.accSubject(quote.cliente_nombre) : T.recSubject(quote.cliente_nombre),
+    html: buildEmailLayout({ preheader: accepted ? T.accTitle : T.recTitle, title: accepted ? T.accTitle : T.recTitle, bodyHtml: body, idioma: lang }),
+  };
+}
+
+module.exports = {
+  TIPOS, UNIDADES, IVAS, ESTADOS, MAX_PARTIDAS, RETENTION_DAYS, STR,
+  sanitizePartidas, sanitizePatch, totals, newPublicToken, nextNumero, publicUrl,
+  retentionCutoff, waSendText, buildResponseEmail, fmtEur, r2, escHtml,
+};

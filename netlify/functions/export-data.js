@@ -83,12 +83,23 @@ function makeHandler(db) {
       peticiones = data || [];
     } catch (_) { peticiones = []; }
 
+    // Presupuestos del autónomo (migración 052). Defensivo igual que arriba.
+    let presupuestos = [];
+    try {
+      const { data } = await db
+        .from('quotes')
+        .select('numero, cliente_nombre, cliente_telefono, cliente_direccion, titulo, partidas, iva, notas, validez_dias, estado, sent_at, responded_at, respuesta_nota, created_at')
+        .eq('card_slug', slug);
+      presupuestos = data || [];
+    } catch (_) { presupuestos = []; }
+
     const payload = {
       exported_at: new Date().toISOString(),
       card:        cardExport,
       visits:      visits || [],
       facturas:    facturas,
       peticiones_presupuesto: peticiones,
+      presupuestos,
     };
 
     return {

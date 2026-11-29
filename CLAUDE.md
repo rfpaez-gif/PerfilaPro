@@ -139,7 +139,7 @@ Both endpoints reuse the same `edit_token` mechanism as `edit-card` (32-byte hex
 |---|---|---|
 | `remind-expiry` | Daily at 09:00 | Sends expiry reminder emails at 30, 15, and 7 days before expiry. Marks `reminder_X_sent` to prevent duplicates. |
 | `weekly-stats` | Mondays at 09:00 | Sends Pro-plan cards a visit count summary (7-day + 30-day). Adaptive message based on traffic volume. |
-| `purge-quote-requests` | Daily at 03:30 | Kit · Fase 1 · borra las `quote_requests` (y sus fotos del bucket `QuoteRequests`) con más de 60 días y las de cuentas soft-deleted. |
+| `purge-quote-requests` | Daily at 03:30 | Kit · borra las `quote_requests` (y sus fotos del bucket `QuoteRequests`) con más de 60 días, los `quotes` con más de 365, y los de cuentas soft-deleted. |
 | `charge-due-enrollment-concepts` | Daily at 06:00 | CANTERA · cobra los `enrollment_charges` `scheduled` vencidos con mandato guardado (PaymentIntent off-session en la cuenta Connect del club, con application_fee). Idempotente por `idempotencyKey` por cargo. Gateado por `CANTERA_VERTICAL_ACTIVE`. |
 
 ### Alta exprés en la landing (`/es/` + `/ca/`)
@@ -157,6 +157,18 @@ Primera pieza del Kit del Autónomo: en la mini web `/c/:slug` aparece un botón
 - **RGPD**: el autónomo es el **responsable** de los datos de su cliente y PerfilaPro el **encargado** (art. 28, encargo incluido en los términos y explicado en `privacidad.html` es/ca). Base legal: medidas precontractuales a petición del interesado (art. 6.1.b), por eso la casilla dice «He leído cómo se usarán mis datos» y no «Acepto». Conservación 60 días (`purge-quote-requests`). `export-data` incluye `peticiones_presupuesto` (sin fotos).
 - **Migración 051**: tabla `quote_requests` (`card_slug` FK con `ON DELETE/UPDATE CASCADE`, `fotos` jsonb con rutas del bucket, `estado` `nueva|vista|respondida|descartada`, `info_ack_at`), RLS on + REVOKE, y alta del bucket privado `QuoteRequests` (1 MB, solo imágenes).
 - **Reversibilidad**: borrar `QUOTE_REQUESTS_ACTIVE`. La tabla y el bucket pueden quedarse dormidos.
+
+### Presupuestos del autónomo (Kit del Autónomo · Fase 2a)
+
+Segunda pieza del Kit: el autónomo **responde** a una petición (Fase 1) con un presupuesto. Vocabulario fijo: la **petición** la manda el cliente; el **presupuesto** lo prepara y manda el autónomo. Mismo interruptor que la Fase 1 (`QUOTE_REQUESTS_ACTIVE=1`); la IA es opcional (`ANTHROPIC_API_KEY`).
+
+- **Flujo**: en `/editar#peticiones` cada petición tiene «✨ Preparar presupuesto» → `/{es,ca}/presupuestos?slug=&token=&peticion=<id>` crea el borrador (copia nombre/teléfono/dirección del cliente y, con IA, propone las líneas a partir de sus fotos y su texto) → el autónomo corrige (cada número se toca y se cambia; los precios de la IA salen en naranja «≈ orientativo» hasta que los toca) → «Enviar por WhatsApp» lo marca `enviado`, pone la petición en `respondida` y abre `wa.me/<cliente>` con el total y el enlace `/q/<public_token>`. Si ya hay presupuesto para esa petición, el botón pasa a «Ver presupuesto · estado». `/{es,ca}/presupuestos` sin `id` lista todos y permite crear uno en blanco (encargos por teléfono).
+- **Cliente** (`/q/:token` → `quote-page.js`, HTML server-side, noindex, `private, no-store`): ve líneas, IVA, total y condiciones, descarga el PDF y responde «Aceptar» (con confirmación), «Tengo una duda» (WhatsApp al autónomo) o «Ahora no» (nota opcional). La primera visita pasa `enviado → visto`. Borradores: 404 salvo `?p=1` (vista previa del autónomo, sin botones). Respuesta: `quote-respond.js` (aceptar desde enviado/visto/rechazado; rechazar desde enviado/visto) + email al autónomo con enlace a su editor (`ensureEditToken` si el token había caducado).
+- **IA** (`lib/quote-ai.js`): Claude Haiku 5.5 (`QUOTE_AI_MODEL` para cambiarlo) con salida estructurada (`output_config.format` JSON schema: `titulo`, `partidas[]`, `dudas[]`) y `effort:'low'`; las fotos se descargan del bucket privado y van como imágenes base64. Timeout 7,5 s y sin reintentos (Netlify corta a los 10 s): si no hay clave, tarda, se niega o devuelve basura, el presupuesto se crea vacío y el editor lo dice. Todas las líneas de la IA llevan `estimado:true`; el envío avisa si quedan sin revisar. Rate limit 15 borradores IA / 10 min / IP. Las «dudas» se muestran al autónomo como preguntas para el cliente.
+- **Endpoints**: `quotes.js` (auth slug + `edit_token`; acciones `list`, `get`, `create {request_id?, ai?}`, `update {id, patch}` — no en aceptados, 409 —, `sent`, `delete`), `quote-pdf.js` (`?t=` cliente, solo no-borradores; `?slug&token&id` autónomo), `quote-page.js`, `quote-respond.js`. Lógica pura en `lib/quotes.js` (`sanitizePartidas`, `sanitizePatch`, `totals`, `nextNumero` P-AAAA-NNNN por autónomo — no es serie fiscal —, `waSendText`, `buildResponseEmail`) y PDF en `lib/quote-pdf.js` (A4, «Propuesta de presupuesto · no es una factura»; las marcas de estimado no salen al cliente).
+- **Migración 052**: tabla `quotes` (`card_slug` FK CASCADE, `request_id` FK SET NULL, `numero` único por card, `public_token` 48 hex único, `partidas` jsonb, `iva` ∈ 0/4/10/21, `estado` `borrador|enviado|visto|aceptado|rechazado`, `ia` jsonb con modelo y dudas, `sent_at/viewed_at/responded_at/respuesta_nota`), RLS on + REVOKE.
+- **RGPD**: el autónomo es responsable y PerfilaPro encargado; Anthropic figura como subencargado en `privacidad.html` (es/ca) solo para el borrador. `purge-quote-requests` borra también los presupuestos de más de 365 días y los de cuentas dadas de baja. `export-data` incluye `presupuestos`. `quote-requests` GET añade `quote_id`/`quote_estado` por petición.
+- **Fuera de esta entrega**: «Mis precios» (que la IA aprenda las tarifas del autónomo), corrección por voz, plantillas, pasar presupuesto aceptado a propuesta de factura.
 
 ### Legal pages
 
@@ -697,7 +709,9 @@ POSTHOG_API_KEY       # PostHog project key — empty disables analytics
 POSTHOG_HOST          # default https://eu.i.posthog.com
 B2B_LEAD_INBOX        # email que recibe los leads del form /es/empresas y /ca/empresas
 LAUNCH_PROMO_ACTIVE   # "1" activa la promo de lanzamiento 100% bonificada
-QUOTE_REQUESTS_ACTIVE # "1" activa «Pedir presupuesto con fotos» en /c/:slug (Kit · Fase 1)
+QUOTE_REQUESTS_ACTIVE # "1" activa «Pedir presupuesto con fotos» en /c/:slug (Kit · Fase 1) y los presupuestos (Fase 2a)
+ANTHROPIC_API_KEY     # Kit · Fase 2a · borrador de presupuesto con IA. Vacío = presupuestos a mano.
+QUOTE_AI_MODEL        # opcional, por defecto claude-haiku-5-5
 DEMO_FUNNEL_FREE_ACTIVE # "1" activa Pro gratis para usuarios que entran a /alta vía ?via=demo-*
 WEB_FUNNEL_FREE_ACTIVE # "1" activa Pro gratis para TODA alta orgánica (wedge B2C → B2B)
 QUIPU_CLIENT_ID       # Sprint 3 — Verifactu/AEAT invoice provider
@@ -737,6 +751,11 @@ QUIPU_ENV             # Sprint 3 — sandbox | production
 | `/api/quote-request` | `quote-request` (Kit · Fase 1, público) |
 | `/api/quote-requests` | `quote-requests` (Kit · Fase 1, autónomo) |
 | `/{es,ca}/presupuesto` | (static) formulario «Pedir presupuesto con fotos» |
+| `/api/quotes` | `quotes` (Kit · Fase 2a, autónomo) |
+| `/api/quote-pdf` | `quote-pdf` (Kit · Fase 2a) |
+| `/api/quote-respond` | `quote-respond` (Kit · Fase 2a, cliente) |
+| `/q/:token` | `quote-page` (Kit · Fase 2a, cliente) |
+| `/{es,ca}/presupuestos` | (static) editor de presupuestos del autónomo |
 | `/api/agent-auth` | `agent-auth` |
 | `/api/agent-data` | `agent-data` |
 | `/api/resend-invoice` | `resend-invoice` |
