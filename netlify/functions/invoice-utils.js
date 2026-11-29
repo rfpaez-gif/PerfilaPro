@@ -25,6 +25,10 @@ const PLAN_INFO = {
   base:       { label: 'Trimestral', duration: '3 meses',   total: 9.00 },
   pro:        { label: 'Anual',      duration: '1 año',     total: 19.00 },
   renovacion: { label: 'Renovación', duration: '12 meses',  total: 5.00 },
+  // Kit del Autónomo (suscripción, migración 055). IVA incluido en total.
+  kit_mensual:    { label: 'Kit del Autónomo · mensual',    duration: '1 mes',   total: 8.00,  concepto: 'Kit del Autónomo — suscripción mensual — presupuestos ilimitados con PerfilaPro' },
+  kit_trimestral: { label: 'Kit del Autónomo · trimestral', duration: '3 meses', total: 20.00, concepto: 'Kit del Autónomo — suscripción trimestral — presupuestos ilimitados con PerfilaPro' },
+  kit_anual:      { label: 'Kit del Autónomo · anual',      duration: '12 meses', total: 60.00, concepto: 'Kit del Autónomo — suscripción anual — presupuestos ilimitados con PerfilaPro' },
 };
 
 function roundTwo(n) { return Math.round(n * 100) / 100; }
@@ -135,7 +139,7 @@ async function buildPDF({ numero, fecha, emailCliente, nombreCliente, plan, base
       .text('CONCEPTO', margin + 12, descY + 2, { characterSpacing: 0.6 });
     doc.font('PP-Sans').fontSize(10).fillColor('#0A1F44')
       .text(
-        `Activación plan ${planInfo.label} — Perfil profesional PerfilaPro — ${planInfo.duration}`,
+        planInfo.concepto || `Activación plan ${planInfo.label} — Perfil profesional PerfilaPro — ${planInfo.duration}`,
         margin + 12, descY + 15, { width: usableW - 16 }
       );
 

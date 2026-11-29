@@ -9,11 +9,44 @@ const FREE_QUOTES = 5;
 const PRUEBA_UNTIL = '2099-12-31T23:59:59.000Z';
 const SOURCES = ['prueba', 'manual', 'stripe'];
 
-// Texto del precio en el aviso. Hasta que exista el cobro en Stripe, el
-// autónomo lo pide por email y el founder lo activa a mano.
-// Con IVA incluido (decisión del founder, 29/11).
-const PRICE = { es: '6 € al mes, IVA incluido', ca: '6 € al mes, IVA inclòs' };
+// Planes del Kit (decisión del founder, 29/11). Precios con IVA incluido:
+// lo que se cobra es exactamente `total`. Cada plan se cobra con un Price
+// recurrente de Stripe cuyo id va en la variable de entorno `env`; si
+// ninguno está configurado, el aviso del editor cae al email de siempre y
+// el founder activa el Kit a mano desde el admin.
+const PLANS = {
+  mensual:    { months: 1,  total: 8,  env: 'STRIPE_PRICE_KIT_MONTHLY' },
+  trimestral: { months: 3,  total: 20, env: 'STRIPE_PRICE_KIT_QUARTERLY' },
+  anual:      { months: 12, total: 60, env: 'STRIPE_PRICE_KIT_ANNUAL' },
+};
+const PLAN_IDS = Object.keys(PLANS);
+const KIND = 'kit'; // metadata.kind del checkout y de la suscripción en Stripe
+
+// Texto corto del precio (aviso del editor y mailto).
+const PRICE = { es: '8 € al mes o 60 € al año, IVA incluido', ca: '8 € al mes o 60 € l’any, IVA inclòs' };
 const CONTACT_EMAIL = 'hola@perfilapro.es';
+
+const r2 = n => Math.round(n * 100) / 100;
+
+function priceIdFor(plan, env = process.env) {
+  const p = PLANS[plan];
+  return p && env[p.env] ? env[p.env] : null;
+}
+
+// Lo que el editor necesita para pintar los planes: importe, equivalente
+// al mes, ahorro frente al mensual y si se puede pagar online.
+function planList(env = process.env) {
+  const monthly = PLANS.mensual.total;
+  return PLAN_IDS.map((id) => {
+    const p = PLANS[id];
+    return {
+      id, months: p.months, total: p.total,
+      per_month: r2(p.total / p.months),
+      saving: r2(monthly * p.months - p.total),
+      online: !!priceIdFor(id, env),
+    };
+  });
+}
 
 function kitStatus(card, now = new Date()) {
   const until = card && card.kit_until ? new Date(card.kit_until) : null;
@@ -51,4 +84,4 @@ function kitPatch(card, { mode, months }, now = new Date()) {
   return null;
 }
 
-module.exports = { FREE_QUOTES, PRUEBA_UNTIL, SOURCES, PRICE, CONTACT_EMAIL, kitStatus, kitPatch };
+module.exports = { FREE_QUOTES, PRUEBA_UNTIL, SOURCES, PLANS, PLAN_IDS, KIND, PRICE, CONTACT_EMAIL, priceIdFor, planList, kitStatus, kitPatch };

@@ -32,7 +32,8 @@ const IP = require('./lib/invoice-proposal');
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 
 const CARD_FIELDS_053 = 'slug, nombre, tagline, specialty_custom, zona, idioma, whatsapp, edit_token_expires_at, kit_until, kit_source, kit_free_used';
-const CARD_FIELDS = CARD_FIELDS_053 + ', datos_fiscales';
+const CARD_FIELDS_054 = CARD_FIELDS_053 + ', datos_fiscales';
+const CARD_FIELDS = CARD_FIELDS_054 + ', kit_stripe_customer_id';
 const CARD_FIELDS_LEGACY = 'slug, nombre, tagline, specialty_custom, zona, idioma, whatsapp, edit_token_expires_at';
 const QUOTE_FIELDS_052 = 'id, card_slug, request_id, numero, public_token, cliente_nombre, cliente_telefono, cliente_direccion, titulo, partidas, iva, notas, validez_dias, estado, ia, idioma, sent_at, viewed_at, responded_at, respuesta_nota, created_at, updated_at';
 const QUOTE_FIELDS = QUOTE_FIELDS_052 + ', factura';
@@ -51,7 +52,13 @@ function shape(q, card) {
 }
 
 function kitInfo(card, lang) {
-  return Object.assign(KIT.kitStatus(card), { price: KIT.PRICE[lang] || KIT.PRICE.es, contact: KIT.CONTACT_EMAIL, nombre: card.nombre || '' });
+  const plans = KIT.planList();
+  return Object.assign(KIT.kitStatus(card), {
+    price: KIT.PRICE[lang] || KIT.PRICE.es, contact: KIT.CONTACT_EMAIL, nombre: card.nombre || '',
+    plans, online: plans.some(p => p.online),
+    // Si paga por Stripe, puede gestionar la suscripción desde el portal.
+    manage: !!card.kit_stripe_customer_id,
+  });
 }
 
 function makeHandler(db, deps = {}) {
@@ -74,9 +81,10 @@ function makeHandler(db, deps = {}) {
     const q = (fields) => db.from('cards').select(fields).eq('slug', slug).eq('edit_token', token)
       .in('status', ['active', 'free']).is('deleted_at', null).single();
     let { data: card, error } = await q(CARD_FIELDS);
-    // Si la 054 o la 053 aún no están aplicadas, no dejamos a nadie fuera:
+    // Si la 055, la 054 o la 053 aún no están aplicadas, no dejamos a nadie fuera:
     // sin datos fiscales no hay propuesta de factura, y sin columnas del
     // Kit todos tienen la cuota gratis entera.
+    if (error && /kit_stripe/.test(error.message || '')) ({ data: card, error } = await q(CARD_FIELDS_054));
     if (error && /datos_fiscales/.test(error.message || '')) ({ data: card, error } = await q(CARD_FIELDS_053));
     if (error && /kit_/.test(error.message || '')) ({ data: card, error } = await q(CARD_FIELDS_LEGACY));
     if (error || !card) return { status: 401, error: 'Enlace inválido o expirado' };
