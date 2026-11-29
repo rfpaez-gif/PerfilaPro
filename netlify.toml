@@ -21,6 +21,10 @@
 [functions."weekly-stats"]
   schedule = "0 9 * * 1"
 
+# Informe mensual al founder: tarjetas con su email (pruebas), con visitas.
+[functions."founder-cards-report"]
+  schedule = "10 7 1 * *"
+
 [functions."purge-deleted"]
   schedule = "0 3 * * *"
 
