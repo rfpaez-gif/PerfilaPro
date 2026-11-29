@@ -6,6 +6,7 @@
 
 const PDFDocument = require('pdfkit');
 const { totals, fmtEur } = require('./quotes');
+const { invoiceTotals } = require('./invoice-proposal');
 
 const INK = '#0A1F44';
 const SOFT = '#6B7280';
@@ -19,6 +20,12 @@ const T = {
     base: 'Base imponible', iva: (p) => `IVA (${p} %)`, total: 'TOTAL', notas: 'Condiciones',
     pie: 'Propuesta de presupuesto. No es una factura. Precios en euros.',
     units: { ud: 'ud', h: 'h', m: 'm', m2: 'm²', servicio: '' },
+    fTitle: 'PROPUESTA DE FACTURA', fSub: 'Borrador para tu programa de facturación o tu gestoría',
+    emisor: 'Emisor', cliente: 'Cliente', nif: 'NIF',
+    segun: (n, d) => `Según el presupuesto ${n}${d ? `, aceptado el ${d}` : ''}.`,
+    irpf: (p) => `Retención IRPF (${p} %)`, aCobrar: 'TOTAL A COBRAR',
+    fPie: 'Propuesta de factura. No es una factura ni tiene validez fiscal: emítela desde tu programa de facturación o con tu gestoría.',
+    numPend: 'Nº de factura: el que te dé tu programa de facturación',
   },
   ca: {
     title: 'PROPOSTA DE PRESSUPOST', num: 'Núm.', fecha: 'Data', valido: 'Vàlid fins al', para: 'Per a', de: 'De',
@@ -26,6 +33,12 @@ const T = {
     base: 'Base imposable', iva: (p) => `IVA (${p} %)`, total: 'TOTAL', notas: 'Condicions',
     pie: 'Proposta de pressupost. No és una factura. Preus en euros.',
     units: { ud: 'u', h: 'h', m: 'm', m2: 'm²', servicio: '' },
+    fTitle: 'PROPOSTA DE FACTURA', fSub: 'Esborrany per al teu programa de facturació o la teva gestoria',
+    emisor: 'Emissor', cliente: 'Client', nif: 'NIF',
+    segun: (n, d) => `Segons el pressupost ${n}${d ? `, acceptat el ${d}` : ''}.`,
+    irpf: (p) => `Retenció IRPF (${p} %)`, aCobrar: 'TOTAL A COBRAR',
+    fPie: 'Proposta de factura. No és una factura ni té validesa fiscal: emet-la des del teu programa de facturació o amb la teva gestoria.',
+    numPend: 'Núm. de factura: el que et doni el teu programa de facturació',
   },
 };
 
@@ -36,6 +49,35 @@ const fmtTel = (t) => {
   if (d.length === 11 && d.startsWith('34')) d = d.slice(2);
   return d.length === 9 ? d.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4') : String(t || '');
 };
+
+// Tabla de líneas (concepto · cantidad · precio · importe). La comparten el
+// presupuesto y la propuesta de factura. Devuelve la y donde termina.
+function drawLines(doc, quote, S, lang, L, W, y) {
+  const cx = { concepto: L, cant: L + W * 0.56, precio: L + W * 0.70, importe: L + W * 0.84 };
+  const cw = { concepto: W * 0.54, cant: W * 0.13, precio: W * 0.13, importe: W * 0.16 };
+  doc.font('Helvetica-Bold').fontSize(8.5).fillColor(SOFT);
+  doc.text(S.concepto, cx.concepto, y, { width: cw.concepto });
+  doc.text(S.cant, cx.cant, y, { width: cw.cant, align: 'right' });
+  doc.text(S.precio, cx.precio, y, { width: cw.precio, align: 'right' });
+  doc.text(S.importe, cx.importe, y, { width: cw.importe, align: 'right' });
+  y += 14;
+  doc.moveTo(L, y).lineTo(L + W, y).strokeColor(LINE).lineWidth(1).stroke();
+  y += 8;
+
+  (quote.partidas || []).forEach((p) => {
+    const h = Math.max(14, doc.font('Helvetica').fontSize(10).heightOfString(p.concepto, { width: cw.concepto }));
+    if (y + h > doc.page.height - 170) { doc.addPage(); y = 50; }
+    const unit = S.units[p.unidad] != null ? S.units[p.unidad] : p.unidad;
+    doc.font('Helvetica').fontSize(10).fillColor(INK).text(p.concepto, cx.concepto, y, { width: cw.concepto });
+    doc.text(`${fmtNum(p.cantidad, lang)}${unit ? ' ' + unit : ''}`, cx.cant, y, { width: cw.cant, align: 'right' });
+    doc.text(fmtEur(p.precio, lang), cx.precio, y, { width: cw.precio, align: 'right' });
+    doc.font('Helvetica-Bold').text(fmtEur(p.cantidad * p.precio, lang), cx.importe, y, { width: cw.importe, align: 'right' });
+    y += h + 8;
+  });
+  doc.moveTo(L, y).lineTo(L + W, y).strokeColor(LINE).stroke();
+  y += 12;
+  return y;
+}
 
 function buildQuotePDF({ quote, card }) {
   return new Promise((resolve, reject) => {
@@ -73,30 +115,9 @@ function buildQuotePDF({ quote, card }) {
     const yPara = block(S.para, [quote.cliente_nombre || '—', quote.cliente_direccion, quote.cliente_telefono ? fmtTel(quote.cliente_telefono) : ''], L + col + 20);
     y = Math.max(yDe, yPara) + 22;
 
-    // Tabla
-    const cx = { concepto: L, cant: L + W * 0.56, precio: L + W * 0.70, importe: L + W * 0.84 };
-    const cw = { concepto: W * 0.54, cant: W * 0.13, precio: W * 0.13, importe: W * 0.16 };
-    doc.font('Helvetica-Bold').fontSize(8.5).fillColor(SOFT);
-    doc.text(S.concepto, cx.concepto, y, { width: cw.concepto });
-    doc.text(S.cant, cx.cant, y, { width: cw.cant, align: 'right' });
-    doc.text(S.precio, cx.precio, y, { width: cw.precio, align: 'right' });
-    doc.text(S.importe, cx.importe, y, { width: cw.importe, align: 'right' });
-    y += 14;
-    doc.moveTo(L, y).lineTo(L + W, y).strokeColor(LINE).lineWidth(1).stroke();
-    y += 8;
-
-    (quote.partidas || []).forEach((p) => {
-      const h = Math.max(14, doc.font('Helvetica').fontSize(10).heightOfString(p.concepto, { width: cw.concepto }));
-      if (y + h > doc.page.height - 170) { doc.addPage(); y = 50; }
-      const unit = S.units[p.unidad] != null ? S.units[p.unidad] : p.unidad;
-      doc.font('Helvetica').fontSize(10).fillColor(INK).text(p.concepto, cx.concepto, y, { width: cw.concepto });
-      doc.text(`${fmtNum(p.cantidad, lang)}${unit ? ' ' + unit : ''}`, cx.cant, y, { width: cw.cant, align: 'right' });
-      doc.text(fmtEur(p.precio, lang), cx.precio, y, { width: cw.precio, align: 'right' });
-      doc.font('Helvetica-Bold').text(fmtEur(p.cantidad * p.precio, lang), cx.importe, y, { width: cw.importe, align: 'right' });
-      y += h + 8;
-    });
-    doc.moveTo(L, y).lineTo(L + W, y).strokeColor(LINE).stroke();
-    y += 12;
+    y = drawLines(doc, quote, S, lang, L, W, y);
+    const cx = { importe: L + W * 0.84 };
+    const cw = { importe: W * 0.16 };
 
     // Totales
     const t = totals(quote);
@@ -123,4 +144,66 @@ function buildQuotePDF({ quote, card }) {
   });
 }
 
-module.exports = { buildQuotePDF };
+// Propuesta de factura (Fase 2b) desde un presupuesto aceptado. Mismo
+// diseño que el presupuesto, con emisor y cliente con NIF, retención de
+// IRPF y un pie que deja claro que no es una factura.
+function buildInvoiceProposalPDF({ quote, card, fiscal, factura }) {
+  return new Promise((resolve, reject) => {
+    const lang = quote.idioma === 'ca' ? 'ca' : 'es';
+    const S = T[lang];
+    const F = factura || {};
+    const E = fiscal || {};
+    const doc = new PDFDocument({ size: 'A4', margin: 50, info: { Title: `${S.fTitle} ${quote.numero}` } });
+    const chunks = [];
+    doc.on('data', c => chunks.push(c));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+
+    const W = doc.page.width - 100;
+    const L = 50;
+    const fecha = F.generated_at || new Date().toISOString();
+
+    doc.font('Helvetica-Bold').fontSize(9).fillColor(ACCENT).text(S.fTitle, L, 50, { characterSpacing: 1.5 });
+    doc.font('Helvetica-Bold').fontSize(20).fillColor(INK).text(quote.titulo || E.nombre || card.nombre || '', L, 66, { width: W });
+    let y = doc.y + 6;
+    doc.font('Helvetica').fontSize(9.5).fillColor(SOFT).text(S.fSub, L, y, { width: W });
+    doc.text(`${S.fecha}: ${fmtDate(fecha, lang)}   ·   ${S.numPend}`, L, doc.y + 2, { width: W });
+    doc.text(S.segun(quote.numero, quote.responded_at ? fmtDate(quote.responded_at, lang) : ''), L, doc.y + 2, { width: W });
+    y = doc.y + 18;
+
+    const col = W / 2 - 10;
+    const block = (label, lines, x) => {
+      doc.font('Helvetica-Bold').fontSize(8).fillColor(SOFT).text(label.toUpperCase(), x, y, { width: col, characterSpacing: 1 });
+      doc.moveDown(0.2);
+      lines.filter(Boolean).forEach((l, i) => doc.font(i === 0 ? 'Helvetica-Bold' : 'Helvetica').fontSize(i === 0 ? 11 : 9.5).fillColor(INK).text(l, x, doc.y, { width: col }));
+      return doc.y;
+    };
+    const yE = block(S.emisor, [E.nombre || card.nombre, E.nif ? `${S.nif}: ${E.nif}` : '', E.direccion], L);
+    const yC = block(S.cliente, [F.cliente_nombre || quote.cliente_nombre || '—', F.cliente_nif ? `${S.nif}: ${F.cliente_nif}` : '', F.cliente_direccion || quote.cliente_direccion], L + col + 20);
+    y = Math.max(yE, yC) + 22;
+
+    y = drawLines(doc, quote, S, lang, L, W, y);
+    const xImp = L + W * 0.84;
+    const wImp = W * 0.16;
+    const t = invoiceTotals(quote, F.irpf);
+    const row = (label, value, bold, size) => {
+      doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(size || 10).fillColor(INK);
+      doc.text(label, L + W * 0.4, y, { width: W * 0.42, align: 'right' });
+      doc.text(value, xImp - W * 0.02, y, { width: wImp + W * 0.02, align: 'right' });
+      y += (size || 10) + 8;
+    };
+    row(S.base, fmtEur(t.base, lang));
+    row(S.iva(t.iva_pct), fmtEur(t.iva, lang));
+    if (t.irpf_pct) row(S.irpf(t.irpf_pct), '-' + fmtEur(t.irpf, lang));
+    y += 2;
+    row(S.aCobrar, fmtEur(t.total, lang), true, 14);
+
+    // Sin margen inferior para que el pie de dos líneas no abra otra página.
+    doc.page.margins.bottom = 0;
+    doc.font('Helvetica').fontSize(8).fillColor(SOFT)
+      .text(S.fPie, L, doc.page.height - 66, { width: W, align: 'center' });
+    doc.end();
+  });
+}
+
+module.exports = { buildQuotePDF, buildInvoiceProposalPDF };
