@@ -140,6 +140,7 @@ Both endpoints reuse the same `edit_token` mechanism as `edit-card` (32-byte hex
 | `remind-expiry` | Daily at 09:00 | Sends expiry reminder emails at 30, 15, and 7 days before expiry. Marks `reminder_X_sent` to prevent duplicates. |
 | `weekly-stats` | Mondays at 09:00 | Sends Pro-plan cards a visit count summary (7-day + 30-day). Adaptive message based on traffic volume. |
 | `purge-quote-requests` | Daily at 03:30 | Kit · borra las `quote_requests` (y sus fotos del bucket `QuoteRequests`) con más de 60 días, los `quotes` con más de 365, y los de cuentas soft-deleted. |
+| `founder-cards-report` | Day 1 of each month at 07:10 | Email al founder (`FOUNDER_REPORT_EMAIL`, uno o varios separados por coma; sin ella no hace nada) con las tarjetas que tienen su email —las de prueba—: plan, estado, Kit, fecha de alta y visitas (total y última), de menos a más visitas. Las visitas incluyen las del propio founder. No borra nada. |
 | `charge-due-enrollment-concepts` | Daily at 06:00 | CANTERA · cobra los `enrollment_charges` `scheduled` vencidos con mandato guardado (PaymentIntent off-session en la cuenta Connect del club, con application_fee). Idempotente por `idempotencyKey` por cargo. Gateado por `CANTERA_VERTICAL_ACTIVE`. |
 
 ### Alta exprés en la landing (`/es/` + `/ca/`)
@@ -713,6 +714,7 @@ LAUNCH_PROMO_ACTIVE   # "1" activa la promo de lanzamiento 100% bonificada
 QUOTE_REQUESTS_ACTIVE # "1" activa «Pedir presupuesto con fotos» en /c/:slug (Kit · Fase 1) y los presupuestos (Fase 2a)
 ANTHROPIC_API_KEY     # Kit · Fase 2a · borrador de presupuesto con IA. Vacío = presupuestos a mano.
 QUOTE_AI_MODEL        # opcional, por defecto claude-haiku-5-5
+FOUNDER_REPORT_EMAIL  # informe mensual de las tarjetas de prueba del founder (founder-cards-report)
 DEMO_FUNNEL_FREE_ACTIVE # "1" activa Pro gratis para usuarios que entran a /alta vía ?via=demo-*
 WEB_FUNNEL_FREE_ACTIVE # "1" activa Pro gratis para TODA alta orgánica (wedge B2C → B2B)
 QUIPU_CLIENT_ID       # Sprint 3 — Verifactu/AEAT invoice provider
