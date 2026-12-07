@@ -1,4 +1,4 @@
-import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { makeHandler, buildReminderEmail, reminderField } from '../netlify/functions/remind-expiry.js';
 
 // --- Mocks ---
@@ -70,6 +70,43 @@ describe('remind-expiry handler', () => {
     setupDbMock([]);
     await handler();
     expect(mockNeq).toHaveBeenCalledWith('plan', 'b2b');
+  });
+
+  describe('tarjetas del founder (FOUNDER_REPORT_EMAIL)', () => {
+    afterEach(() => { delete process.env.FOUNDER_REPORT_EMAIL; });
+
+    it('no envía ni marca reminder_X_sent en tarjetas del founder', async () => {
+      process.env.FOUNDER_REPORT_EMAIL = 'yo@example.com,hola@perfilapro.es';
+      setupDbMock([
+        cardExpiringInDays(30, { slug: 'f1', email: 'yo@example.com' }),
+        cardExpiringInDays(30, { slug: 'f2', email: ' YO@EXAMPLE.com  ' }),
+        cardExpiringInDays(30, { slug: 'f3', email: 'Hola@PerfilaPro.es' }),
+      ]);
+      const res = await handler();
+      expect(mockEmailSend).not.toHaveBeenCalled();
+      expect(mockUpdate).not.toHaveBeenCalled();
+      expect(JSON.parse(res.body).sent).toBe(0);
+    });
+
+    it('sigue enviando y marcando a las demás tarjetas', async () => {
+      process.env.FOUNDER_REPORT_EMAIL = 'yo@example.com';
+      setupDbMock([
+        cardExpiringInDays(30, { slug: 'f1', email: 'Yo@Example.com' }),
+        cardExpiringInDays(30, { slug: 'cli', email: 'cliente@test.com' }),
+      ]);
+      await handler();
+      // el mock devuelve las mismas tarjetas en los 3 umbrales
+      expect(mockEmailSend).toHaveBeenCalledTimes(3);
+      expect(mockEmailSend.mock.calls.every(c => c[0].to === 'cliente@test.com')).toBe(true);
+      expect(mockEqUpdate.mock.calls.every(c => c[1] === 'cli')).toBe(true);
+    });
+
+    it('sin FOUNDER_REPORT_EMAIL envía y marca como hasta ahora', async () => {
+      setupDbMock([cardExpiringInDays(30, { email: 'yo@example.com' })]);
+      await handler();
+      expect(mockEmailSend).toHaveBeenCalled();
+      expect(mockUpdate).toHaveBeenCalledWith({ reminder_30_sent: true });
+    });
   });
 
   it('no envía email si la tarjeta no tiene email', async () => {

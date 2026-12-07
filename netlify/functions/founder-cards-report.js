@@ -15,17 +15,13 @@
 const { createClient } = require('@supabase/supabase-js');
 const { Resend } = require('resend');
 const { buildEmailLayout, COLORS } = require('./lib/email-layout');
+const { founderEmails } = require('./lib/founder');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtD = d => (d ? new Date(d).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: '2-digit' }) : '—');
-
-function founderEmails() {
-  return String(process.env.FOUNDER_REPORT_EMAIL || '')
-    .split(',').map(e => e.trim().toLowerCase()).filter(e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
-}
 
 async function loadReport(db, emails) {
   // ilike para que «Rafa@Gmail.com» y «rafa@gmail.com» cuenten igual.

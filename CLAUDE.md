@@ -137,10 +137,10 @@ Both endpoints reuse the same `edit_token` mechanism as `edit-card` (32-byte hex
 
 | Function | Schedule | Purpose |
 |---|---|---|
-| `remind-expiry` | Daily at 09:00 | Sends expiry reminder emails at 30, 15, and 7 days before expiry. Marks `reminder_X_sent` to prevent duplicates. |
-| `weekly-stats` | Mondays at 09:00 | Sends Pro-plan cards a visit count summary (7-day + 30-day). Adaptive message based on traffic volume. |
+| `remind-expiry` | Daily at 09:00 | Sends expiry reminder emails at 30, 15, and 7 days before expiry. Marks `reminder_X_sent` to prevent duplicates. Skips the founder's cards (`FOUNDER_REPORT_EMAIL`, via `lib/founder.isFounderEmail`) without marking the flag. |
+| `weekly-stats` | Mondays at 09:00 | Sends Pro-plan cards a visit count summary (7-day + 30-day). Adaptive message based on traffic volume. Skips the founder's cards (`FOUNDER_REPORT_EMAIL`) — they're covered by `founder-cards-report` and were eating the Resend daily quota. |
 | `purge-quote-requests` | Daily at 03:30 | Kit · borra las `quote_requests` (y sus fotos del bucket `QuoteRequests`) con más de 60 días, los `quotes` con más de 365, y los de cuentas soft-deleted. |
-| `founder-cards-report` | Day 1 of each month at 07:10 | Email al founder (`FOUNDER_REPORT_EMAIL`, uno o varios separados por coma; sin ella no hace nada) con las tarjetas que tienen su email —las de prueba—: plan, estado, Kit, fecha de alta y visitas (total y última), de menos a más visitas. Las visitas incluyen las del propio founder. No borra nada. |
+| `founder-cards-report` | Day 1 of each month at 07:10 | Email al founder (`FOUNDER_REPORT_EMAIL`, uno o varios separados por coma; sin ella no hace nada) con las tarjetas que tienen su email —las de prueba—: plan, estado, Kit, fecha de alta y visitas (total y última), de menos a más visitas. Las visitas incluyen las del propio founder. No borra nada. La lista de emails vive en `lib/founder.js` (`founderEmails`/`isFounderEmail`); los emails que el usuario pide (alta, edición, kit, factura, presupuestos) no la miran. |
 | `charge-due-enrollment-concepts` | Daily at 06:00 | CANTERA · cobra los `enrollment_charges` `scheduled` vencidos con mandato guardado (PaymentIntent off-session en la cuenta Connect del club, con application_fee). Idempotente por `idempotencyKey` por cargo. Gateado por `CANTERA_VERTICAL_ACTIVE`. |
 
 ### Alta exprés en la landing (`/es/` + `/ca/`)
@@ -152,6 +152,8 @@ Both endpoints reuse the same `edit_token` mechanism as `edit-card` (32-byte hex
 El hero de la landing lleva el alta dentro (`<form id="alta" data-qs>`, lógica en `public/js/quick-signup.js`, estilos en `public/styles/quick-signup.css`). Dos pasos: (1) nombre + oficio con autocompletado del catálogo SEPE (`/api/ocupaciones-search`, se acepta texto libre), (2) WhatsApp + CP + email. Mientras escribe, la tarjeta de ejemplo del hero (escritorio) y una mini vista previa en el formulario (móvil) muestran su nombre, oficio y `perfilapro.es/c/su-slug`. Envía a `/api/register-free` igual que `/alta` (sin servicios ni foto, que se añaden luego en el editor), así que hereda `WEB_FUNNEL_FREE_ACTIVE`/`DEMO_FUNNEL_FREE_ACTIVE`: si vuelve `demo_activated`, redirige al editor; si no, pinta la pantalla de hecho con «Añadir foto y servicios →». Los CTA de la página apuntan a `#alta` (enfocan el primer campo); `/alta` (paso a paso) sigue intacta y enlazada debajo del formulario. Eventos PostHog: `quick_signup_started`, `signup_step_view` con `step:'quick-1|2'` y `origen:'landing'` en `signup_submit_started`/`signup_completed_*`.
 
 ### Pedir presupuesto con fotos (Kit del Autónomo · Fase 1)
+
+> **Estado actual del Kit + siguiente tarea** (decisión del 29/11: un solo producto de pago, el Kit; fuera los planes de 9 €/19 €/5 €): ver `docs/kit-handoff.md`. Leerlo al arrancar un hilo nuevo sobre el Kit.
 
 Primera pieza del Kit del Autónomo: en la mini web `/c/:slug` aparece un botón «Pedir presupuesto con fotos» que lleva a `/{es,ca}/presupuesto?c=slug`. El cliente final sube hasta 4 fotos, describe el trabajo (texto o dictado del teclado), elige urgencia y deja nombre, teléfono y dirección opcional. La petición le llega al autónomo por email y la ve en su editor (`/editar#peticiones`), desde donde contesta por WhatsApp o llamada. Activación runtime con `QUOTE_REQUESTS_ACTIVE=1`; con cualquier otro valor los endpoints devuelven 410 y el botón no se pinta.
 
