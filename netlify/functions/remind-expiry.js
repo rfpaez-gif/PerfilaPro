@@ -1,6 +1,7 @@
 const { createClient } = require('@supabase/supabase-js');
 const { Resend } = require('resend');
 const { buildEmailLayout, COLORS } = require('./lib/email-layout');
+const { founderEmails, isFounderEmail } = require('./lib/founder');
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -117,6 +118,8 @@ async function processReminders(db, emailClient) {
   const siteUrl = process.env.URL || process.env.SITE_URL || 'https://perfilapro.es';
   const now = new Date();
   let totalSent = 0;
+  // Las tarjetas de prueba del founder ya salen en founder-cards-report.
+  const founders = founderEmails();
 
   for (const days of THRESHOLDS) {
     const windowStart = new Date(now.getTime() + (days - 1) * 24 * 60 * 60 * 1000);
@@ -138,8 +141,11 @@ async function processReminders(db, emailClient) {
       continue;
     }
 
+    let skipped = 0;
     for (const card of cards || []) {
       if (!card.email) continue;
+      // Sin enviar no se marca reminder_X_sent.
+      if (isFounderEmail(card.email, founders)) { skipped++; continue; }
 
       const { subject, html } = buildReminderEmail({
         nombre: card.nombre,
@@ -166,6 +172,7 @@ async function processReminders(db, emailClient) {
         console.error(`Error enviando recordatorio a ${card.email}:`, err.message);
       }
     }
+    if (skipped) console.log(`remind-expiry: ${skipped} tarjetas del founder omitidas (${days}d)`);
   }
 
   return totalSent;

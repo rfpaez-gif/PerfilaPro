@@ -137,10 +137,10 @@ Both endpoints reuse the same `edit_token` mechanism as `edit-card` (32-byte hex
 
 | Function | Schedule | Purpose |
 |---|---|---|
-| `remind-expiry` | Daily at 09:00 | Sends expiry reminder emails at 30, 15, and 7 days before expiry. Marks `reminder_X_sent` to prevent duplicates. |
-| `weekly-stats` | Mondays at 09:00 | Sends Pro-plan cards a visit count summary (7-day + 30-day). Adaptive message based on traffic volume. |
+| `remind-expiry` | Daily at 09:00 | Sends expiry reminder emails at 30, 15, and 7 days before expiry. Marks `reminder_X_sent` to prevent duplicates. Skips the founder's cards (`FOUNDER_REPORT_EMAIL`, via `lib/founder.isFounderEmail`) without marking the flag. |
+| `weekly-stats` | Mondays at 09:00 | Sends Pro-plan cards a visit count summary (7-day + 30-day). Adaptive message based on traffic volume. Skips the founder's cards (`FOUNDER_REPORT_EMAIL`) — they're covered by `founder-cards-report` and were eating the Resend daily quota. |
 | `purge-quote-requests` | Daily at 03:30 | Kit · borra las `quote_requests` (y sus fotos del bucket `QuoteRequests`) con más de 60 días, los `quotes` con más de 365, y los de cuentas soft-deleted. |
-| `founder-cards-report` | Day 1 of each month at 07:10 | Email al founder (`FOUNDER_REPORT_EMAIL`, uno o varios separados por coma; sin ella no hace nada) con las tarjetas que tienen su email —las de prueba—: plan, estado, Kit, fecha de alta y visitas (total y última), de menos a más visitas. Las visitas incluyen las del propio founder. No borra nada. |
+| `founder-cards-report` | Day 1 of each month at 07:10 | Email al founder (`FOUNDER_REPORT_EMAIL`, uno o varios separados por coma; sin ella no hace nada) con las tarjetas que tienen su email —las de prueba—: plan, estado, Kit, fecha de alta y visitas (total y última), de menos a más visitas. Las visitas incluyen las del propio founder. No borra nada. La lista de emails vive en `lib/founder.js` (`founderEmails`/`isFounderEmail`); los emails que el usuario pide (alta, edición, kit, factura, presupuestos) no la miran. |
 | `charge-due-enrollment-concepts` | Daily at 06:00 | CANTERA · cobra los `enrollment_charges` `scheduled` vencidos con mandato guardado (PaymentIntent off-session en la cuenta Connect del club, con application_fee). Idempotente por `idempotencyKey` por cargo. Gateado por `CANTERA_VERTICAL_ACTIVE`. |
 
 ### Alta exprés en la landing (`/es/` + `/ca/`)

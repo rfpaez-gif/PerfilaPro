@@ -1,6 +1,7 @@
 const { createClient } = require('@supabase/supabase-js');
 const { Resend } = require('resend');
 const { buildEmailLayout, COLORS } = require('./lib/email-layout');
+const { founderEmails, isFounderEmail } = require('./lib/founder');
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -106,9 +107,15 @@ async function processWeeklyStats(db, emailClient) {
     return 0;
   }
 
+  // Las tarjetas de prueba del founder ya salen en founder-cards-report.
+  const founders = founderEmails();
+  const cards = (proCards || []).filter(c => !isFounderEmail(c.email, founders));
+  const skipped = (proCards || []).length - cards.length;
+  if (skipped) console.log(`weekly-stats: ${skipped} tarjetas del founder omitidas`);
+
   let totalSent = 0;
 
-  for (const card of proCards || []) {
+  for (const card of cards) {
     const [{ count: visitsWeek }, { count: visitsMonth }] = await Promise.all([
       db.from('visits').select('*', { count: 'exact', head: true })
         .eq('slug', card.slug).gte('visited_at', sevenDaysAgo),

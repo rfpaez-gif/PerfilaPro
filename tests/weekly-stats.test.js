@@ -1,4 +1,4 @@
-import { vi, describe, it, expect, beforeEach } from 'vitest';
+import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { makeHandler, buildStatsEmail } from '../netlify/functions/weekly-stats.js';
 
 const mockEmailSend = vi.fn();
@@ -58,6 +58,33 @@ describe('weekly-stats handler', () => {
     setupDb([{ slug: 'ana-pro', nombre: 'Ana', email: 'ana@test.com' }]);
     mockEmailSend.mockRejectedValue(new Error('SMTP error'));
     await expect(handler()).resolves.toBeDefined();
+  });
+
+  describe('tarjetas del founder (FOUNDER_REPORT_EMAIL)', () => {
+    afterEach(() => { delete process.env.FOUNDER_REPORT_EMAIL; });
+
+    it('omite las tarjetas del founder, sin distinguir mayúsculas ni espacios', async () => {
+      process.env.FOUNDER_REPORT_EMAIL = 'yo@example.com, hola@perfilapro.es';
+      setupDb([
+        { slug: 'a', nombre: 'A', email: 'yo@example.com' },
+        { slug: 'b', nombre: 'B', email: '  YO@Example.COM ' },
+        { slug: 'c', nombre: 'C', email: 'Hola@PerfilaPro.es' },
+        { slug: 'd', nombre: 'D', email: 'cliente@test.com' },
+      ]);
+      const res = await handler();
+      expect(mockEmailSend).toHaveBeenCalledTimes(1);
+      expect(mockEmailSend.mock.calls[0][0].to).toBe('cliente@test.com');
+      expect(JSON.parse(res.body).sent).toBe(1);
+    });
+
+    it('sin FOUNDER_REPORT_EMAIL envía a todas, como hasta ahora', async () => {
+      setupDb([
+        { slug: 'a', nombre: 'A', email: 'yo@example.com' },
+        { slug: 'd', nombre: 'D', email: 'cliente@test.com' },
+      ]);
+      await handler();
+      expect(mockEmailSend).toHaveBeenCalledTimes(2);
+    });
   });
 
   it('envía desde el dominio canónico hola@perfilapro.es', async () => {
