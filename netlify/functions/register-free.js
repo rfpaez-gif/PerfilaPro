@@ -23,32 +23,30 @@ function toSlug(name) {
     .substring(0, 40);
 }
 
+// Bienvenida tras el alta (cierre 26/12): lo primero es hacer presupuestos;
+// la mini web ya está creada y va dentro de cada uno.
 const WELCOME_EMAIL_STRINGS = {
   es: {
-    intro1: 'Tu perfil profesional está creado. Puedes editarlo y completarlo cuando quieras desde el enlace de abajo.',
-    intro2: 'Cuando estés listo para activarlo y que aparezca en el directorio, activa tu plan por solo 9€.',
-    seeProfile: 'Ver mi perfil →',
-    completeProfile: 'Completar mi perfil',
-    planActive: 'Plan activo · Gratuito',
-    planNote: 'Sin límite de tiempo · Activa el directorio cuando quieras',
-    yourLink: 'Tu enlace',
-    preheader: (n) => `${n}, tu perfil PerfilaPro ya está creado.`,
-    title: (n) => `¡Tu perfil ya existe, ${n}! 🚀`,
-    footerNote: '🔒 El botón "Completar mi perfil" es personal — no compartas este email con nadie.',
-    subject: (n) => `${n}, tu perfil está listo 🎉`,
+    intro1: 'Ya puedes hacer tus presupuestos desde el móvil: cuentas el trabajo, la IA te prepara el borrador, pones tus precios y lo mandas por WhatsApp.',
+    intro2: 'Tus 5 primeros presupuestos son gratis. Tu mini web ya está creada y va dentro de cada presupuesto, con su enlace y su QR.',
+    quoteCta: 'Hacer un presupuesto →',
+    editCta: 'Completar mi mini web',
+    yourLink: 'Tu mini web',
+    preheader: (n) => `${n}, ya puedes hacer tu primer presupuesto.`,
+    title: (n) => `Todo listo, ${n} 🚀`,
+    footerNote: '🔒 Los botones de este email son personales — no compartas este email con nadie.',
+    subject: (n) => `${n}, ya puedes hacer tus presupuestos`,
   },
   ca: {
-    intro1: 'El teu perfil professional ja està creat. El pots editar i completar quan vulguis des de l’enllaç de baix.',
-    intro2: 'Quan estiguis a punt per activar-lo i que aparegui al directori, activa el teu pla per només 9€.',
-    seeProfile: 'Veure el meu perfil →',
-    completeProfile: 'Completar el meu perfil',
-    planActive: 'Pla actiu · Gratuït',
-    planNote: 'Sense límit de temps · Activa el directori quan vulguis',
-    yourLink: 'El teu enllaç',
-    preheader: (n) => `${n}, el teu perfil PerfilaPro ja està creat.`,
-    title: (n) => `El teu perfil ja existeix, ${n}! 🚀`,
-    footerNote: '🔒 El botó "Completar el meu perfil" és personal — no comparteixis aquest email amb ningú.',
-    subject: (n) => `${n}, el teu perfil està a punt 🎉`,
+    intro1: 'Ja pots fer els teus pressupostos des del mòbil: expliques la feina, la IA et prepara l’esborrany, hi poses els teus preus i l’envies per WhatsApp.',
+    intro2: 'Els teus 5 primers pressupostos són gratis. La teva miniweb ja està creada i va dins de cada pressupost, amb el seu enllaç i el seu QR.',
+    quoteCta: 'Fer un pressupost →',
+    editCta: 'Completar la meva miniweb',
+    yourLink: 'La teva miniweb',
+    preheader: (n) => `${n}, ja pots fer el teu primer pressupost.`,
+    title: (n) => `Tot a punt, ${n} 🚀`,
+    footerNote: '🔒 Els botons d’aquest correu són personals — no comparteixis aquest correu amb ningú.',
+    subject: (n) => `${n}, ja pots fer els teus pressupostos`,
   },
 };
 
@@ -57,6 +55,7 @@ function buildWelcomeEmail({ nombre, slug, siteUrl, editToken, idioma = 'es' }) 
   const T = WELCOME_EMAIL_STRINGS[lang];
   const cardUrl = `${siteUrl}/c/${slug}`;
   const editUrl = `${siteUrl}/${lang}/editar?slug=${slug}&token=${editToken}`;
+  const quoteUrl = `${siteUrl}/${lang}/presupuestos?slug=${slug}&token=${editToken}&nuevo=1`;
   const firstName = (nombre || '').split(' ')[0];
 
   const bodyHtml = `
@@ -69,22 +68,16 @@ function buildWelcomeEmail({ nombre, slug, siteUrl, editToken, idioma = 'es' }) 
 
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 32px">
               <tr><td align="center" style="padding-bottom:12px">
-                <a href="${cardUrl}" style="display:inline-block;background:${COLORS.accent};color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;padding:14px 32px;border-radius:100px">${T.seeProfile}</a>
+                <a href="${quoteUrl}" style="display:inline-block;background:${COLORS.accent};color:#ffffff;font-size:15px;font-weight:700;text-decoration:none;padding:14px 32px;border-radius:100px">${T.quoteCta}</a>
               </td></tr>
               <tr><td align="center">
-                <a href="${editUrl}" style="display:inline-block;background:${COLORS.surface};color:${COLORS.accent};font-size:14px;font-weight:700;text-decoration:none;padding:12px 28px;border-radius:100px;border:2px solid ${COLORS.accent}">${T.completeProfile}</a>
+                <a href="${editUrl}" style="display:inline-block;background:${COLORS.surface};color:${COLORS.accent};font-size:14px;font-weight:700;text-decoration:none;padding:12px 28px;border-radius:100px;border:2px solid ${COLORS.accent}">${T.editCta}</a>
               </td></tr>
             </table>
 
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:28px">
               <tr>
-                <td style="background:${COLORS.accentSoft};border-radius:10px 10px 0 0;padding:12px 20px;border-left:3px solid ${COLORS.accent}">
-                  <p style="margin:0;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:${COLORS.accent}">${T.planActive}</p>
-                  <p style="margin:4px 0 0;font-size:13px;color:${COLORS.ink};font-weight:600">${T.planNote}</p>
-                </td>
-              </tr>
-              <tr>
-                <td style="background:${COLORS.bg};border-radius:0 0 10px 10px;padding:12px 20px">
+                <td style="background:${COLORS.bg};border-radius:10px;padding:12px 20px;border-left:3px solid ${COLORS.accent}">
                   <p style="margin:0 0 2px;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:${COLORS.inkSoft}">${T.yourLink}</p>
                   <a href="${cardUrl}" style="font-size:14px;font-weight:700;color:${COLORS.accent};text-decoration:none">${cardUrl}</a>
                 </td>

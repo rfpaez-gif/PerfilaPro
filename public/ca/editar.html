@@ -1294,6 +1294,10 @@
   const params = new URLSearchParams(location.search);
   const slug = params.get('slug');
   const token = params.get('token');
+  // Cierre 26/12: un solo producto de pago, el Kit (se contrata desde
+  // Presupuestos). Los planes de tarjeta (9 €/19 €) y su renovación (5 €)
+  // siguen en Stripe, pero no se enseñan.
+  const SHOW_CARD_PLANS = false;
   const previewMode = params.get('preview'); // 'free' | 'pro' — dev-only bypass, sin auth
 
   // Targetes demo (slug 'demo-*'): movem el camp de foto just damunt del
@@ -1702,7 +1706,7 @@
       const isPaidAutonomo = !!(card.stripe_session_id || card.kit_email_sent_at) &&
         ['base', 'pro', 'renovacion'].indexOf(card.plan) !== -1 &&
         !card.organization_id;
-      if (renewBanner && isPaidAutonomo && !isOffboarded && card.expires_at) {
+      if (SHOW_CARD_PLANS && renewBanner && isPaidAutonomo && !isOffboarded && card.expires_at) {
         const daysLeft = Math.ceil((new Date(card.expires_at) - Date.now()) / (24 * 60 * 60 * 1000));
         if (daysLeft <= 35) {
           const rd = new Date(card.expires_at);
@@ -1753,7 +1757,7 @@
       // Sprint 3 · pieça A: els perfils del carril B2B (plan='b2b') no veuen
       // el banner d'upgrade — el seu cicle de vida el gestiona la subscripció
       // de l'organització, no el pla individual de 9€/19€.
-      if (freeBanner && !isOffboarded && !card.stripe_session_id && !card.kit_email_sent_at && card.plan !== 'b2b') {
+      if (SHOW_CARD_PLANS && freeBanner && !isOffboarded && !card.stripe_session_id && !card.kit_email_sent_at && card.plan !== 'b2b') {
         // Personalizar headline + showcase con datos del usuario.
         const firstName = (card.nombre || '').split(/\s+/)[0] || 'La teva feina';
         document.getElementById('upgradeName').textContent = firstName;
