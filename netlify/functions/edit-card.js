@@ -131,7 +131,10 @@ function makeHandler(db, emailClient = defaultEmailClient, sendTeamKit = default
         'supabase.co/storage',
         'supabase.in/storage',
       ];
-      const fotoUrlClean = foto_url && ALLOWED_FOTO_HOSTS.some(h => foto_url.includes(h)) ? foto_url : null;
+      // Los perfiles de ejemplo (demo-*) usan fotos servidas por la propia web.
+      const isExampleFoto = typeof slug === 'string' && slug.startsWith('demo-')
+        && typeof foto_url === 'string' && /^\/images\/ejemplos\/[a-z0-9-]+\.(jpg|webp)$/.test(foto_url);
+      const fotoUrlClean = foto_url && (isExampleFoto || ALLOWED_FOTO_HOSTS.some(h => foto_url.includes(h))) ? foto_url : null;
 
       // ── Carril B2B con candado ──
       // Si la card pertenece a una organización (plan='b2b' + organization_id),

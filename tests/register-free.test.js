@@ -578,5 +578,7 @@ describe('buildWelcomeEmail', () => {
     expect(subject).toContain('Ana');
     expect(html).toContain('https://perfilapro.es/c/ana-lopez');
     expect(html).toContain('https://perfilapro.es/es/editar?slug=ana-lopez&token=abc123');
+    expect(html).toContain('https://perfilapro.es/es/presupuestos?slug=ana-lopez&token=abc123&amp;nuevo=1'.replace('&amp;', '&'));
+    expect(html).not.toContain('9€');
   });
 });

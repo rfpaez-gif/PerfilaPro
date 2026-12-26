@@ -928,6 +928,7 @@
         <section id="peticiones" class="pp-req" hidden aria-labelledby="reqTitle">
           <header class="pp-req__head"><h2 class="pp-req__title" id="reqTitle">Peticions de pressupost</h2><span class="pp-req__badge" id="reqBadge" hidden></span></header>
           <p class="pp-req__sub">Te les envien els teus clients des del botó «Demanar pressupost amb fotos» de la teva mini web. Respon tu directament. S’esborren soles als 60 dies.</p>
+          <a class="pp-btn pp-btn--primary pp-btn--pill pp-btn--block" id="reqNew" href="#" hidden style="margin:0 0 .6rem"></a>
           <a class="pp-req__all" id="reqAll" href="#" hidden></a>
           <div id="reqList"></div>
           <button type="button" class="pp-btn pp-btn--ghost pp-btn--pill pp-req__exit" id="reqExit">Editar el meu perfil →</button>
@@ -1293,6 +1294,16 @@
   const params = new URLSearchParams(location.search);
   const slug = params.get('slug');
   const token = params.get('token');
+  // Cierre 26/12: un solo producto de pago, el Kit (se contrata desde
+  // Presupuestos). Los planes de tarjeta (9 €/19 €) y su renovación (5 €)
+  // siguen en Stripe, pero no se enseñan.
+  const SHOW_CARD_PLANS = false;
+  // Sin planes que vender, lo primero es completar el perfil: el kit de
+  // descargas va debajo de «Guardar cambios».
+  (function () {
+    var kit = document.getElementById('kitBanner'), save = document.getElementById('saveBtn');
+    if (!SHOW_CARD_PLANS && kit && save) { save.after(kit); kit.style.marginTop = '2rem'; }
+  })();
   const previewMode = params.get('preview'); // 'free' | 'pro' — dev-only bypass, sin auth
 
   // Targetes demo (slug 'demo-*'): movem el camp de foto just damunt del
@@ -1331,7 +1342,10 @@
     document.getElementById('editDescCount').textContent = document.getElementById('descripcion').value.length;
     addService('Reparació de canonades');
     addService('Instal·lació de calderes');
-    if (plan === 'pro') {
+    if (!SHOW_CARD_PLANS && plan !== 'pro') {
+      // Sin planes de tarjeta, el perfil gratis ve el kit (igual que en el flujo real).
+      document.getElementById('kitBanner').classList.add('is-visible');
+    } else if (plan === 'pro') {
       // Stats panel — sólo para que se vea, no carga datos reales.
       const panel = document.getElementById('statsPanel');
       panel.style.display = '';
@@ -1541,7 +1555,7 @@
 
       // Kit completo (paid users): WhatsApp share, copiar URL, descargas físicas y de redes.
       const kitBanner = document.getElementById('kitBanner');
-      if (kitBanner && card.stripe_session_id) {
+      if (kitBanner && (SHOW_CARD_PLANS ? card.stripe_session_id : !card.organization_id)) {
         const slugEnc  = encodeURIComponent(slug);
         const tokenEnc = encodeURIComponent(token);
         const profileUrl = window.location.origin + '/c/' + slug;
@@ -1701,7 +1715,7 @@
       const isPaidAutonomo = !!(card.stripe_session_id || card.kit_email_sent_at) &&
         ['base', 'pro', 'renovacion'].indexOf(card.plan) !== -1 &&
         !card.organization_id;
-      if (renewBanner && isPaidAutonomo && !isOffboarded && card.expires_at) {
+      if (SHOW_CARD_PLANS && renewBanner && isPaidAutonomo && !isOffboarded && card.expires_at) {
         const daysLeft = Math.ceil((new Date(card.expires_at) - Date.now()) / (24 * 60 * 60 * 1000));
         if (daysLeft <= 35) {
           const rd = new Date(card.expires_at);
@@ -1752,7 +1766,7 @@
       // Sprint 3 · pieça A: els perfils del carril B2B (plan='b2b') no veuen
       // el banner d'upgrade — el seu cicle de vida el gestiona la subscripció
       // de l'organització, no el pla individual de 9€/19€.
-      if (freeBanner && !isOffboarded && !card.stripe_session_id && !card.kit_email_sent_at && card.plan !== 'b2b') {
+      if (SHOW_CARD_PLANS && freeBanner && !isOffboarded && !card.stripe_session_id && !card.kit_email_sent_at && card.plan !== 'b2b') {
         // Personalizar headline + showcase con datos del usuario.
         const firstName = (card.nombre || '').split(/\s+/)[0] || 'La teva feina';
         document.getElementById('upgradeName').textContent = firstName;
@@ -2087,13 +2101,13 @@
     var L = document.documentElement.lang === 'ca' ? 'ca' : 'es';
     var T = {
       es: { urg: { urgente: 'Urgente', semana: 'Esta semana', sin_prisa: 'Cuando se pueda' }, nueva: 'Nueva', hecha: 'Contestada',
-            prep: '✨ Preparar presupuesto', verQ: 'Ver presupuesto', misQ: 'Mis presupuestos →', estQ: { borrador: 'borrador', enviado: 'enviado', visto: 'visto', aceptado: 'aceptado ✅', rechazado: 'ahora no' },
+            prep: '✨ Preparar presupuesto', verQ: 'Ver presupuesto', misQ: 'Mis presupuestos →', nuevoQ: '+ Hacer un presupuesto', estQ: { borrador: 'borrador', enviado: 'enviado', visto: 'visto', aceptado: 'aceptado ✅', rechazado: 'ahora no' },
             wa: 'Contestar por WhatsApp', call: 'Llamar', done: 'Ya la he contestado', undone: 'Marcar como pendiente', discard: 'Descartar',
             confirm: '¿Descartar? Se borran sus fotos.', yes: 'Sí, descartar', no: 'Cancelar', fotos: 'Fotos del cliente',
             empty: 'Aún no tienes peticiones. Cuando un cliente pulse «Pedir presupuesto con fotos» en tu mini web, aparecerá aquí y te llegará un email.',
             err: 'No se ha podido guardar. Vuelve a probar.', ago: function (d) { return d === 0 ? 'hoy' : d === 1 ? 'ayer' : 'hace ' + d + ' días'; } },
       ca: { urg: { urgente: 'Urgent', semana: 'Aquesta setmana', sin_prisa: 'Quan es pugui' }, nueva: 'Nova', hecha: 'Resposta',
-            prep: '✨ Preparar pressupost', verQ: 'Veure el pressupost', misQ: 'Els meus pressupostos →', estQ: { borrador: 'esborrany', enviado: 'enviat', visto: 'vist', aceptado: 'acceptat ✅', rechazado: 'ara no' },
+            prep: '✨ Preparar pressupost', verQ: 'Veure el pressupost', misQ: 'Els meus pressupostos →', nuevoQ: '+ Fer un pressupost', estQ: { borrador: 'esborrany', enviado: 'enviat', visto: 'vist', aceptado: 'acceptat ✅', rechazado: 'ara no' },
             wa: 'Respondre per WhatsApp', call: 'Trucar', done: 'Ja l’he resposta', undone: 'Marcar com a pendent', discard: 'Descartar',
             confirm: 'Descartar-la? S’esborren les fotos.', yes: 'Sí, descartar', no: 'Cancel·lar', fotos: 'Fotos del client',
             empty: 'Encara no tens peticions. Quan un client premi «Demanar pressupost amb fotos» a la teva mini web, apareixerà aquí i et arribarà un email.',
@@ -2182,6 +2196,7 @@
           state.list = j.requests || [];
           var sec = document.getElementById('peticiones'); if (sec) sec.hidden = false;
           var all = document.getElementById('reqAll'); if (all) { all.href = qHref(''); all.textContent = T.misQ; all.hidden = false; }
+          var nw = document.getElementById('reqNew'); if (nw) { nw.href = qHref('&nuevo=1'); nw.textContent = T.nuevoQ; nw.hidden = false; }
           render();
           if (FOCUS) window.scrollTo(0, 0);
         })

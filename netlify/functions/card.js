@@ -50,7 +50,6 @@ const CARD_T = {
     qrSvgTitle: 'SVG vectorial — escala infinita, ideal imprenta',
     qrPngTitle: 'PNG 1024×1024 — para web/redes',
     qrDownload: 'Descargar QR',
-    freeBanner: '<strong>Perfil básico</strong> · Sin foto, QR ni directorio',
     pwCreated: 'Creado con',
     pwOwn: 'Crea tu propio perfil',
     footOwn: '¿Quieres tu propio perfil? &rarr; PerfilaPro.es',
@@ -60,8 +59,8 @@ const CARD_T = {
     canvasServices: 'SERVICIOS',
     canvasFooter: 'Creado con PerfilaPro',
     backToStudio: '← Volver al panel B2B Studio',
-    demoStripLede: 'Esta tarjeta es solo un ejemplo',
-    demoStripCta: 'Crea la tuya gratis →',
+    demoStripLede: 'Perfil de ejemplo',
+    demoStripCta: 'Haz tu primer presupuesto →',
     addPhotoCta: 'Añadir tu foto',
   },
   ca: {
@@ -87,7 +86,6 @@ const CARD_T = {
     qrSvgTitle: 'SVG vectorial — escala infinita, ideal impremta',
     qrPngTitle: 'PNG 1024×1024 — per a web/xarxes',
     qrDownload: 'Descarregar QR',
-    freeBanner: '<strong>Perfil bàsic</strong> · Sense foto, QR ni directori',
     pwCreated: 'Creat amb',
     pwOwn: 'Crea el teu propi perfil',
     footOwn: 'Vols el teu propi perfil? &rarr; PerfilaPro.es',
@@ -97,8 +95,8 @@ const CARD_T = {
     canvasServices: 'SERVEIS',
     canvasFooter: 'Creat amb PerfilaPro',
     backToStudio: '← Tornar al panell B2B Studio',
-    demoStripLede: 'Aquesta targeta és només un exemple',
-    demoStripCta: 'Crea la teva gratis →',
+    demoStripLede: 'Perfil d’exemple',
+    demoStripCta: 'Fes el teu primer pressupost →',
     addPhotoCta: 'Afegir la teva foto',
   },
 };
@@ -209,40 +207,35 @@ exports.handler = async (event) => {
   // autónomos propios con email donde avisar; nunca en cards demo-*, de
   // organizaciones ni en el embed de la landing. Gate QUOTE_REQUESTS_ACTIVE.
   const showQuote = isQuoteActive() && !isDemo && !isIframeEmbed && cardAcceptsQuotes(data);
+  // En los perfiles de ejemplo el botón se enseña igual (es lo que vendemos),
+  // pero lleva al alta, como el de WhatsApp.
+  const quoteUrl = isExampleCard
+    ? `/${idioma}/?via=demo-quote#alta`
+    : (showQuote ? `/${idioma}/presupuesto?c=${encodeURIComponent(data.slug)}` : null);
 
   const waUrl = isExampleCard
-    ? `/${idioma}/alta?via=demo-wa`
+    ? `/${idioma}/?via=demo-wa#alta`
     : (!isDemo && data.whatsapp
         ? `https://wa.me/${data.whatsapp}?text=${encodeURIComponent(T.waMessage)}`
         : null);
 
-  // Gate paid/free unificado: stripe_session_id (Stripe real) o kit_email_sent_at
-  // (promo de lanzamiento redimida). Mismo criterio que el #freeBanner del editor
-  // y la idempotencia de claim-launch-promo. Sin esto las promos quedan como
-  // "Perfil básico" en el render público y pierden el QR.
-  // Las cards del carril B2B (plan='b2b') NO pasan por Stripe ni reciben kit
-  // — su ciclo de vida lo gestiona la suscripción de la organización. Aún así
-  // no son "free": cuentan como activas, llevan QR y no deben mostrar el
-  // banner de upsell ("Perfil básico"). Lo gateamos aquí en la base.
-  const isFree = !data.stripe_session_id && !data.kit_email_sent_at && data.plan !== 'b2b';
-  const isPaid = isDemo || !isFree;
   const proto   = (event.headers && event.headers['x-forwarded-proto']) || 'https';
   const host    = (event.headers && event.headers.host) || 'perfilapro.es';
   const siteUrl = `${proto}://${host}`;
   const cardUrl = `${siteUrl}/c/${data.slug}`;
 
+  // La mini web gratis también lleva QR (cierre 26/12): ya no depende de
+  // haber pagado un plan de tarjeta.
   let qrSvg = null;
-  if (isPaid) {
-    try {
-      qrSvg = buildQrSvg(cardUrl, { size: 200 });
-    } catch (qrErr) {
-      console.error('Error generando QR:', qrErr.message);
-    }
+  try {
+    qrSvg = buildQrSvg(cardUrl, { size: 200 });
+  } catch (qrErr) {
+    console.error('Error generando QR:', qrErr.message);
   }
 
   const isPro = isDemo || data.plan === 'pro';
   let visitCount = null;
-  if (isPro) {
+  if (isPro && !isExampleCard) {
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
     const { count } = await supabase
       .from('visits')
@@ -381,9 +374,9 @@ exports.handler = async (event) => {
     .pp-qr__meta p{font-size:.75rem;color:var(--color-gris-500);line-height:1.4;overflow-wrap:anywhere;word-break:break-word}
     .pp-qr__strong{font-size:.8125rem;font-weight:600;color:var(--color-tinta);overflow-wrap:anywhere}
     .pp-qr__meta a{font-size:.75rem;color:var(--color-verde-match);text-decoration:none;font-weight:600;line-height:1.4;overflow-wrap:anywhere;word-break:break-word}
-    .pp-qr__dl{display:inline-flex;align-items:center;gap:.3rem;margin-top:.375rem;padding:.3rem .7rem;background:var(--color-verde-match);color:#fff;border-radius:var(--pp-r-pill);font-size:.6875rem;font-weight:700;text-decoration:none}
+    .pp-qr__meta a.pp-qr__dl,.pp-qr__dl{display:inline-flex;align-items:center;gap:.3rem;margin-top:.375rem;padding:.3rem .7rem;background:var(--color-verde-match);color:#fff;border-radius:var(--pp-r-pill);font-size:.6875rem;font-weight:700;text-decoration:none}
     .pp-qr__dl:hover{background:var(--color-verde-dark)}
-    .pp-qr__dl--alt{background:transparent;color:var(--color-verde-match);border:1px solid var(--color-verde-match);margin-left:.3rem}
+    .pp-qr__meta a.pp-qr__dl--alt,.pp-qr__dl--alt{background:transparent;color:var(--color-verde-match);border:1px solid var(--color-verde-match);margin-left:.3rem}
     .pp-qr__dl--alt:hover{background:var(--color-verde-light)}
     .pp-free-banner{background:var(--color-verde-light);border:1px solid var(--color-gris-200);border-radius:var(--pp-r-md);padding:.75rem 1rem;margin:.75rem 0;display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
     .pp-free-banner p{font-size:.8125rem;color:var(--pp-warning);margin:0}
@@ -425,7 +418,7 @@ exports.handler = async (event) => {
   <script src="/js/privacy-banner.js" defer></script>
 </head>
 <body${isExampleCard ? ' class="pp-has-demo-strip"' : ''}>
-  ${isExampleCard ? `<a class="pp-demo-strip" href="/${idioma}/alta?via=demo-pill">
+  ${isExampleCard ? `<a class="pp-demo-strip" href="/${idioma}/?via=demo-pill#alta">
     <span class="pp-demo-strip__lede">${T.demoStripLede}</span>
     <span class="pp-demo-strip__cta">${T.demoStripCta}</span>
   </a>` : ''}
@@ -455,7 +448,7 @@ exports.handler = async (event) => {
       </div>` : ''}
       ${data.descripcion ? `<p class="pp-card__desc">${esc(data.descripcion)}</p>` : ''}
       ${serviciosHTML ? `<div class="pp-svc-list">${serviciosHTML}</div>` : ''}
-      ${showQuote ? `<a href="/${idioma}/presupuesto?c=${encodeURIComponent(data.slug)}" class="pp-cta pp-cta--quote" data-pp-quote>
+      ${quoteUrl ? `<a href="${quoteUrl}" class="pp-cta pp-cta--quote" data-pp-quote>
         <span class="pp-cta__row"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg>${T.quoteCta}</span>
         <small>${T.quoteSub}</small>
       </a>` : ''}
@@ -490,8 +483,8 @@ exports.handler = async (event) => {
         </div>
         <div class="pp-qr__meta">
           <p>${T.qrScan}</p>
-          ${data.whatsapp ? `<p class="pp-qr__strong">${esc(normalizePhone(data.whatsapp))}</p>` : ''}
-          ${data.email ? `<p>${esc(data.email)}</p>` : ''}
+          ${data.whatsapp && !isExampleCard ? `<p class="pp-qr__strong">${esc(normalizePhone(data.whatsapp))}</p>` : ''}
+          ${data.email && !isExampleCard ? `<p>${esc(data.email)}</p>` : ''}
           ${data.local_publico && data.direccion ? `<a href="https://maps.google.com/?q=${encodeURIComponent(data.direccion)}" target="_blank" rel="noopener">${esc(data.direccion)} &rarr;</a>` : ''}
           ${isPro ? `<div>
             <a href="/api/qr/${esc(data.slug)}" download="perfilapro-${esc(data.slug)}.svg" class="pp-qr__dl" title="${T.qrSvgTitle}">
@@ -504,9 +497,6 @@ exports.handler = async (event) => {
             ${T.qrDownload}
           </a>`}
         </div>
-      </div>` : ''}
-      ${isFree && !org ? `<div class="pp-free-banner">
-        <p>${T.freeBanner}</p>
       </div>` : ''}
       ${hideBranding ? '' : `<div class="pp-card__pw">
         ${org

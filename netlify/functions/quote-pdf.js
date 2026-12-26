@@ -15,7 +15,7 @@ const { buildQuotePDF, buildInvoiceProposalPDF } = require('./lib/quote-pdf');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 
-const CARD_FIELDS = 'slug, nombre, tagline, specialty_custom, zona, whatsapp, idioma, status, deleted_at, edit_token, edit_token_expires_at';
+const CARD_FIELDS = 'slug, nombre, tagline, specialty_custom, zona, whatsapp, idioma, status, deleted_at, edit_token, edit_token_expires_at, public_card';
 const TOKEN_RE = /^[a-f0-9]{48}$/;
 
 function makeHandler(db, deps = {}) {

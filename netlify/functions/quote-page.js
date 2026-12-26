@@ -32,6 +32,8 @@ const T = {
     yaAcc: d => `Aceptaste este presupuesto el ${d}.`, yaRec: 'Respondiste «ahora no» a este presupuesto.',
     pensado: '¿Lo has pensado mejor? Puedes aceptarlo igualmente.',
     escribir: n => `Escribir a ${n}`,
+    mini: n => `Ver la mini web de ${n} →`,
+    ejemplo: 'Presupuesto de ejemplo', ejemploCta: 'Haz el tuyo →',
     waDuda: (n, num) => `Hola ${n}, tengo una duda sobre el presupuesto ${num}: `,
     err: 'No se ha podido enviar. Vuelve a probar.',
     pie: 'Propuesta de presupuesto, no es una factura. Hecho con PerfilaPro.',
@@ -49,6 +51,8 @@ const T = {
     yaAcc: d => `Vas acceptar aquest pressupost el ${d}.`, yaRec: 'Vas respondre «ara no» a aquest pressupost.',
     pensado: 'Ho has pensat millor? Encara el pots acceptar.',
     escribir: n => `Escriure a ${n}`,
+    mini: n => `Veure la miniweb de ${n} →`,
+    ejemplo: 'Pressupost d’exemple', ejemploCta: 'Fes el teu →',
     waDuda: (n, num) => `Hola ${n}, tinc un dubte sobre el pressupost ${num}: `,
     err: 'No s’ha pogut enviar. Torna-ho a provar.',
     pie: 'Proposta de pressupost, no és una factura. Fet amb PerfilaPro.',
@@ -70,22 +74,22 @@ function html(status, body, lang) {
 
 const CSS = `
 *{box-sizing:border-box}body{margin:0;background:#FAF7F0;color:#0A1F44;font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;-webkit-font-smoothing:antialiased}
-.w{max-width:560px;margin:0 auto;padding:20px 16px 40px}
+.w{max-width:560px;margin:0 auto;padding:20px 16px calc(80px + env(safe-area-inset-bottom))}
 .card{background:#fff;border:1px solid #E5E7EB;border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(10,31,68,.06)}
 .who{display:flex;gap:12px;align-items:center;margin-bottom:16px}
 .av{width:48px;height:48px;border-radius:50%;background:#0A1F44;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px;overflow:hidden;flex-shrink:0}
 .av img{width:100%;height:100%;object-fit:cover}
-.who b{display:block;font-size:16px}.who span{color:#6B7280;font-size:14px}
+.who b{display:block;font-size:16px}.who span{color:#5B6478;font-size:14px}
 .eb{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#00A865;margin:0 0 4px}
 h1{font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:1.6rem;line-height:1.2;margin:0 0 6px}
-.meta{color:#6B7280;font-size:13.5px;margin:0 0 16px}
+.meta{color:#5B6478;font-size:14px;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:4px 12px}.meta__para{flex-basis:100%;color:#0A1F44}
 .ln{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #F0F1F3}
-.ln:first-child{border-top:0}.ln .c{font-size:15px}.ln .q{display:block;color:#6B7280;font-size:13px;margin-top:2px}.ln .i{font-weight:700;white-space:nowrap}
+.ln:first-child{border-top:0}.ln .c{font-size:15px}.ln .q{display:block;color:#5B6478;font-size:14px;margin-top:2px;font-variant-numeric:tabular-nums}.ln .i{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tt{border-top:2px solid #0A1F44;margin-top:6px;padding-top:10px}
-.tt div{display:flex;justify-content:space-between;font-size:14px;color:#4B5563;padding:3px 0}
-.tt .big{font-size:22px;font-weight:800;color:#0A1F44;padding-top:8px}
+.tt div{display:flex;justify-content:space-between;font-size:14.5px;color:#3A4358;padding:3px 0;font-variant-numeric:tabular-nums}
+.tt .big{font-size:26px;font-weight:800;color:#0A1F44;padding-top:10px;margin-top:4px}
 .nt{background:#F6F8FA;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:16px;white-space:pre-line}
-.nt b{display:block;font-size:12px;color:#6B7280;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.nt b{display:block;font-size:12px;color:#5B6478;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
 .act{margin-top:18px;display:grid;gap:10px}
 .b{display:block;width:100%;text-align:center;border-radius:999px;padding:15px 18px;font-family:inherit;font-weight:700;font-size:16px;line-height:1.1;text-decoration:none;cursor:pointer;border:1.5px solid #E5E7EB;background:#fff;color:#0A1F44}
 .b.g{background:#00C277;border-color:#00C277;color:#fff}.b.wa{background:#25D366;border-color:#25D366;color:#fff}.b.s{border:0;background:none;color:#6B7280;font-weight:600;padding:10px}
@@ -93,10 +97,13 @@ h1{font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:1.6rem;l
 .warn{background:#FEF2F2;color:#991B1B;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
 textarea{width:100%;border:1.5px solid #E5E7EB;border-radius:12px;padding:12px;font-family:inherit;font-size:15px;line-height:1.4;min-height:80px}
 .pdf{display:inline-block;margin-top:14px;color:#00A865;font-weight:600;font-size:14px}
+.ex{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#FEF3C7;color:#92400E;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px;font-weight:700;text-decoration:none}
+.mini{display:block;margin-top:14px;padding:12px 14px;border:1px solid #E5E7EB;border-radius:12px;color:#0A1F44;font-weight:600;font-size:14.5px;text-decoration:none;text-align:center}
 .pie{text-align:center;color:#9CA3AF;font-size:12px;margin-top:18px}
+.ex span:first-child{flex:1;min-width:0}.ex span:last-child{white-space:nowrap}
 [hidden]{display:none!important}`;
 
-function renderQuote({ quote, card, lang, preview }) {
+function renderQuote({ quote, card, lang, preview, example }) {
   const S = T[lang];
   const t = QT.totals(quote);
   const created = quote.sent_at || quote.created_at;
@@ -105,7 +112,9 @@ function renderQuote({ quote, card, lang, preview }) {
   const wa = String(card.whatsapp || '').replace(/\D/g, '');
   const waHref = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(S.waDuda(first, quote.numero))}` : '';
   const oficio = card.specialty_custom || card.tagline || '';
-  const foto = /^https:\/\//.test(card.foto_url || '') ? card.foto_url : '';
+  const foto = /^https:\/\/|^\/images\/ejemplos\//.test(card.foto_url || '') ? card.foto_url : '';
+  // La mini web del autónomo, a un toque (no las ocultas: public_card=false).
+  const miniHref = card.slug && card.public_card !== false ? `/c/${encodeURIComponent(card.slug)}` : '';
   const eur = n => QT.fmtEur(n, lang);
   const lines = (quote.partidas || []).map((p) => {
     const unit = S.units[p.unidad] != null ? S.units[p.unidad] : p.unidad;
@@ -120,11 +129,11 @@ function renderQuote({ quote, card, lang, preview }) {
     : quote.estado === 'rechazado' ? `<div class="ok" style="background:#F6F8FA;color:#374151">${esc(S.yaRec)} ${esc(S.pensado)}</div>` : '';
 
   const body = `
-<div class="w"><div class="card">
+<div class="w">${example ? `<a class="ex" href="/${lang}/#alta"><span>${esc(S.ejemplo)}</span><span>${esc(S.ejemploCta)}</span></a>` : ''}<div class="card">
   <div class="who"><div class="av">${foto ? `<img src="${esc(foto)}" alt="">` : esc((card.nombre || '?').charAt(0).toUpperCase())}</div><div><b>${esc(card.nombre)}</b><span>${esc([oficio, card.zona].filter(Boolean).join(' · '))}</span></div></div>
   <p class="eb">${S.title} ${esc(quote.numero)}</p>
   <h1>${esc(quote.titulo || S.title)}</h1>
-  <p class="meta">${quote.cliente_nombre ? `${S.para} ${esc(quote.cliente_nombre)} · ` : ''}${S.fecha}: ${fmtDate(created, lang)} · ${S.valido}: ${fmtDate(valid, lang)}</p>
+  <p class="meta">${quote.cliente_nombre ? `<span class="meta__para">${S.para} <b>${esc(quote.cliente_nombre)}</b></span>` : ''}<span>${S.fecha}: ${fmtDate(created, lang)}</span><span>${S.valido}: ${fmtDate(valid, lang)}</span></p>
   <div>${lines}</div>
   <div class="tt"><div><span>${S.base}</span><span>${eur(t.base)}</span></div><div><span>${S.iva(t.iva_pct)}</span><span>${eur(t.iva)}</span></div><div class="big"><span>${S.total}</span><span>${eur(t.total)}</span></div></div>
   ${quote.notas ? `<div class="nt"><b>${S.notas}</b>${esc(quote.notas)}</div>` : ''}
@@ -139,6 +148,7 @@ function renderQuote({ quote, card, lang, preview }) {
   <div class="act" id="reject" hidden><textarea id="nota" maxlength="500" placeholder="${esc(S.notaPh)}"></textarea><button class="b" type="button" data-a="rechazar">${S.enviarNo}</button><button class="b s" type="button" data-a="back">${S.cancelar}</button></div>
   <div id="err" class="warn" hidden>${S.err}</div>
   <a class="pdf" href="/api/quote-pdf?t=${esc(quote.public_token)}" target="_blank" rel="noopener">📄 ${S.pdf}</a>
+  ${miniHref ? `<a class="mini" href="${esc(miniHref)}" target="_blank" rel="noopener">${esc(S.mini(first))}</a>` : ''}
 </div><p class="pie">${S.pie}</p></div>
 <script>
 (function(){var tok=${jsStr(quote.public_token)},okA=${jsStr(S.okAcc(first))},okR=${jsStr(S.okRec(first))};
@@ -165,13 +175,17 @@ function makeHandler(db) {
 
     const notFound = (lang = 'es') => html(404, { title: 'PerfilaPro', html: `<div class="w"><div class="card">${T[lang].nf}</div></div>` }, lang);
     if (!TOKEN_RE.test(token)) return notFound();
-    const preview = q.p === '1';
+    let preview = q.p === '1';
     const { data: quote } = await db.from('quotes').select('*').eq('public_token', token).maybeSingle();
     // Un borrador solo se ve en la vista previa del autónomo (?p=1).
     if (!quote || (quote.estado === 'borrador' && !preview)) return notFound();
     const lang = quote.idioma === 'ca' ? 'ca' : 'es';
-    const { data: card } = await db.from('cards').select('slug, nombre, tagline, specialty_custom, zona, whatsapp, foto_url, deleted_at').eq('slug', quote.card_slug).maybeSingle();
+    const { data: card } = await db.from('cards').select('slug, nombre, tagline, specialty_custom, zona, whatsapp, foto_url, public_card, deleted_at').eq('slug', quote.card_slug).maybeSingle();
     if (!card || card.deleted_at) return notFound(lang);
+    // Presupuestos de los perfiles de ejemplo (demo-*): siempre en vista
+    // previa, sin botones de aceptar y sin marcar «visto».
+    const example = String(card.slug || '').startsWith('demo-');
+    if (example) preview = true;
 
     if (!preview && quote.estado === 'enviado') {
       const now = new Date().toISOString();
@@ -179,7 +193,7 @@ function makeHandler(db) {
       quote.estado = 'visto';
       quote.viewed_at = now;
     }
-    return html(200, renderQuote({ quote, card, lang, preview }), lang);
+    return html(200, renderQuote({ quote, card, lang, preview, example }), lang);
   };
 }
 

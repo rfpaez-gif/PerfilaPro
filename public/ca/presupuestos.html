@@ -106,7 +106,12 @@
   var L = document.documentElement.lang === 'ca' ? 'ca' : 'es';
   var T = {
     es: {
-      mis: 'Mis presupuestos', nuevo: '+ Nuevo presupuesto', vacio: 'Aún no has hecho ningún presupuesto. Se crean desde una petición de un cliente («Preparar presupuesto») o con el botón de arriba.',
+      mis: 'Mis presupuestos', nuevo: '+ Nuevo presupuesto', vacio: 'Aún no has hecho ningún presupuesto. Pulsa «Nuevo presupuesto» o prepáralo desde una petición de un cliente.',
+      stT: 'Nuevo presupuesto', stFirst: 'Haz tu primer presupuesto', stSub: 'Cuéntanos el trabajo y te preparamos un borrador con precios orientativos. Lo revisas, pones tus precios y se lo mandas por WhatsApp.',
+      stCli: '¿Para quién es?', stCliHint: 'Puedes rellenarlo después.', stTrab: '¿Qué trabajo es?', stTrabPh: 'Ej. Cambiar 3 enchufes y poner un punto de luz en el salón',
+      stFotos: 'Fotos del trabajo (opcional)', stFotosHint: 'Hasta 4. Ayudan a afinar el borrador; no se guardan.', stAddFoto: '📷 Añadir fotos',
+      stGo: '✨ Preparar el borrador', stBlank: 'Empezar en blanco', stPrep: 'Preparando el borrador…', stBadImg: 'Alguna foto no se ha podido leer.', stTooMany: 'Como máximo 4 fotos.', stQuitar: 'Quitar',
+      aiOkOwn: '✨ Borrador preparado con lo que has contado. Los precios en naranja son orientativos: tócalos y pon los tuyos.',
       volver: 'Volver', presu: 'Presupuesto', sinCliente: 'Sin cliente',
       est: { borrador: 'Borrador', enviado: 'Enviado', visto: 'Visto', aceptado: 'Aceptado', rechazado: 'Ahora no' },
       preparando: function (n) { return 'Preparando el borrador con lo que te ha mandado ' + (n || 'tu cliente') + '…'; },
@@ -156,7 +161,12 @@
       fGo: 'Descargar propuesta de factura (PDF)', fHecha: function (d) { return 'Preparada el ' + d + '.'; },
     },
     ca: {
-      mis: 'Els meus pressupostos', nuevo: '+ Nou pressupost', vacio: 'Encara no has fet cap pressupost. Es creen des d’una petició d’un client («Preparar pressupost») o amb el botó de dalt.',
+      mis: 'Els meus pressupostos', nuevo: '+ Nou pressupost', vacio: 'Encara no has fet cap pressupost. Prem «Nou pressupost» o prepara’l des d’una petició d’un client.',
+      stT: 'Nou pressupost', stFirst: 'Fes el teu primer pressupost', stSub: 'Explica’ns la feina i et preparem un esborrany amb preus orientatius. El revises, hi poses els teus preus i l’envies per WhatsApp.',
+      stCli: 'Per a qui és?', stCliHint: 'Ho pots omplir després.', stTrab: 'Quina feina és?', stTrabPh: 'Ex. Canviar 3 endolls i posar un punt de llum al menjador',
+      stFotos: 'Fotos de la feina (opcional)', stFotosHint: 'Fins a 4. Ajuden a afinar l’esborrany; no es desen.', stAddFoto: '📷 Afegir fotos',
+      stGo: '✨ Preparar l’esborrany', stBlank: 'Començar en blanc', stPrep: 'Preparant l’esborrany…', stBadImg: 'Alguna foto no s’ha pogut llegir.', stTooMany: 'Com a màxim 4 fotos.', stQuitar: 'Treure',
+      aiOkOwn: '✨ Esborrany preparat amb el que has explicat. Els preus en taronja són orientatius: toca’ls i posa-hi els teus.',
       volver: 'Tornar', presu: 'Pressupost', sinCliente: 'Sense client',
       est: { borrador: 'Esborrany', enviado: 'Enviat', visto: 'Vist', aceptado: 'Acceptat', rechazado: 'Ara no' },
       preparando: function (n) { return 'Preparant l’esborrany amb el que t’ha enviat ' + (n || 'el teu client') + '…'; },
@@ -322,11 +332,76 @@
         '<button class="b g full" type="button" id="new" style="width:100%;margin-bottom:12px">' + esc(T.nuevo) + '</button>' + kitLine(j.kit) +
         '<div class="box list">' + (items || '<p class="empty">' + esc(T.vacio) + '</p>') + '</div>';
       bindKitLine(j.kit);
-      document.getElementById('new').onclick = function () {
-        this.disabled = true;
-        api('create').then(function (r) { if (r._status === 402) return paywall(r.kit); if (r._status !== 200) return fail(r._status); openQuote(r.quote, null); });
-      };
+      document.getElementById('new').onclick = function () { showStart(!(j.quotes || []).length); };
     }).catch(function () { fail(0); });
+  }
+
+  // ── Nuevo presupuesto sin petición (lo empieza el autónomo) ─────
+  var MAX_FOTOS = 4, MAX_SIDE = 1280, MAX_BYTES = 700 * 1024;
+  function readImg(file) {
+    // Reduce y re-codifica en JPEG: pesa menos y pierde el EXIF (y el GPS).
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, MAX_SIDE / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        var qq = 0.8, data = c.toDataURL('image/jpeg', qq);
+        while (data.length * 0.75 > MAX_BYTES && qq > 0.4) { qq -= 0.1; data = c.toDataURL('image/jpeg', qq); }
+        resolve({ url: data, base64: data.split(',')[1] });
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); reject(new Error('img')); };
+      im.src = url;
+    });
+  }
+
+  function showStart(first) {
+    bar.hidden = true;
+    var st = { fotos: [], err: '' };
+    function val(id) { var el = document.getElementById(id); return el ? el.value : ''; }
+    function draw() {
+      var keep = { n: val('sn'), t: val('stl'), d: val('sd'), w: val('sw') };
+      app.innerHTML = '<div class="top"><a class="back" href="' + esc(selfHref()) + '" aria-label="' + esc(T.volver) + '">←</a><h1>' + esc(first ? T.stFirst : T.stT) + '</h1></div>' +
+        '<p class="hint" style="margin:-6px 0 14px;font-size:14.5px">' + esc(T.stSub) + '</p>' +
+        '<div class="box"><label class="lbl" for="sw" style="margin-top:0">' + esc(T.stTrab) + '</label><textarea class="in" id="sw" maxlength="1500" placeholder="' + esc(T.stTrabPh) + '">' + esc(keep.w) + '</textarea>' +
+          '<label class="lbl">' + esc(T.stFotos) + '</label><div class="adds" style="margin-top:0">' +
+            st.fotos.map(function (f, i) { return '<span style="position:relative"><img src="' + f.url + '" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px;display:block"><button type="button" class="x" data-rm="' + i + '" aria-label="' + esc(T.stQuitar) + '" style="position:absolute;top:-10px;right:-10px;background:#fff;width:28px;height:28px;font-size:14px">✕</button></span>'; }).join('') +
+            (st.fotos.length < MAX_FOTOS ? '<label class="add" style="display:inline-flex;align-items:center">' + esc(T.stAddFoto) + '<input type="file" id="sf" accept="image/*" multiple hidden></label>' : '') +
+          '</div><p class="hint">' + esc(T.stFotosHint) + '</p></div>' +
+        '<div class="box"><h2>' + esc(T.stCli) + '</h2><p class="hint" style="margin:-6px 0 4px">' + esc(T.stCliHint) + '</p>' +
+          '<label class="lbl" for="sn">' + esc(T.nombre) + '</label><input class="in" id="sn" maxlength="80" value="' + esc(keep.n) + '">' +
+          '<label class="lbl" for="stl">' + esc(T.tel) + '</label><input class="in" id="stl" type="tel" inputmode="tel" maxlength="20" value="' + esc(keep.t) + '">' +
+          '<label class="lbl" for="sd">' + esc(T.dir) + '</label><input class="in" id="sd" maxlength="160" value="' + esc(keep.d) + '"></div>' +
+        (st.err ? '<div class="err">' + esc(st.err) + '</div>' : '') +
+        '<button class="b g" type="button" id="sGo" style="width:100%;margin-bottom:8px">' + esc(T.stGo) + '</button>' +
+        '<button class="b" type="button" id="sBlank" style="width:100%">' + esc(T.stBlank) + '</button>';
+      var f = document.getElementById('sf');
+      if (f) f.onchange = function (e) {
+        var files = Array.prototype.slice.call(e.target.files || []);
+        if (st.fotos.length + files.length > MAX_FOTOS) { st.err = T.stTooMany; files = files.slice(0, MAX_FOTOS - st.fotos.length); } else st.err = '';
+        var chain = Promise.resolve();
+        files.forEach(function (fl) { chain = chain.then(function () { return readImg(fl).then(function (r) { st.fotos.push(r); }).catch(function () { st.err = T.stBadImg; }); }); });
+        chain.then(draw);
+      };
+      app.querySelectorAll('[data-rm]').forEach(function (b) { b.onclick = function () { st.fotos.splice(Number(b.dataset.rm), 1); draw(); }; });
+      document.getElementById('sGo').onclick = function () { go(true); };
+      document.getElementById('sBlank').onclick = function () { go(false); };
+    }
+    function go(useAi) {
+      var payload = { cliente: { nombre: val('sn'), telefono: val('stl'), direccion: val('sd') }, trabajo: val('sw') };
+      var withAi = useAi && (payload.trabajo.trim() || st.fotos.length);
+      if (withAi) { payload.ai = true; payload.fotos = st.fotos.map(function (f) { return { base64: f.base64 }; }); }
+      app.innerHTML = '<div class="load"><div class="spin"></div><p><b>' + esc(withAi ? T.stPrep : T.guardando) + '</b></p>' + (withAi ? '<p>' + esc(T.tarda) + '</p>' : '') + '</div>';
+      api('create', payload).then(function (r) {
+        if (r._status === 402) return paywall(r.kit);
+        if (r._status === 400) { st.err = r.error || T.errGen; return draw(); }
+        if (r._status !== 200) return fail(r._status);
+        ev('quote_created', { from: 'propio', ai: withAi ? r.ai_result : null, fotos: st.fotos.length, first: !!first });
+        openQuote(r.quote, withAi ? r.ai_result : null);
+      }).catch(function () { fail(0); });
+    }
+    draw();
+    var w = document.getElementById('sw'); if (w) w.focus();
   }
 
   // ── Crear desde una petición ────────────────────────────────────
@@ -367,7 +442,7 @@
     var dudas = q.ia && Array.isArray(q.ia.dudas) ? q.ia.dudas : [];
     var aiBox = '';
     if (S.aiResult === 'ok' || (q.ia && q.estado === 'borrador')) {
-      aiBox = '<div class="ai">' + esc(T.aiOk(q.cliente_nombre)) + (dudas.length ? '<div style="margin-top:8px"><b>' + esc(T.dudas) + '</b><ul>' + dudas.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul></div>' : '') + '</div>';
+      aiBox = '<div class="ai">' + esc(q.request_id ? T.aiOk(q.cliente_nombre) : T.aiOkOwn) + (dudas.length ? '<div style="margin-top:8px"><b>' + esc(T.dudas) + '</b><ul>' + dudas.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul></div>' : '') + '</div>';
     } else if (S.aiResult && ['timeout', 'error', 'refusal', 'limit'].indexOf(S.aiResult) >= 0) {
       aiBox = '<div class="warn">' + esc(T.aiFail) + '</div>';
     }
@@ -587,6 +662,11 @@
   if (!S.slug || !S.token) return fail(401);
   var id = P.get('id'), peticion = P.get('peticion');
   if (peticion) createFromRequest(peticion, P.get('n') || '');
+  else if (P.get('nuevo')) {
+    // Desde el alta («Haz tu primer presupuesto») o el editor.
+    history.replaceState(null, '', selfHref());
+    showStart(P.get('nuevo') === 'primero');
+  }
   else if (id) api('get', { id: id }).then(function (r) { if (r._status !== 200) return fail(r._status); openQuote(r.quote, null, r.fiscal); }).catch(function () { fail(0); });
   else showList();
 })();
