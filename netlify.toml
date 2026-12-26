@@ -112,6 +112,40 @@
   to     = "/assets/brand/index.html"
   status = 200
 
+# Cierre 26/12: PerfilaPro queda como un solo producto (presupuestos para
+# autónomos de oficio). Las páginas que vendían tarjetas por profesional a
+# empresas se retiran; su código queda en el historial. Las direcciones
+# antiguas van a la portada. Cantera (/es/clubes, /ca/clubs) sigue aparte.
+[[redirects]]
+  from   = "/es/empresas"
+  to     = "/es/"
+  status = 301
+  force  = true
+
+[[redirects]]
+  from   = "/ca/empresas"
+  to     = "/ca/"
+  status = 301
+  force  = true
+
+[[redirects]]
+  from   = "/es/tarjeta-digital-comercializadora-electrica"
+  to     = "/es/"
+  status = 301
+  force  = true
+
+[[redirects]]
+  from   = "/iris"
+  to     = "/es/"
+  status = 301
+  force  = true
+
+[[redirects]]
+  from   = "/iris.html"
+  to     = "/es/"
+  status = 301
+  force  = true
+
 # Legacy redirects: las páginas client-facing pasaron a /es/ y /ca/.
 # 301 para preservar SEO de links entrantes y emails antiguos.
 [[redirects]]

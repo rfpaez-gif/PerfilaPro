@@ -183,7 +183,7 @@ function renderPage({ org, stats, accent, logoUrl, siteUrl }) {
 
     <footer class="pp-foot">
       <p>Panel privado · solo accesible con tu enlace personal.</p>
-      <p style="margin-top:.5rem">Powered by <a href="${siteUrl}/es/empresas">PerfilaPro</a></p>
+      <p style="margin-top:.5rem">Powered by <a href="${siteUrl}/">PerfilaPro</a></p>
     </footer>
   </main>
 </body>

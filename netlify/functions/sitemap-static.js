@@ -1,9 +1,8 @@
 'use strict';
 
-// Páginas de la sección B2B comunes a todos los idiomas.
+// Páginas comunes a todos los idiomas.
 const PAGES = [
-  { path: 'empresas',   priority: '1.0', changefreq: 'weekly'  },
-  { path: '',           priority: '0.9', changefreq: 'weekly'  },
+  { path: '',           priority: '1.0', changefreq: 'weekly'  },
   { path: 'alta',       priority: '0.8', changefreq: 'monthly' },
   { path: 'terminos',   priority: '0.3', changefreq: 'yearly'  },
   { path: 'privacidad', priority: '0.3', changefreq: 'yearly'  },
@@ -15,9 +14,7 @@ const LANGS = ['es', 'ca'];
 // Landings sectoriales monolingües (solo ES por ahora). Se emiten sin
 // xhtml:link alternates a CA porque la versión catalana aún no existe;
 // hreflang apuntando a una URL inexistente daría 404 en Search Console.
-const SOLO_ES_LANDINGS = [
-  { path: 'tarjeta-digital-comercializadora-electrica', priority: '0.7', changefreq: 'monthly' },
-];
+const SOLO_ES_LANDINGS = [];
 
 function escapeXml(s) {
   return String(s).replace(/[<>&'"]/g, c => ({
