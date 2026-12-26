@@ -60,8 +60,8 @@ const CARD_T = {
     canvasServices: 'SERVICIOS',
     canvasFooter: 'Creado con PerfilaPro',
     backToStudio: '← Volver al panel B2B Studio',
-    demoStripLede: 'Esta tarjeta es solo un ejemplo',
-    demoStripCta: 'Crea la tuya gratis →',
+    demoStripLede: 'Perfil de ejemplo',
+    demoStripCta: 'Haz tu primer presupuesto →',
     addPhotoCta: 'Añadir tu foto',
   },
   ca: {
@@ -97,8 +97,8 @@ const CARD_T = {
     canvasServices: 'SERVEIS',
     canvasFooter: 'Creat amb PerfilaPro',
     backToStudio: '← Tornar al panell B2B Studio',
-    demoStripLede: 'Aquesta targeta és només un exemple',
-    demoStripCta: 'Crea la teva gratis →',
+    demoStripLede: 'Perfil d’exemple',
+    demoStripCta: 'Fes el teu primer pressupost →',
     addPhotoCta: 'Afegir la teva foto',
   },
 };
@@ -211,7 +211,7 @@ exports.handler = async (event) => {
   const showQuote = isQuoteActive() && !isDemo && !isIframeEmbed && cardAcceptsQuotes(data);
 
   const waUrl = isExampleCard
-    ? `/${idioma}/alta?via=demo-wa`
+    ? `/${idioma}/?via=demo-wa#alta`
     : (!isDemo && data.whatsapp
         ? `https://wa.me/${data.whatsapp}?text=${encodeURIComponent(T.waMessage)}`
         : null);
@@ -425,7 +425,7 @@ exports.handler = async (event) => {
   <script src="/js/privacy-banner.js" defer></script>
 </head>
 <body${isExampleCard ? ' class="pp-has-demo-strip"' : ''}>
-  ${isExampleCard ? `<a class="pp-demo-strip" href="/${idioma}/alta?via=demo-pill">
+  ${isExampleCard ? `<a class="pp-demo-strip" href="/${idioma}/?via=demo-pill#alta">
     <span class="pp-demo-strip__lede">${T.demoStripLede}</span>
     <span class="pp-demo-strip__cta">${T.demoStripCta}</span>
   </a>` : ''}

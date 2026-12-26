@@ -33,6 +33,7 @@ const T = {
     pensado: '¿Lo has pensado mejor? Puedes aceptarlo igualmente.',
     escribir: n => `Escribir a ${n}`,
     mini: n => `Ver la mini web de ${n} →`,
+    ejemplo: 'Presupuesto de ejemplo', ejemploCta: 'Haz tu primer presupuesto →',
     waDuda: (n, num) => `Hola ${n}, tengo una duda sobre el presupuesto ${num}: `,
     err: 'No se ha podido enviar. Vuelve a probar.',
     pie: 'Propuesta de presupuesto, no es una factura. Hecho con PerfilaPro.',
@@ -51,6 +52,7 @@ const T = {
     pensado: 'Ho has pensat millor? Encara el pots acceptar.',
     escribir: n => `Escriure a ${n}`,
     mini: n => `Veure la miniweb de ${n} →`,
+    ejemplo: 'Pressupost d’exemple', ejemploCta: 'Fes el teu primer pressupost →',
     waDuda: (n, num) => `Hola ${n}, tinc un dubte sobre el pressupost ${num}: `,
     err: 'No s’ha pogut enviar. Torna-ho a provar.',
     pie: 'Proposta de pressupost, no és una factura. Fet amb PerfilaPro.',
@@ -95,11 +97,12 @@ h1{font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:1.6rem;l
 .warn{background:#FEF2F2;color:#991B1B;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
 textarea{width:100%;border:1.5px solid #E5E7EB;border-radius:12px;padding:12px;font-family:inherit;font-size:15px;line-height:1.4;min-height:80px}
 .pdf{display:inline-block;margin-top:14px;color:#00A865;font-weight:600;font-size:14px}
+.ex{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#FEF3C7;color:#92400E;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px;font-weight:700;text-decoration:none}
 .mini{display:block;margin-top:14px;padding:12px 14px;border:1px solid #E5E7EB;border-radius:12px;color:#0A1F44;font-weight:600;font-size:14.5px;text-decoration:none;text-align:center}
 .pie{text-align:center;color:#9CA3AF;font-size:12px;margin-top:18px}
 [hidden]{display:none!important}`;
 
-function renderQuote({ quote, card, lang, preview }) {
+function renderQuote({ quote, card, lang, preview, example }) {
   const S = T[lang];
   const t = QT.totals(quote);
   const created = quote.sent_at || quote.created_at;
@@ -125,7 +128,7 @@ function renderQuote({ quote, card, lang, preview }) {
     : quote.estado === 'rechazado' ? `<div class="ok" style="background:#F6F8FA;color:#374151">${esc(S.yaRec)} ${esc(S.pensado)}</div>` : '';
 
   const body = `
-<div class="w"><div class="card">
+<div class="w">${example ? `<a class="ex" href="/${lang}/#alta"><span>${esc(S.ejemplo)}</span><span>${esc(S.ejemploCta)}</span></a>` : ''}<div class="card">
   <div class="who"><div class="av">${foto ? `<img src="${esc(foto)}" alt="">` : esc((card.nombre || '?').charAt(0).toUpperCase())}</div><div><b>${esc(card.nombre)}</b><span>${esc([oficio, card.zona].filter(Boolean).join(' · '))}</span></div></div>
   <p class="eb">${S.title} ${esc(quote.numero)}</p>
   <h1>${esc(quote.titulo || S.title)}</h1>
@@ -171,13 +174,17 @@ function makeHandler(db) {
 
     const notFound = (lang = 'es') => html(404, { title: 'PerfilaPro', html: `<div class="w"><div class="card">${T[lang].nf}</div></div>` }, lang);
     if (!TOKEN_RE.test(token)) return notFound();
-    const preview = q.p === '1';
+    let preview = q.p === '1';
     const { data: quote } = await db.from('quotes').select('*').eq('public_token', token).maybeSingle();
     // Un borrador solo se ve en la vista previa del autónomo (?p=1).
     if (!quote || (quote.estado === 'borrador' && !preview)) return notFound();
     const lang = quote.idioma === 'ca' ? 'ca' : 'es';
     const { data: card } = await db.from('cards').select('slug, nombre, tagline, specialty_custom, zona, whatsapp, foto_url, public_card, deleted_at').eq('slug', quote.card_slug).maybeSingle();
     if (!card || card.deleted_at) return notFound(lang);
+    // Presupuestos de los perfiles de ejemplo (demo-*): siempre en vista
+    // previa, sin botones de aceptar y sin marcar «visto».
+    const example = String(card.slug || '').startsWith('demo-');
+    if (example) preview = true;
 
     if (!preview && quote.estado === 'enviado') {
       const now = new Date().toISOString();
@@ -185,7 +192,7 @@ function makeHandler(db) {
       quote.estado = 'visto';
       quote.viewed_at = now;
     }
-    return html(200, renderQuote({ quote, card, lang, preview }), lang);
+    return html(200, renderQuote({ quote, card, lang, preview, example }), lang);
   };
 }
 

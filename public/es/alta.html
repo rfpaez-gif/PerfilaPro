@@ -749,7 +749,7 @@
             </div>
 
             <div class="pp-success__cta-row">
-              <a id="btnActivarPerfil" href="#" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Activar todo (9€) →</a>
+              <a id="btnActivarPerfil" href="#" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Haz tu primer presupuesto →</a>
               <a id="btnEditarPerfil" href="#" class="pp-btn pp-btn--ghost pp-btn--pill">Editar perfil</a>
             </div>
 
@@ -1370,19 +1370,29 @@
       // viendo su perfil completo (con QR + visitas), sin segundo click.
       // Distinguimos canal por el `via`: demo-* → funnel demo dirigido;
       // resto → funnel web orgánico (WEB_FUNNEL_FREE_ACTIVE).
+      // Siguiente paso visible tras el alta: el primer presupuesto (cierre
+      // 26/12). La mini web ya está creada; se completa luego en el editor.
+      function firstQuoteUrl(editUrl) {
+        return String(editUrl || '').replace(/\/editar(\.html)?\?/, '/presupuestos?') + '&nuevo=primero';
+      }
       if (r.data.demo_activated === true && r.data.edit_url) {
         if (typeof window.ppEvent === 'function') {
           var camePromDemo = typeof payload.via === 'string' && payload.via.indexOf('demo-') === 0;
           var evtName = camePromDemo ? 'signup_completed_demo_funnel' : 'signup_completed_web_funnel';
           window.ppEvent(evtName, { via: payload.via || null, sector: payload.sector });
         }
-        window.location.href = r.data.edit_url;
+        window.location.href = firstQuoteUrl(r.data.edit_url);
         return;
       }
       var slug    = r.data.slug;
       var siteUrl = window.location.origin;
       var cardUrl = siteUrl + '/c/' + slug;
       var isDemo  = typeof slug === 'string' && slug.indexOf('demo-') === 0;
+      if (!isDemo && r.data.edit_url) {
+        if (typeof window.ppEvent === 'function') window.ppEvent('signup_completed_free', { sector: payload.sector });
+        window.location.href = firstQuoteUrl(r.data.edit_url);
+        return;
+      }
 
       document.getElementById('successUrlText').textContent = cardUrl;
 
@@ -1425,7 +1435,7 @@
       } else {
         // CTA principal va al editor con scroll directo al banner de upgrade —
         // el usuario aterriza viendo "elige plan" sin pasos intermedios.
-        btnActivar.href = r.data.edit_url + '#freeBanner';
+        btnActivar.href = firstQuoteUrl(r.data.edit_url);
       }
       document.getElementById('btnEditarPerfil').href = r.data.edit_url;
       document.getElementById('btnVerPerfil').href = '/c/' + slug;

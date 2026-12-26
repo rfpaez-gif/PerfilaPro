@@ -2,7 +2,7 @@
 <html lang="ca">
 <head>
   <meta charset="utf-8">
-  <title>PerfilaPro · Pressupostos amb fotos i IA per a autònoms. Miniweb gratis</title>
+  <title>PerfilaPro · Pressupostos amb IA per a electricistes, lampistes, pintors i paletes</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,12 +12,11 @@
   <link rel="alternate" hreflang="ca" href="https://perfilapro.es/ca/" />
   <link rel="alternate" hreflang="x-default" href="https://perfilapro.es/" />
   <link rel="canonical" href="https://perfilapro.es/ca/" />
-  <meta name="description" content="El teu client et demana pressupost amb fotos, la IA et prepara l’esborrany, l’envies per WhatsApp i treus la proposta de factura amb un clic. Amb la teva miniweb, URL pròpia i QR. Gratis per començar.">
+  <meta name="description" content="T’envien fotos, tu envies el pressupost. La IA et prepara l’esborrany, tu hi poses el preu i l’envies per WhatsApp amb la teva marca. 5 pressupostos gratis, sense targeta.">
   <link rel="stylesheet" href="/styles/fonts.css">
   <link rel="stylesheet" href="/styles/brand.css">
   <link rel="stylesheet" href="/styles/quick-signup.css">
   <link rel="stylesheet" href="/styles/kit-landing.css">
-  <script src="/js/landing-mode.js" defer></script>
   <style>
     /* ── Hero badges "Sin cuenta · Sin diseñador · Sin hosting" ─── */
     .pp-hero-badges {
@@ -522,7 +521,7 @@
 </head>
 <body>
 
-<a href="#main" class="pp-sr-only">Salta al contingut</a>
+<a href="#main" class="pp-sr-only">Saltar al contingut</a>
 
 <!-- ══════════════════ HEADER ══════════════════ -->
 <header class="pp-site-header">
@@ -530,12 +529,12 @@
     <nav class="pp-nav">
       <a href="/" class="pp-logo pp-logo--sm" aria-label="PerfilaPro inici">Perfila<span class="pp-logo__pro">Pro</span></a>
       <ul class="pp-nav__links" role="list">
+        <li><a href="#ejemplos">Exemples</a></li>
         <li><a href="#kit">Com funciona</a></li>
         <li><a href="#precios">Preus</a></li>
       </ul>
       <div class="pp-nav__actions">
-        <a href="/ca/empresas" style="font-size:13px;font-weight:600;color:var(--color-gris-500,#6B7280);text-decoration:none">Tinc equip →</a>
-        <a href="#alta" class="pp-btn pp-btn--primary pp-btn--sm pp-btn--pill">Crear el meu perfil</a>
+        <a href="#alta" class="pp-btn pp-btn--primary pp-btn--sm pp-btn--pill pp-nav__cta">Fes el teu primer pressupost</a>
       </div>
     </nav>
   </div>
@@ -543,99 +542,74 @@
 
 <main id="main">
 
-<!-- ══════════════════ 1 · HERO ══════════════════ -->
-<section class="pp-hero">
+<!-- ══════════════════ 1 · PORTADA ══════════════════ -->
+<section class="pp-hero pp-hero--quote" id="portada">
   <div class="pp-wrap">
     <div class="pp-hero__inner">
 
       <div class="pp-hero__text">
-        <div class="pp-mode pp-reveal is-in" role="group" aria-label="A què et dediques?">
-          <button type="button" class="pp-mode__btn is-on" data-mode-btn="oficios" aria-pressed="true">🔧 Oficis</button>
-          <button type="button" class="pp-mode__btn" data-mode-btn="servicios" aria-pressed="false">✂️ Serveis</button>
-        </div>
         <div class="pp-hero__eyebrow pp-reveal is-in">
           <span class="pp-hero__eyebrow-dot"></span>
-          Per a autònoms d’oficis i serveis · Gratis per començar
+          Per a electricistes, lampistes, pintors i paletes
         </div>
-        <h1 class="pp-hero__h1 pp-reveal is-in">
-          <span class="m-of">T’envien fotos.<br><em>Tu envies el pressupost.</em></span><span class="m-sv">Et demanen servei.<br><em>Tu respons amb preu.</em></span>
-        </h1>
-        <p class="pp-hero__sub pp-reveal is-in"><span class="m-of">El teu client et demana pressupost amb fotos des de la teva miniweb. La IA et prepara l’esborrany, tu l’ajustes i l’envies per WhatsApp. Quan l’accepta, treus la proposta de factura amb un clic.</span><span class="m-sv">El teu client et demana el servei des de la teva miniweb: què necessita i quan li va bé. Tu respons amb preu tancat per WhatsApp i, quan l’accepta, treus la proposta de factura amb un clic.</span></p>
-        <ul class="pp-kit-chips m-of pp-reveal is-in" aria-label="El que inclou"><li>📸 Peticions amb fotos</li><li>✨ Pressupostos amb IA</li><li>🧾 Proposta de factura amb un clic</li></ul>
-        <ul class="pp-kit-chips m-sv pp-reveal is-in" aria-label="El que inclou"><li>📩 Peticions de servei</li><li>💬 Resposta amb preu tancat</li><li>🧾 Proposta de factura amb un clic</li></ul>
+        <h1 class="pp-hero__h1 pp-reveal is-in">T’envien fotos.<br><em>Tu envies el pressupost.</em></h1>
+        <p class="pp-hero__sub pp-reveal is-in">La IA et prepara l’esborrany. Tu hi poses el preu i l’envies per WhatsApp amb la teva marca.</p>
 
-        <form class="pp-qs pp-reveal is-in" id="alta" data-qs novalidate autocomplete="on">
-          <p class="pp-qs__title" data-qs-hide-on-done>Crea la teva mini web gratis</p>
-          <div class="pp-qs__pv is-empty" aria-hidden="true" data-qs-hide-on-done>
-            <span class="pp-qs__pv-av" data-qs-initial>?</span>
-            <span class="pp-qs__pv-txt"><span class="pp-qs__pv-name" data-qs-name>El teu nom</span><span class="pp-qs__pv-url">perfilapro.es/c/<strong data-qs-slug>el-teu-nom</strong></span></span>
-          </div>
+        <div class="pp-start" data-qs-start>
+          <a href="#alta" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill pp-start__btn">Fes el teu primer pressupost</a>
+          <p class="pp-start__micro">5 pressupostos gratis. Sense targeta.</p>
+        </div>
+
+        <form class="pp-qs" id="alta" data-qs data-qs-collapsed hidden novalidate autocomplete="on">
+          <p class="pp-qs__title" data-qs-hide-on-done>Fes el teu primer pressupost</p>
           <div data-qs-step="1">
-            <p class="pp-qs__count">Pas 1 de 2</p>
+            <p class="pp-qs__count">Pas 1 de 2 · Qui ets</p>
             <label class="pp-qs__label" for="qsNombre">Com et dius?</label>
-            <input class="pp-input" id="qsNombre" name="name" autocomplete="name" placeholder="Ex. Jordi Puig" maxlength="80" enterkeyhint="next">
-            <label class="pp-qs__label" for="qsOficio">A què et dediques?</label>
+            <input class="pp-input" id="qsNombre" name="name" autocomplete="name" placeholder="Ex. Pau Martínez" maxlength="80" enterkeyhint="next">
+            <label class="pp-qs__label" for="qsOficio">Quin és el teu ofici?</label>
+            <div class="pp-qs__chips" role="group" aria-label="Oficis">
+              <button type="button" class="pp-qs__chip" data-qs-oficio>Electricista</button>
+              <button type="button" class="pp-qs__chip" data-qs-oficio>Lampista</button>
+              <button type="button" class="pp-qs__chip" data-qs-oficio>Pintor</button>
+              <button type="button" class="pp-qs__chip" data-qs-oficio>Paleta</button>
+            </div>
             <div class="pp-qs__ac">
-              <input class="pp-input" id="qsOficio" name="oficio" autocomplete="off" placeholder="Ex. lampista, perruquera, electricista" maxlength="100" enterkeyhint="next" role="combobox" aria-controls="qsList" aria-autocomplete="list">
+              <input class="pp-input" id="qsOficio" name="oficio" autocomplete="off" placeholder="O escriu el teu" maxlength="100" enterkeyhint="next" role="combobox" aria-controls="qsList" aria-autocomplete="list">
               <ul class="pp-qs__list" id="qsList" role="listbox" hidden></ul>
             </div>
             <button type="button" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill pp-btn--block pp-qs__cta" data-qs-next>Continuar →</button>
           </div>
           <div data-qs-step="2" hidden>
-            <p class="pp-qs__count">Pas 2 de 2 · Perquè et contactin</p>
+            <p class="pp-qs__count">Pas 2 de 2 · Com et contacten</p>
             <div class="pp-qs__row">
-              <div><label class="pp-qs__label" for="qsWa">WhatsApp</label>
+              <div><label class="pp-qs__label" for="qsWa">El teu WhatsApp</label>
                 <input class="pp-input" id="qsWa" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="600 123 456" maxlength="16"></div>
               <div><label class="pp-qs__label" for="qsCp">Codi postal</label>
                 <input class="pp-input" id="qsCp" name="postal-code" inputmode="numeric" autocomplete="postal-code" placeholder="08001" maxlength="5"></div>
             </div>
-            <label class="pp-qs__label" for="qsEmail">Email</label>
-            <input class="pp-input" id="qsEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="tu@email.com" maxlength="120" enterkeyhint="go">
-            <p class="pp-qs__hint">T'hi enviem l'enllaç per editar-la. Sense contrasenyes.</p>
-            <button type="submit" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill pp-btn--block pp-qs__cta">Crear la meva mini web gratis</button>
+            <label class="pp-qs__label" for="qsEmail">Correu electrònic</label>
+            <input class="pp-input" id="qsEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="tu@correu.com" maxlength="120" enterkeyhint="go">
+            <p class="pp-qs__hint">Allà t’enviem l’enllaç per tornar a entrar. Sense contrasenyes.</p>
+            <button type="submit" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill pp-btn--block pp-qs__cta">Fer el meu pressupost →</button>
             <button type="button" class="pp-qs__back" data-qs-back>← Enrere</button>
-            <p class="pp-qs__micro">En crear-la acceptes els <a href="/ca/terminos">Termes</a> i la <a href="/ca/privacidad">Privacitat</a>.</p>
+            <p class="pp-qs__micro">En continuar acceptes els <a href="/ca/terminos">Termes</a> i la <a href="/ca/privacidad">Privacitat</a>.</p>
           </div>
           <div class="pp-qs__err" role="alert" hidden></div>
-          <div class="pp-qs__done" hidden>
-            <div class="pp-qs__done-ico" aria-hidden="true">🎉</div>
-            <h3>Ja tens la teva mini web!</h3>
-            <a class="pp-qs__done-url" data-qs-done-url href="#" target="_blank" rel="noopener"></a>
-            <p>T'hem enviat un email amb l'enllaç per editar-la.</p>
-            <a class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill pp-btn--block" data-qs-done-edit href="#">Afegir foto i serveis →</a>
-            <a class="pp-btn pp-btn--secondary pp-btn--lg pp-btn--pill pp-btn--block" data-qs-done-view href="#" target="_blank" rel="noopener">Veure la meva mini web</a>
-          </div>
-          <p class="pp-qs__micro" data-qs-hide-on-done>Sense targeta · Sense compte · La foto i els serveis, després.</p>
-          <a class="pp-qs__alt" href="/ca/alta" data-qs-hide-on-done>Prefereixo l’alta pas a pas →</a>
+          <p class="pp-qs__micro" data-qs-hide-on-done>5 pressupostos gratis. Sense targeta. La teva miniweb es crea sola.</p>
         </form>
       </div>
 
-      <!-- Right: profile card preview -->
       <div class="pp-hero__visual pp-reveal is-in" aria-hidden="true">
-        <div class="pp-profile-card">
-          <div class="pp-profile-card__top">
-            <div class="pp-avatar pp-avatar--xl" data-qs-avatar><span class="m-of">P</span><span class="m-sv">L</span></div>
-            <div>
-              <p class="pp-profile-card__name" data-qs-name><span class="m-of">Paco Martínez</span><span class="m-sv">Lucía Gómez</span></p>
-              <p class="pp-profile-card__sub" data-qs-job><span class="m-of">Reformes · Reus</span><span class="m-sv">Perruqueria i estètica · Girona</span></p>
-            </div>
-          </div>
-          <div class="pp-profile-card__bio" data-qs-hide-on-type><span class="m-of">Reformes de banys i cuines, enrajolat i pintura. Pressupost sense compromís.</span><span class="m-sv">Tall, color i tractaments. Al saló o a domicili.</span></div>
-          <div class="pp-profile-card__role" data-qs-hide-on-type>
-            <span><span class="m-of">Reformes</span><span class="m-sv">Perruqueria</span></span>
-          </div>
-          <div class="pp-profile-card__quote"><span class="m-of">📸 Demanar pressupost amb fotos</span><span class="m-sv">📩 Demanar pressupost</span></div>
-          <div class="pp-profile-card__actions">
-            <button class="pp-btn pp-btn--wa pp-btn--pill" style="cursor:default;opacity:.85" type="button" aria-disabled="true">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.528 5.855L.057 23.882l6.198-1.462A11.93 11.93 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 22c-1.886 0-3.656-.495-5.187-1.362l-.372-.22-3.679.867.908-3.576-.241-.379A9.935 9.935 0 012 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10z"/></svg>
-              WhatsApp directe
-            </button>
-            <button class="pp-btn pp-btn--secondary pp-btn--pill" type="button" style="cursor:default;opacity:.85" aria-disabled="true">Trucar ara</button>
-          </div>
-          <div class="pp-profile-card__meta">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-            <span>perfilapro.es/c/<strong data-qs-slug>isabel-netejadora</strong></span>
-          </div>
+        <div class="pp-qmock">
+          <div class="pp-qmock__who"><span class="pp-qmock__av">J</span><span><b>Javier Ruiz</b><small>Electricista · Múrcia</small></span></div>
+          <p class="pp-qmock__eb">Pressupost P-2026-0007</p>
+          <p class="pp-qmock__t">Canviar 3 endolls i posar un punt de llum</p>
+          <div class="pp-kit__ln"><span>Endoll encastat · 3 u</span><b>36,00 €</b></div>
+          <div class="pp-kit__ln"><span>Punt de llum amb cablejat</span><b>48,00 €</b></div>
+          <div class="pp-kit__ln"><span>Mà d’obra · 2 h</span><b>70,00 €</b></div>
+          <div class="pp-kit__tot"><span>Total amb IVA</span><span>186,34 €</span></div>
+          <div class="pp-qmock__acc">Acceptar el pressupost</div>
+          <div class="pp-qmock__mini">Veure la miniweb de Javier →</div>
         </div>
       </div>
 
@@ -643,186 +617,138 @@
   </div>
 </section>
 
-<!-- ══════════════════ 1b · KIT DEL AUTÓNOMO ══════════════════ -->
-<section class="pp-section" id="kit">
+<!-- ══════════════════ 2 · AIXÍ ES VEURIA EL TEU ══════════════════ -->
+<section class="pp-section" id="ejemplos">
   <div class="pp-wrap">
     <div class="pp-section__head">
-      <span class="pp-section__kicker">Kit de l’Autònom</span>
-      <h2 class="pp-section__title pp-reveal is-in"><span class="m-of">De la foto del client a la factura, des del mòbil</span><span class="m-sv">De la petició al cobrament, des del mòbil</span></h2>
-      <p class="pp-section__copy pp-reveal is-in">Sense apuntar res en paper ni passar pressupostos a net a la nit. Tu hi poses l’ofici i els preus; la resta ho fa PerfilaPro.</p>
+      <span class="pp-section__kicker">Perfils d’exemple</span>
+      <h2 class="pp-section__title pp-reveal is-in">Així es veuria el teu</h2>
+      <p class="pp-section__copy pp-reveal is-in">Un pressupost amb el teu nom i el teu ofici, i la teva miniweb a dins. Aquests quatre són exemples: obre’ls i mira’ls com els veuria el teu client.</p>
     </div>
-    <div class="pp-kit m-of">
+    <div class="pp-ex">
+      <article class="pp-ex__card pp-reveal is-in">
+        <span class="pp-ex__tag">Perfil d’exemple</span>
+        <div class="pp-ex__who"><span class="pp-ex__av">⚡</span><span><b>Javier Ruiz</b><small>Electricista · Múrcia</small></span></div>
+        <p class="pp-ex__job">Canviar 3 endolls i posar un punt de llum</p>
+        <p class="pp-ex__tot">186,34 € <small>IVA inclòs</small></p>
+        <div class="pp-ex__links"><a href="/q/e1ec7a1c0000000000000000000000000000000000000001?p=1" target="_blank" rel="noopener">Veure el pressupost</a><a href="/c/demo-electricista" target="_blank" rel="noopener">Veure la seva miniweb</a></div>
+      </article>
+      <article class="pp-ex__card pp-reveal is-in">
+        <span class="pp-ex__tag">Perfil d’exemple</span>
+        <div class="pp-ex__who"><span class="pp-ex__av">🚿</span><span><b>Marta Sánchez</b><small>Lampista · Oriola</small></span></div>
+        <p class="pp-ex__job">Canviar l’aixeta de la cuina</p>
+        <p class="pp-ex__tot">156,70 € <small>IVA inclòs</small></p>
+        <div class="pp-ex__links"><a href="/q/e1ec7a1c0000000000000000000000000000000000000002?p=1" target="_blank" rel="noopener">Veure el pressupost</a><a href="/c/demo-fontanera" target="_blank" rel="noopener">Veure la seva miniweb</a></div>
+      </article>
+      <article class="pp-ex__card pp-reveal is-in">
+        <span class="pp-ex__tag">Perfil d’exemple</span>
+        <div class="pp-ex__who"><span class="pp-ex__av">🎨</span><span><b>Andrés López</b><small>Pintor · Alacant</small></span></div>
+        <p class="pp-ex__job">Pintar menjador i passadís (45 m²)</p>
+        <p class="pp-ex__tot">665,50 € <small>IVA inclòs</small></p>
+        <div class="pp-ex__links"><a href="/q/e1ec7a1c0000000000000000000000000000000000000003?p=1" target="_blank" rel="noopener">Veure el pressupost</a><a href="/c/demo-pintor" target="_blank" rel="noopener">Veure la seva miniweb</a></div>
+      </article>
+      <article class="pp-ex__card pp-reveal is-in">
+        <span class="pp-ex__tag">Perfil d’exemple</span>
+        <div class="pp-ex__who"><span class="pp-ex__av">🧱</span><span><b>Antonio Pérez</b><small>Paleta · Elx</small></span></div>
+        <p class="pp-ex__job">Enrajolar la paret de la dutxa (6 m²)</p>
+        <p class="pp-ex__tot">508,20 € <small>IVA inclòs</small></p>
+        <div class="pp-ex__links"><a href="/q/e1ec7a1c0000000000000000000000000000000000000004?p=1" target="_blank" rel="noopener">Veure el pressupost</a><a href="/c/demo-albanil" target="_blank" rel="noopener">Veure la seva miniweb</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ 3 · COM FUNCIONA ══════════════════ -->
+<section class="pp-section pp-section--alt" id="kit">
+  <div class="pp-wrap">
+    <div class="pp-section__head">
+      <span class="pp-section__kicker">Com funciona</span>
+      <h2 class="pp-section__title pp-reveal is-in">De l’encàrrec al pressupost enviat, des del mòbil</h2>
+      <p class="pp-section__copy pp-reveal is-in">Sense passar pressupostos en net a la nit. Tu hi poses l’ofici i els preus; la resta la fa PerfilaPro.</p>
+    </div>
+    <div class="pp-kit">
       <article class="pp-kit__step pp-reveal is-in">
-        <span class="pp-kit__n">1 · Et demanen pressupost</span>
-        <h3>Amb fotos, des de la teva miniweb</h3>
-        <p>El teu client prem «Demanar pressupost amb fotos», fa fotos de l’avaria i t’explica què passa. T’arriba al moment.</p>
+        <span class="pp-kit__n">1 · Expliques la feina</span>
+        <h3>Amb fotos, si en tens</h3>
+        <p>Escriu què cal fer i afegeix les fotos que t’ha enviat el client per WhatsApp. Amb les dades del client, o deixa-les per després.</p>
         <div class="pp-kit__mock" aria-hidden="true">
-          <div class="pp-kit__photos"><span>🚰</span><span>💧</span><span>🪵</span></div>
-          <div class="pp-kit__quote">«Surt aigua per sota de l’aixeta de la cuina i el moble està inflat.»</div>
-          <span class="pp-kit__tag">Urgent</span>
+          <div class="pp-kit__photos"><span>🔌</span><span>💡</span><span>🧰</span></div>
+          <div class="pp-kit__quote">«Canviar 3 endolls del menjador i posar un punt de llum al sostre.»</div>
+          <span class="pp-kit__tag">Per a Anna López</span>
         </div>
       </article>
       <article class="pp-kit__step pp-reveal is-in">
-        <span class="pp-kit__n">2 · Prepares el pressupost</span>
-        <h3>La IA fa l’esborrany</h3>
-        <p>Mira les fotos i proposa les línies. Tu toques els preus, treus o afegeixes, i l’envies per WhatsApp. El client l’accepta amb un toc.</p>
+        <span class="pp-kit__n">2 · La IA fa l’esborrany</span>
+        <h3>Tu hi poses el preu</h3>
+        <p>Proposa les línies: material, hores i desplaçament. Els preus orientatius surten marcats perquè hi posis els teus.</p>
         <div class="pp-kit__mock" aria-hidden="true">
-          <span class="pp-kit__ai">✨ Esborrany amb les fotos</span>
-          <div class="pp-kit__ln"><span>Aixeta monocomandament</span><b>62,00 €</b></div>
-          <div class="pp-kit__ln"><span>Mà d’obra · 1,5 h</span><b class="est">≈ 52,50 €</b></div>
-          <div class="pp-kit__ln"><span>Desplaçament</span><b>15,00 €</b></div>
-          <div class="pp-kit__tot"><span>Total amb IVA</span><span>156,70 €</span></div>
+          <span class="pp-kit__ai">✨ Esborrany preparat</span>
+          <div class="pp-kit__ln"><span>Endoll encastat · 3 u</span><b>36,00 €</b></div>
+          <div class="pp-kit__ln"><span>Punt de llum amb cablejat</span><b class="est">≈ 48,00 €</b></div>
+          <div class="pp-kit__ln"><span>Mà d’obra · 2 h</span><b>70,00 €</b></div>
+          <div class="pp-kit__tot"><span>Total amb IVA</span><span>186,34 €</span></div>
+        </div>
+      </article>
+      <article class="pp-kit__step pp-reveal is-in">
+        <span class="pp-kit__n">3 · L’envies per WhatsApp</span>
+        <h3>Amb la teva marca i la teva miniweb</h3>
+        <p>El teu client l’obre amb un toc, l’accepta i veu la teva miniweb. Quan l’accepta, treus la proposta de factura amb un clic.</p>
+        <div class="pp-kit__mock" aria-hidden="true">
+          <div class="pp-kit__doc">
+            <small>PRESSUPOST</small>
+            <div class="who"><span>De<b>Javier Ruiz</b>Electricista</span><span>Per a<b>Anna López</b>&nbsp;</span></div>
+            <div class="pp-kit__tot"><span>Total</span><span>186,34 €</span></div>
+          </div>
           <div class="pp-kit__wa">Enviar per WhatsApp</div>
         </div>
       </article>
-      <article class="pp-kit__step pp-reveal is-in">
-        <span class="pp-kit__n">3 · L’accepta</span>
-        <h3>Proposta de factura amb un clic</h3>
-        <p>Amb els mateixos conceptes i imports, el teu NIF, el del client i la retenció si cal. A punt per al teu programa de facturació o la teva gestoria.</p>
-        <div class="pp-kit__mock" aria-hidden="true">
-          <div class="pp-kit__doc">
-            <small>PROPOSTA DE FACTURA</small>
-            <div class="who"><span>Emissor<b>Paco Martínez</b>NIF 12345678Z</span><span>Client<b>Rafa Páez</b>Senda del Obispo</span></div>
-            <div class="pp-kit__ln"><span>Base imposable</span><b>129,50 €</b></div>
-            <div class="pp-kit__ln"><span>IVA 21 %</span><b>27,20 €</b></div>
-            <div class="pp-kit__tot"><span>Total</span><span>156,70 €</span></div>
-          </div>
-          <div class="pp-kit__ok">📄 Descarregar PDF</div>
-        </div>
-      </article>
-    </div>
-    <div class="pp-kit m-sv">
-      <article class="pp-kit__step"><span class="pp-kit__n">1 · Et demanen el servei</span><h3>Des de la teva miniweb</h3><p>El teu client explica què necessita i quan li va bé. T’arriba al moment, per email i al teu editor.</p>
-        <div class="pp-kit__mock" aria-hidden="true"><div class="pp-kit__quote">«Teniu forat dijous a la tarda per a tall i color?»</div><span class="pp-kit__tag pp-kit__tag--soft">Aquesta setmana</span></div></article>
-      <article class="pp-kit__step"><span class="pp-kit__n">2 · Respons amb preu</span><h3>Preu tancat, per WhatsApp</h3><p>Hi poses el preu, l’envies per WhatsApp i el client l’accepta amb un toc. Sense anar i venir de missatges.</p>
-        <div class="pp-kit__mock" aria-hidden="true"><div class="pp-kit__ln"><span>Tall i color</span><b>35,00 €</b></div><div class="pp-kit__tot"><span>Total amb IVA</span><span>35,00 €</span></div><div class="pp-kit__wa">Enviar per WhatsApp</div></div></article>
-      <article class="pp-kit__step"><span class="pp-kit__n">3 · L’accepta</span><h3>Proposta de factura amb un clic</h3><p>Amb el mateix concepte i import, el teu NIF i el del client. A punt per al teu programa de facturació o la teva gestoria.</p>
-        <div class="pp-kit__mock" aria-hidden="true"><div class="pp-kit__doc"><small>PROPOSTA DE FACTURA</small>
-          <div class="who"><span>Emissora<b>Lucía Gómez</b>NIF 12345678Z</span><span>Client<b>Marta Ruiz</b>&nbsp;</span></div>
-          <div class="pp-kit__ln"><span>Base imposable</span><b>28,93 €</b></div><div class="pp-kit__ln"><span>IVA 21 %</span><b>6,07 €</b></div>
-          <div class="pp-kit__tot"><span>Total</span><span>35,00 €</span></div></div><div class="pp-kit__ok">📄 Descarregar PDF</div></div></article>
     </div>
     <div class="pp-kit__foot">
-      <p><strong>Les peticions amb fotos, sempre gratis. Els teus primers 5 pressupostos, també.</strong> Després, pressupostos sense límit amb el Kit de l’Autònom <a href="#precios">des de 5 € al mes</a>. I la miniweb, amb URL pròpia, QR i WhatsApp directe, la tens en 2 minuts.</p>
-      <a href="#alta" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Començar gratis →</a>
+      <p><strong>Els teus primers 5 pressupostos són gratis.</strong> Després, pressupostos sense límit amb el Kit de l’Autònom <a href="#precios">des de 5 € al mes</a>.</p>
+      <a href="#alta" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Fes el teu primer pressupost</a>
       <small>La proposta de factura no és una factura: l’emets tu des del teu programa de facturació o amb la teva gestoria.</small>
     </div>
   </div>
 </section>
 
-<!-- ══════════════════ 2 · LA MINI WEB, PUERTA DE ENTRADA ══════════════════ -->
-<section class="pp-section pp-section--alt" id="mini-web">
+<!-- ══════════════════ 4 · LA MINIWEB, DINS DE CADA PRESSUPOST ══════════════════ -->
+<section class="pp-section" id="mini-web">
   <div class="pp-wrap">
     <div class="pp-section__head">
       <span class="pp-section__kicker">La teva miniweb</span>
-      <h2 class="pp-section__title pp-reveal is-in">La teva miniweb és el teu taulell</h2>
-      <p class="pp-section__copy pp-reveal is-in">Gratis i llesta en 2 minuts. És on et troben i des d’on et demanen feina.</p>
+      <h2 class="pp-section__title pp-reveal is-in">La teva miniweb va dins de cada pressupost</h2>
+      <p class="pp-section__copy pp-reveal is-in">Es crea sola i gratis quan et dones d’alta. Cada pressupost porta el seu enllaç i el seu QR, perquè el teu client vegi qui ets i et guardi.</p>
     </div>
     <div class="pp-anatomy">
       <div class="pp-anatomy__visual pp-reveal is-in">
         <div class="pp-iphone"><div class="pp-iphone__notch" aria-hidden="true"></div>
           <div class="pp-iphone__screen pp-mw" aria-hidden="true">
-            <div class="pp-mw__av"><span class="m-of">P</span><span class="m-sv">L</span></div>
-            <p class="pp-mw__name"><span class="m-of">Paco Martínez</span><span class="m-sv">Lucía Gómez</span></p>
-            <p class="pp-mw__job"><span class="m-of">Reformes · Reus</span><span class="m-sv">Perruqueria i estètica · Girona</span></p>
-            <ul class="pp-mw__svc m-of"><li>Reformes de bany</li><li>Cuines</li><li>Pintura</li></ul><ul class="pp-mw__svc m-sv"><li>Tall i pentinat</li><li>Color</li><li>Tractaments</li></ul>
-            <div class="pp-mw__quote"><span class="m-of">📸 Demanar pressupost amb fotos</span><span class="m-sv">📩 Demanar pressupost</span></div>
+            <div class="pp-mw__av">J</div>
+            <p class="pp-mw__name">Javier Ruiz</p>
+            <p class="pp-mw__job">Electricista · Múrcia</p>
+            <ul class="pp-mw__svc"><li>Instal·lacions i reformes</li><li>Avaries i urgències</li><li>Butlletins</li></ul>
+            <div class="pp-mw__quote">📸 Demanar pressupost amb fotos</div>
             <div class="pp-mw__wa">WhatsApp</div>
-            <div class="pp-mw__url">perfilapro.es/c/<span class="m-of">paco-martinez</span><span class="m-sv">lucia-gomez</span></div>
+            <div class="pp-mw__url">perfilapro.es/c/javier-ruiz</div>
           </div>
         </div>
-        <p class="pp-anatomy__cta"><a href="/c/isabel-limpiadora" target="_blank" rel="noopener">Veure una miniweb de veritat →</a></p>
+        <p class="pp-anatomy__cta"><a href="/c/demo-electricista" target="_blank" rel="noopener">Veure una miniweb d’exemple →</a></p>
       </div>
       <div class="pp-anatomy__list">
-        <div class="pp-anatomy-item pp-reveal is-in"><span class="pp-anatomy-item__icon pp-mw-ico">🔗</span>
-          <div><p class="pp-anatomy-item__title">Et troben</p><p class="pp-anatomy-item__text">El teu enllaç propi i el teu QR per a la furgo, l’aparador, les xarxes o la teva fitxa de Google.</p></div></div>
-        <div class="pp-anatomy-item pp-reveal is-in"><span class="pp-anatomy-item__icon pp-mw-ico">📩</span>
-          <div><p class="pp-anatomy-item__title"><span class="m-of">Et demanen pressupost amb fotos</span><span class="m-sv">Et demanen el servei</span></p><p class="pp-anatomy-item__text"><span class="m-of">Fotos del problema, què cal fer i la urgència. Tot en una petició ordenada.</span><span class="m-sv">Què necessiten i quan els va bé, en una petició ordenada.</span></p></div></div>
-        <div class="pp-anatomy-item pp-reveal is-in"><span class="pp-anatomy-item__icon pp-mw-ico">💬</span>
-          <div><p class="pp-anatomy-item__title">O t’escriuen per WhatsApp</p><p class="pp-anatomy-item__text">Un toc i obren la conversa amb tu, sense copiar números.</p></div></div>
+        <div class="pp-anatomy-item pp-reveal is-in"><span class="pp-anatomy-item__icon pp-mw-ico">🧾</span>
+          <div><p class="pp-anatomy-item__title">A cada pressupost</p><p class="pp-anatomy-item__text">Un enllaç a la pàgina que rep el teu client i un QR al PDF.</p></div></div>
         <div class="pp-anatomy-item pp-reveal is-in"><span class="pp-anatomy-item__icon pp-mw-ico">🙂</span>
-          <div><p class="pp-anatomy-item__title">La teva cara, el teu ofici i la teva zona</p><p class="pp-anatomy-item__text">El que dona confiança abans de demanar-te res. I es guarden el teu contacte amb un toc.</p></div></div>
+          <div><p class="pp-anatomy-item__title">La teva cara, el teu ofici i la teva zona</p><p class="pp-anatomy-item__text">El que dona confiança abans d’acceptar. I guarden el teu contacte amb un toc.</p></div></div>
+        <div class="pp-anatomy-item pp-reveal is-in"><span class="pp-anatomy-item__icon pp-mw-ico">📩</span>
+          <div><p class="pp-anatomy-item__title">El pròxim encàrrec, amb fotos</p><p class="pp-anatomy-item__text">Des de la teva miniweb et demanen pressupost amb fotos. Les peticions són gratis i sense límit.</p></div></div>
+        <div class="pp-anatomy-item pp-reveal is-in"><span class="pp-anatomy-item__icon pp-mw-ico">🔗</span>
+          <div><p class="pp-anatomy-item__title">Per on vulguis</p><p class="pp-anatomy-item__text">El teu enllaç i el teu QR també serveixen per a la furgoneta, les xarxes o la teva fitxa de Google.</p></div></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ══════════════════ 4.5 · PENSADO PARA ESTOS OFICIOS ══════════════════
-     17 tarjetas alineadas con el picker de /alta.html (public/data/archetypes.json
-     filtrado por diana:true y ordenado por diana_order). Si cambias el set diana,
-     actualiza también esta sección — son la misma promesa visual al usuario. -->
-<section class="pp-section">
-  <div class="pp-wrap">
-    <div class="pp-section__head">
-      <span class="pp-section__kicker">Per a qui</span>
-      <h2 class="pp-section__title pp-reveal is-in">Pensat per a oficis i serveis</h2>
-      <p class="pp-section__copy pp-reveal is-in">Si el teu ofici no hi apareix, l’escrius tu en donar-te d’alta.</p>
-    </div>
-
-    <div class="pp-roles" role="list">
-    </div>
-
-    <div class="pp-roles__foot">
-      <p class="pp-roles__foot-note">No t'hi veus en cap? Hi ha un camp lliure per escriure el teu ofici en qualsevol moment.</p>
-      <a href="#alta" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Començar la meva alta gratis →</a>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════ 5 · PROFESIONALES REALES ══════════════════ -->
-<section class="pp-rail-section">
-  <div class="pp-wrap">
-    <p class="pp-section__kicker">Ja són a dins</p>
-    <h2 class="pp-section__title pp-reveal is-in" style="text-align:left;margin-bottom:var(--pp-s-3)">Professionals que ja es veuen</h2>
-    <div class="pp-photos-rail" aria-label="Professionals a PerfilaPro">
-
-      <figure class="pp-pro-photo">
-        <div class="pp-pro-photo__img">
-          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/Antonio%20Cuidador.jpg" alt="Antonio cuidador" loading="lazy" width="240" height="300">
-        </div>
-        <figcaption class="pp-pro-photo__cap">Antonio cuidador</figcaption>
-      </figure>
-
-      <figure class="pp-pro-photo">
-        <div class="pp-pro-photo__img">
-          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/Isabel.jpg" alt="Isabel netejadora" loading="lazy" width="240" height="300">
-        </div>
-        <figcaption class="pp-pro-photo__cap">Isabel netejadora</figcaption>
-      </figure>
-
-      <figure class="pp-pro-photo">
-        <div class="pp-pro-photo__img">
-          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/laura%20fisio.png" alt="Laura fisio" loading="lazy" width="240" height="300">
-        </div>
-        <figcaption class="pp-pro-photo__cap">Laura fisio</figcaption>
-      </figure>
-
-      <figure class="pp-pro-photo">
-        <div class="pp-pro-photo__img">
-          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/Mohamed%20fontanero.jpg" alt="Mohamed lampista" loading="lazy" width="240" height="300">
-        </div>
-        <figcaption class="pp-pro-photo__cap">Mohamed lampista</figcaption>
-      </figure>
-
-      <figure class="pp-pro-photo">
-        <div class="pp-pro-photo__img">
-          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/Ruben%20Entrenador.jpg" alt="Ruben entrenador" loading="lazy" width="240" height="300">
-        </div>
-        <figcaption class="pp-pro-photo__cap">Ruben entrenador</figcaption>
-      </figure>
-
-      <figure class="pp-pro-photo">
-        <div class="pp-pro-photo__img">
-          <img src="https://keurfqxfhbvchvmtegni.supabase.co/storage/v1/object/public/fotos/Sonia.jpg" alt="Sonia maquilladora" loading="lazy" width="240" height="300">
-        </div>
-        <figcaption class="pp-pro-photo__cap">Sonia maquilladora</figcaption>
-      </figure>
-
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════ 1c · PRECIOS DEL KIT ══════════════════ -->
+<!-- ══════════════════ 5 · PREUS ══════════════════ -->
 <section class="pp-section pp-section--alt" id="precios">
   <div class="pp-wrap">
     <div class="pp-section__head">
@@ -835,14 +761,13 @@
         <h3>Gratis</h3>
         <p class="pp-price__amt">0 € <small>per sempre</small></p>
         <p class="pp-price__pm">&nbsp;</p>
-        <ul><li>Miniweb amb URL pròpia, QR i WhatsApp</li><li>Peticions de pressupost amb fotos, sense límit</li><li>5 pressupostos complets per provar</li></ul>
+        <ul><li>5 pressupostos complets per provar</li><li>Miniweb amb URL pròpia i QR</li><li>Peticions de pressupost amb fotos, sense límit</li></ul>
       </article>
       <article class="pp-price pp-reveal is-in">
-        
         <h3>Mensual</h3>
         <p class="pp-price__amt">8 € <small>al mes</small></p>
         <p class="pp-price__pm">&nbsp;</p>
-        <p class="pp-price__todo">Tot el que és gratis, i a més:</p>
+        <p class="pp-price__todo">Tot el gratuït, i a més:</p>
         <ul><li>Pressupostos sense límit</li><li>Esborrany automàtic amb les fotos</li><li>PDF i acceptació amb un toc</li><li>Proposta de factura amb un clic</li></ul>
       </article>
       <article class="pp-price pp-reveal is-in">
@@ -850,7 +775,7 @@
         <h3>Trimestral</h3>
         <p class="pp-price__amt">20 € <small>cada 3 mesos</small></p>
         <p class="pp-price__pm">Surt a 6,67 € al mes</p>
-        <p class="pp-price__todo">Tot el que és gratis, i a més:</p>
+        <p class="pp-price__todo">Tot el gratuït, i a més:</p>
         <ul><li>Pressupostos sense límit</li><li>Esborrany automàtic amb les fotos</li><li>PDF i acceptació amb un toc</li><li>Proposta de factura amb un clic</li></ul>
       </article>
       <article class="pp-price pp-price--best pp-reveal is-in">
@@ -858,67 +783,40 @@
         <h3>Anual</h3>
         <p class="pp-price__amt">60 € <small>l’any</small></p>
         <p class="pp-price__pm">Surt a 5 € al mes</p>
-        <p class="pp-price__todo">Tot el que és gratis, i a més:</p>
+        <p class="pp-price__todo">Tot el gratuït, i a més:</p>
         <ul><li>Pressupostos sense límit</li><li>Esborrany automàtic amb les fotos</li><li>PDF i acceptació amb un toc</li><li>Proposta de factura amb un clic</li></ul>
       </article>
     </div>
     <div class="pp-kit__foot">
-      <a href="#alta" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Començar gratis →</a>
-      <small>Et dones d’alta gratis i, quan ho necessitis, tries pla des del teu editor. Pagues amb targeta i reps factura amb IVA de cada cobrament.</small>
+      <small>Comences gratis i, quan ho necessitis, tries pla des dels teus pressupostos. Pagues amb targeta i reps factura amb IVA de cada cobrament.</small>
     </div>
-    <div class="pp-faq">
-      <h3>Preguntes freqüents</h3>
-      <details class="pp-faq__item"><summary>Necessito targeta per començar?</summary><p>No. La miniweb, les peticions amb fotos i els teus 5 primers pressupostos són gratis i no et demanem targeta.</p></details>
+  </div>
+</section>
+
+<!-- ══════════════════ 6 · PREGUNTES ══════════════════ -->
+<section class="pp-section" id="preguntas">
+  <div class="pp-wrap">
+    <div class="pp-faq" style="margin-top:0">
+      <h2 class="pp-section__title" style="text-align:center">Preguntes freqüents</h2>
+      <details class="pp-faq__item"><summary>Necessito targeta per començar?</summary><p>No. Els teus 5 primers pressupostos, la miniweb i les peticions amb fotos són gratis i no et demanem targeta.</p></details>
+      <details class="pp-faq__item"><summary>Cal que algú entri abans a la meva miniweb?</summary><p>No. Fas el pressupost tu, amb el que t’ha explicat el client per telèfon o per WhatsApp, i li envies. La miniweb va dins del pressupost.</p></details>
+      <details class="pp-faq__item"><summary>Els preus els posa la IA?</summary><p>La IA proposa un esborrany amb preus orientatius, marcats en taronja. Tu els revises i hi poses els teus abans d’enviar-lo.</p></details>
       <details class="pp-faq__item"><summary>Com cancel·lo?</summary><p>Des dels teus pressupostos, a «Gestionar la meva subscripció». No hi ha permanència: el Kit continua actiu fins al final del període que ja has pagat i no es torna a cobrar.</p></details>
       <details class="pp-faq__item"><summary>Puc canviar de pla?</summary><p>Sí, quan vulguis, des del mateix lloc. Per exemple, passar del mensual a l’anual per pagar menys.</p></details>
-      <details class="pp-faq__item"><summary>Em doneu factura?</summary><p>Sí. Amb cada cobrament t’arriba per email una factura amb l’IVA desglossat.</p></details>
+      <details class="pp-faq__item"><summary>Em doneu factura?</summary><p>Sí. Amb cada cobrament t’arriba per correu una factura amb l’IVA desglossat.</p></details>
       <details class="pp-faq__item"><summary>Què passa amb els meus pressupostos si deixo el Kit?</summary><p>Res: els conserves i els pots continuar veient i enviant. Només deixes de poder crear pressupostos nous sense límit.</p></details>
       <details class="pp-faq__item"><summary>La proposta de factura és una factura?</summary><p>No. És un esborrany amb les dades del pressupost acceptat, el teu NIF, el del client i la retenció si cal, a punt per al teu programa de facturació o la teva gestoria.</p></details>
     </div>
   </div>
 </section>
 
-<!-- ══════════════════ 6 · BANDA B2B · EQUIPOS ══════════════════ -->
-<section class="pp-section" id="equipos">
-  <div class="pp-wrap">
-    <div class="pp-b2b pp-reveal">
-      <div>
-        <p class="pp-b2b__kicker">Per a empreses</p>
-        <h2 class="pp-b2b__title">10 persones o més al teu equip?</h2>
-        <p class="pp-b2b__text">Cada membre amb el seu perfil, el seu QR i el seu WhatsApp, sota la teva identitat institucional. Pensat per a empreses, despatxos i xarxes professionals — no per a autònoms solts.</p>
-        <ul class="pp-b2b__bullets">
-          <li>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            Cada empleat amb la seva URL i el seu QR
-          </li>
-          <li>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            Disseny coherent amb la teva marca
-          </li>
-          <li>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            Una factura, no 30
-          </li>
-        </ul>
-      </div>
-
-      <div class="pp-b2b__cta">
-        <p class="pp-b2b__cta-label">Per a la teva organització</p>
-        <p style="font-size:14px;color:rgba(255,255,255,0.7);text-align:center;margin:0 0 1.25rem">Onboarding personalitzat · resposta en menys de 24 h</p>
-        <a href="/ca/empresas" class="pp-btn pp-btn--primary pp-btn--pill pp-btn--lg" style="width:100%;justify-content:center">
-          Veure opcions per al teu equip →
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ══════════════════ 8 · CIERRE ══════════════════ -->
+<!-- ══════════════════ 7 · TANCAMENT ══════════════════ -->
 <section class="pp-section pp-section--alt" id="empezar">
   <div class="pp-wrap pp-kit__foot">
-    <h2 class="pp-section__title">Comença gratis avui</h2>
-    <p>La teva miniweb en 2 minuts. Les peticions, sempre gratis. Els teus primers 5 pressupostos, també.</p>
-    <a href="#alta" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Crear la meva miniweb gratis →</a>
+    <h2 class="pp-section__title">El teu pròxim pressupost, avui</h2>
+    <p>El prepares en uns minuts i l’envies per WhatsApp amb la teva marca.</p>
+    <a href="#alta" class="pp-btn pp-btn--primary pp-btn--lg pp-btn--pill">Fes el teu primer pressupost</a>
+    <small>5 pressupostos gratis. Sense targeta.</small>
   </div>
 </section>
 
@@ -932,27 +830,25 @@
         <div class="pp-footer__brand">
           <span class="pp-logo pp-logo--sm">Perfila<span class="pp-logo__pro">Pro</span></span>
         </div>
-        <p class="pp-footer__tagline">La teva feina mereix veure's.</p>
+        <p class="pp-footer__tagline">Pressupostos amb la teva marca, des del mòbil.</p>
       </div>
       <div class="pp-footer__col">
         <h4>Producte</h4>
-        <a href="/ca/alta">Crear perfil</a>
+        <a href="#alta">Fes el teu primer pressupost</a>
         <a href="#kit">Com funciona</a>
         <a href="#precios">Preus</a>
         <a href="/directorio">Directori</a>
-        <a href="/ca/empresas">Per a empreses →</a>
       </div>
       <div class="pp-footer__col">
         <h4>Legal</h4>
-        <a href="/ca/terminos">Termes d'ús</a>
-        <a href="/ca/privacidad">Privadesa</a>
+        <a href="/ca/terminos">Termes d’ús</a>
+        <a href="/ca/privacidad">Privacitat</a>
         <a href="/ca/legal">Avís legal</a>
       </div>
       <div class="pp-footer__col">
         <h4>Contacte</h4>
         <a href="https://wa.me/34633816729" target="_blank" rel="noopener">WhatsApp</a>
         <a href="mailto:hola@perfilapro.es">hola@perfilapro.es</a>
-        <a href="/agente-login.html">Accés agents</a>
       </div>
     </div>
     <div class="pp-footer__bottom">

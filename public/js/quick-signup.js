@@ -1,8 +1,9 @@
-// Alta exprés en la landing (es/ca): dos pasos dentro del hero y la mini web
-// creada sin salir de la página. Usa el mismo endpoint que /alta
+// Alta exprés en la portada (es/ca). El botón «Haz tu primer presupuesto»
+// despliega el formulario de dos pasos; al terminar, la mini web ya está
+// creada (en segundo plano) y se entra directo al primer presupuesto
+// (/presupuestos?nuevo=primero). Usa el mismo endpoint que /alta
 // (/api/register-free), así que hereda las auto-activaciones gratuitas
 // (WEB_FUNNEL_FREE_ACTIVE / DEMO_FUNNEL_FREE_ACTIVE) sin tocar el backend.
-// La foto y los servicios se añaden después, desde el editor.
 (function () {
   'use strict';
   var form = document.querySelector('[data-qs]');
@@ -15,14 +16,14 @@
       eNombre: 'Escribe tu nombre.', eOficio: 'Dinos a qué te dedicas.',
       eWa: 'Pon un móvil español de 9 dígitos (empieza por 6 o 7).', eCp: 'El código postal tiene 5 números.',
       eEmail: 'Revisa el email: ahí te llega el enlace para editarla.', eNet: 'No hemos podido crearla. Vuelve a probar.',
-      busy: 'Creando tu mini web…', cta: 'Crear mi mini web gratis', none: 'Usar «{q}» tal cual',
+      busy: 'Preparando tu presupuesto…', cta: 'Hacer mi presupuesto →', none: 'Usar «{q}» tal cual',
     },
     ca: {
       name: 'El teu nom', job: 'El teu ofici', slug: 'el-teu-nom',
       eNombre: 'Escriu el teu nom.', eOficio: 'Digues-nos a què et dediques.',
       eWa: 'Posa un mòbil espanyol de 9 xifres (comença per 6 o 7).', eCp: 'El codi postal té 5 números.',
       eEmail: "Revisa l'email: t'hi arriba l'enllaç per editar-la.", eNet: "No l'hem pogut crear. Torna-ho a provar.",
-      busy: 'Creant la teva mini web…', cta: 'Crear la meva mini web gratis', none: 'Fer servir «{q}» tal qual',
+      busy: 'Preparant el teu pressupost…', cta: 'Fer el meu pressupost →', none: 'Fer servir «{q}» tal qual',
     },
   }[L];
 
@@ -34,6 +35,23 @@
     return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
       .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').substring(0, 40);
   }
+
+  // ── Botón «Haz tu primer presupuesto»: despliega el formulario
+  var start = document.querySelector('[data-qs-start]');
+  function openForm(focus) {
+    if (form.hasAttribute('hidden')) {
+      form.hidden = false;
+      if (start) start.hidden = true;
+      ev('quick_signup_opened');
+    }
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (focus !== false) setTimeout(function () { (form.querySelector('[data-qs-step]:not([hidden]) input') || nombre).focus({ preventScroll: true }); }, 450);
+  }
+
+  // ── En el móvil, el botón de la cabecera solo aparece al bajar
+  var hero = document.getElementById('portada');
+  function onScroll() { document.body.classList.toggle('is-scrolled', window.scrollY > (hero ? hero.offsetHeight * 0.6 : 300)); }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   var nombre = $('#qsNombre'), oficio = $('#qsOficio'), list = $('#qsList');
   var wa = $('#qsWa'), cp = $('#qsCp'), email = $('#qsEmail'), err = $('.pp-qs__err');
@@ -57,7 +75,14 @@
     var pv = $('.pp-qs__pv'); if (pv) pv.classList.toggle('is-empty', !n);
   }
   nombre.addEventListener('input', paint);
-  oficio.addEventListener('input', function () { picked = null; paint(); search(); });
+  oficio.addEventListener('input', function () { picked = null; markChip(); paint(); search(); });
+
+  // Los cuatro oficios a un toque; se puede escribir otro.
+  var chips = form.querySelectorAll('[data-qs-oficio]');
+  function markChip() { chips.forEach(function (c) { c.classList.toggle('is-on', c.textContent.trim().toLowerCase() === oficio.value.trim().toLowerCase()); }); }
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () { oficio.value = c.textContent.trim(); picked = null; hideList(); markChip(); paint(); });
+  });
 
   // ── Autocompletado de oficio (catálogo SEPE, mismo endpoint que /alta)
   var timer = null, ctrl = null, active = -1, results = [];
@@ -171,30 +196,30 @@
         if (!r.ok) { btn.disabled = false; btn.textContent = T.cta; return showErr(r.j.error || T.eNet); }
         var j = r.j;
         if (typeof window.ppIdentify === 'function') window.ppIdentify(j.slug, { plan: j.demo_activated ? 'pro' : 'free', sector: payload.sector });
-        if (j.demo_activated && j.edit_url) {
-          ev(via ? 'signup_completed_demo_funnel' : 'signup_completed_web_funnel', { via: via, sector: payload.sector, origen: 'landing' });
-          location.href = j.edit_url;
-          return;
-        }
-        ev('signup_completed_free', { sector: payload.sector, origen: 'landing' });
-        form.querySelectorAll('[data-qs-step]').forEach(function (s) { s.hidden = true; });
-        var done = $('.pp-qs__done');
-        $('[data-qs-done-url]', done).textContent = (j.card_url || '').replace(/^https?:\/\//, '');
-        $('[data-qs-done-url]', done).href = j.card_url;
-        $('[data-qs-done-view]', done).href = j.card_url;
-        $('[data-qs-done-edit]', done).href = j.edit_url;
-        done.hidden = false;
-        form.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        form.querySelectorAll('[data-qs-hide-on-done]').forEach(function (el) { el.hidden = true; });
+        if (j.demo_activated) ev(via ? 'signup_completed_demo_funnel' : 'signup_completed_web_funnel', { via: via, sector: payload.sector, origen: 'landing' });
+        else ev('signup_completed_free', { sector: payload.sector, origen: 'landing' });
+        // Siguiente paso visible: el primer presupuesto (la mini web ya está creada).
+        location.href = firstQuoteUrl(j.edit_url) || j.edit_url;
       })
       .catch(function () { btn.disabled = false; btn.textContent = T.cta; showErr(T.eNet); });
   });
 
-  // Los CTA de la página que apuntan a #alta enfocan el primer campo
+  // /es/editar?slug=&token= → /es/presupuestos?slug=&token=&nuevo=primero
+  function firstQuoteUrl(editUrl) {
+    try {
+      var u = new URL(editUrl, location.origin);
+      u.pathname = u.pathname.replace(/\/editar(\.html)?$/, '/presupuestos');
+      u.searchParams.set('nuevo', 'primero');
+      return u.pathname.indexOf('/presupuestos') >= 0 ? u.toString() : null;
+    } catch (_) { return null; }
+  }
+
+  // Todos los botones «Haz tu primer presupuesto» (href="#alta") despliegan
+  // el formulario de la portada.
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href="#alta"]'); if (!a) return;
     e.preventDefault();
-    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    setTimeout(function () { (form.querySelector('[data-qs-step]:not([hidden]) input') || nombre).focus({ preventScroll: true }); }, 450);
+    openForm();
   });
+  if (location.hash === '#alta') openForm(false);
 })();

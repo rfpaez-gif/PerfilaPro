@@ -57,9 +57,8 @@
 /* [hidden] tiene que ganar a los display de arriba (pv, alt, micro) */
 .pp-qs [hidden] { display: none !important; }
 
-/* Móvil: el formulario entra en la primera pantalla. El subtítulo largo
-   del hero se oculta; el h1 y la tarjeta del formulario cuentan lo mismo. */
+/* Móvil: el subtítulo es corto y se queda; el formulario se despliega
+   al pulsar el botón de la portada. */
 @media (max-width: 600px) {
-  .pp-hero__sub { display: none; }
   .pp-qs { margin-top: 1rem; }
 }
