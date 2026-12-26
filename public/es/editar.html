@@ -1301,6 +1301,12 @@
   // Presupuestos). Los planes de tarjeta (9 €/19 €) y su renovación (5 €)
   // siguen en Stripe, pero no se enseñan.
   const SHOW_CARD_PLANS = false;
+  // Sin planes que vender, lo primero es completar el perfil: el kit de
+  // descargas va debajo de «Guardar cambios».
+  (function () {
+    var kit = document.getElementById('kitBanner'), save = document.getElementById('saveBtn');
+    if (!SHOW_CARD_PLANS && kit && save) { save.after(kit); kit.style.marginTop = '2rem'; }
+  })();
   const previewMode = params.get('preview'); // 'free' | 'pro' — dev-only bypass, sin auth
 
   // Cards demo (slug 'demo-*'): movemos el campo de foto justo encima del
@@ -1339,7 +1345,10 @@
     document.getElementById('editDescCount').textContent = document.getElementById('descripcion').value.length;
     addService('Reparación de tuberías');
     addService('Instalación de calderas');
-    if (plan === 'pro') {
+    if (!SHOW_CARD_PLANS && plan !== 'pro') {
+      // Sin planes de tarjeta, el perfil gratis ve el kit (igual que en el flujo real).
+      document.getElementById('kitBanner').classList.add('is-visible');
+    } else if (plan === 'pro') {
       // Stats panel — sólo para que se vea, no carga datos reales.
       const panel = document.getElementById('statsPanel');
       panel.style.display = '';
@@ -1549,7 +1558,7 @@
 
       // Kit completo (paid users): WhatsApp share, copiar URL, descargas físicas y de redes.
       const kitBanner = document.getElementById('kitBanner');
-      if (kitBanner && card.stripe_session_id) {
+      if (kitBanner && (SHOW_CARD_PLANS ? card.stripe_session_id : !card.organization_id)) {
         const slugEnc  = encodeURIComponent(slug);
         const tokenEnc = encodeURIComponent(token);
         const profileUrl = window.location.origin + '/c/' + slug;
