@@ -1,5 +1,6 @@
 const { createClient } = require('@supabase/supabase-js');
 const { checkAdminAuth, unauthorizedResponse } = require('./admin-auth');
+const { computeKitFunnel } = require('./lib/kit-metrics');
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -56,12 +57,19 @@ exports.handler = async (event) => {
     { total: 0, active: 0, expired: 0, free: 0, revenue: 0, expiringSoon: 0 }
   );
 
+  // Cuatro medidas del Kit (solo recuentos). Si falla, el panel sigue.
+  let funnel = null;
+  try {
+    const { data: quotes, error: qe } = await supabase.from('quotes').select('card_slug, created_at, sent_at').limit(20000);
+    if (!qe) funnel = computeKitFunnel(cards || [], quotes || []);
+  } catch (_) { /* sin tabla quotes: funnel null */ }
+
   return {
     statusCode: 200,
     headers: {
       'Content-Type': 'application/json',
       'Cache-Control': 'no-store',
     },
-    body: JSON.stringify({ stats, cards: cards || [] }),
+    body: JSON.stringify({ stats, funnel, cards: cards || [] }),
   };
 };
