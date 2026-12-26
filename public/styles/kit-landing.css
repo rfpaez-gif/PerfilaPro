@@ -147,3 +147,6 @@
 .pp-why__list b { font-size: 16px; }
 .pp-why__list span { font-size: 14.5px; line-height: 1.45; color: #D6DEEA; }
 @media (max-width: 760px) { .pp-why__list { grid-template-columns: 1fr; } }
+/* Foto de Javier en las maquetas de mini web y presupuesto */
+.pp-mw__av, .pp-qmock__av { overflow: hidden; }
+.pp-mw__av img, .pp-qmock__av img { display: block; width: 100%; height: 100%; object-fit: cover; }
