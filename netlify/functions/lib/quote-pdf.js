@@ -55,7 +55,7 @@ const fmtTel = (t) => {
 
 // Tabla de líneas (concepto · cantidad · precio · importe). La comparten el
 // presupuesto y la propuesta de factura. Devuelve la y donde termina.
-function drawLines(doc, quote, S, lang, L, W, y) {
+function drawLines(doc, quote, S, lang, L, W, y, gap = 8) {
   const cx = { concepto: L, cant: L + W * 0.56, precio: L + W * 0.70, importe: L + W * 0.84 };
   const cw = { concepto: W * 0.54, cant: W * 0.13, precio: W * 0.13, importe: W * 0.16 };
   doc.font('Helvetica-Bold').fontSize(8.5).fillColor(SOFT);
@@ -65,7 +65,7 @@ function drawLines(doc, quote, S, lang, L, W, y) {
   doc.text(S.importe, cx.importe, y, { width: cw.importe, align: 'right' });
   y += 14;
   doc.moveTo(L, y).lineTo(L + W, y).strokeColor(LINE).lineWidth(1).stroke();
-  y += 8;
+  y += gap;
 
   (quote.partidas || []).forEach((p) => {
     const h = Math.max(14, doc.font('Helvetica').fontSize(10).heightOfString(p.concepto, { width: cw.concepto }));
@@ -75,10 +75,10 @@ function drawLines(doc, quote, S, lang, L, W, y) {
     doc.text(`${fmtNum(p.cantidad, lang)}${unit ? ' ' + unit : ''}`, cx.cant, y, { width: cw.cant, align: 'right' });
     doc.text(fmtEur(p.precio, lang), cx.precio, y, { width: cw.precio, align: 'right' });
     doc.font('Helvetica-Bold').text(fmtEur(p.cantidad * p.precio, lang), cx.importe, y, { width: cw.importe, align: 'right' });
-    y += h + 8;
+    y += h + gap;
   });
   doc.moveTo(L, y).lineTo(L + W, y).strokeColor(LINE).stroke();
-  y += 12;
+  y += gap + 4;
   return y;
 }
 
@@ -104,38 +104,52 @@ async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'h
 
     const W = doc.page.width - 100;
     const L = 50;
+    const drawPie = () => {
+      const yPie = doc.page.height - 64;
+      doc.moveTo(L, yPie - 12).lineTo(L + W, yPie - 12).strokeColor(LINE).lineWidth(1).stroke();
+      doc.font('Helvetica').fontSize(8).fillColor(SOFT)
+        .text(S.pie, L, yPie, { width: W, align: 'center', lineBreak: false });
+    };
     const created = quote.sent_at || quote.created_at || new Date().toISOString();
     const validUntil = new Date(new Date(created).getTime() + (quote.validez_dias || 30) * 864e5);
 
     // Cabecera
-    doc.font('Helvetica-Bold').fontSize(9).fillColor(ACCENT).text(S.title, L, 50, { characterSpacing: 1.5 });
-    const QR = 66;
+    // Espaciado generoso: con 3–6 líneas el contenido llena la página en
+    // vez de quedarse arriba con medio folio en blanco.
+    const TOP = 64;
+    // k: 1 = aire completo (hasta 6 líneas); baja hacia el espaciado
+    // compacto de antes a medida que crecen las líneas.
+    const nLines = (quote.partidas || []).length;
+    const k = nLines <= 6 ? 1 : nLines >= 12 ? 0 : (12 - nLines) / 6;
+    const sp = (compact, roomy) => compact + (roomy - compact) * k;
+    doc.font('Helvetica-Bold').fontSize(9).fillColor(ACCENT).text(S.title, L, TOP, { characterSpacing: 1.5 });
+    const QR = 74;
     const HW = qr ? W - QR - 16 : W;
     if (qr) {
       const miniUrl = `${siteUrl}/c/${card.slug}`;
-      doc.image(qr, L + W - QR, 44, { width: QR, link: miniUrl });
-      doc.font('Helvetica-Bold').fontSize(7).fillColor(SOFT).text(S.qr, L + W - QR - 10, 44 + QR + 2, { width: QR + 20, align: 'center', lineBreak: false });
+      doc.image(qr, L + W - QR, TOP - 6, { width: QR, link: miniUrl });
+      doc.font('Helvetica-Bold').fontSize(7).fillColor(SOFT).text(S.qr, L + W - QR - 10, TOP - 6 + QR + 2, { width: QR + 20, align: 'center', lineBreak: false });
     }
-    doc.font('Helvetica-Bold').fontSize(20).fillColor(INK).text(quote.titulo || card.nombre || '', L, 66, { width: HW });
-    let y = doc.y + 10;
+    doc.font('Helvetica-Bold').fontSize(22).fillColor(INK).text(quote.titulo || card.nombre || '', L, TOP + 18, { width: HW });
+    let y = doc.y + 12;
     doc.font('Helvetica').fontSize(9.5).fillColor(SOFT)
       .text(`${S.num} ${quote.numero}   ·   ${S.fecha}: ${fmtDate(created, lang)}   ·   ${S.valido}: ${fmtDate(validUntil, lang)}`, L, y, { width: HW });
-    y = Math.max(doc.y + 18, qr ? 44 + QR + 22 : 0);
+    y = Math.max(doc.y + sp(18, 40), qr ? TOP - 6 + QR + sp(18, 40) : 0);
 
     // De / Para
     const col = W / 2 - 10;
     const block = (label, lines, x) => {
       doc.font('Helvetica-Bold').fontSize(8).fillColor(SOFT).text(label.toUpperCase(), x, y, { width: col, characterSpacing: 1 });
-      doc.moveDown(0.2);
-      lines.filter(Boolean).forEach((l, i) => doc.font(i === 0 ? 'Helvetica-Bold' : 'Helvetica').fontSize(i === 0 ? 11 : 9.5).fillColor(INK).text(l, x, doc.y, { width: col }));
+      doc.moveDown(0.5);
+      lines.filter(Boolean).forEach((l, i) => doc.font(i === 0 ? 'Helvetica-Bold' : 'Helvetica').fontSize(i === 0 ? 12 : 10).fillColor(INK).text(l, x, doc.y, { width: col, lineGap: 2.5 }));
       return doc.y;
     };
     const oficio = card.specialty_custom || card.tagline || '';
     const yDe = block(S.de, [card.nombre, oficio, card.whatsapp ? fmtTel(card.whatsapp) : '', card.zona, card.slug ? `perfilapro.es/c/${card.slug}` : ''], L);
     const yPara = block(S.para, [quote.cliente_nombre || '—', quote.cliente_direccion, quote.cliente_telefono ? fmtTel(quote.cliente_telefono) : ''], L + col + 20);
-    y = Math.max(yDe, yPara) + 22;
+    y = Math.max(yDe, yPara) + sp(22, 46);
 
-    y = drawLines(doc, quote, S, lang, L, W, y);
+    y = drawLines(doc, quote, S, lang, L, W, y, sp(8, 16));
     const cx = { importe: L + W * 0.84 };
     const cw = { importe: W * 0.16 };
 
@@ -145,21 +159,23 @@ async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'h
       doc.font(bold ? 'Helvetica-Bold' : 'Helvetica').fontSize(size || 10).fillColor(INK);
       doc.text(label, L + W * 0.5, y, { width: W * 0.32, align: 'right' });
       doc.text(value, cx.importe - W * 0.02, y, { width: cw.importe + W * 0.02, align: 'right' });
-      y += (size || 10) + 8;
+      y += (size || 10) + sp(8, 12);
     };
+    y += 4;
     row(S.base, fmtEur(t.base, lang));
     row(S.iva(t.iva_pct), fmtEur(t.iva, lang));
-    y += 2;
-    row(S.total, fmtEur(t.total, lang), true, 14);
+    y += 6;
+    row(S.total, fmtEur(t.total, lang), true, 16);
 
     if (quote.notas) {
-      y += 10;
+      y += sp(16, 34);
+      const hNotas = 20 + doc.font('Helvetica').fontSize(10).heightOfString(quote.notas, { width: W, lineGap: 2.5 });
+      if (y + hNotas > doc.page.height - 90) { drawPie(); doc.addPage(); y = 50; }
       doc.font('Helvetica-Bold').fontSize(8).fillColor(SOFT).text(S.notas.toUpperCase(), L, y, { characterSpacing: 1 });
-      doc.font('Helvetica').fontSize(9.5).fillColor(INK).text(quote.notas, L, doc.y + 3, { width: W });
+      doc.font('Helvetica').fontSize(10).fillColor(INK).text(quote.notas, L, doc.y + 6, { width: W, lineGap: 2.5 });
     }
 
-    doc.font('Helvetica').fontSize(8).fillColor(SOFT)
-      .text(S.pie, L, doc.page.height - 60, { width: W, align: 'center', lineBreak: false });
+    drawPie();
     doc.end();
   });
 }
