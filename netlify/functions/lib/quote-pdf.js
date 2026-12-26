@@ -122,15 +122,15 @@ async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'h
     const nLines = (quote.partidas || []).length;
     const k = nLines <= 6 ? 1 : nLines >= 12 ? 0 : (12 - nLines) / 6;
     const sp = (compact, roomy) => compact + (roomy - compact) * k;
-    doc.font('Helvetica-Bold').fontSize(9).fillColor(ACCENT).text(S.title, L, TOP, { characterSpacing: 1.5 });
     const QR = 74;
     const HW = qr ? W - QR - 16 : W;
+    doc.font('Helvetica-Bold').fontSize(15).fillColor(ACCENT).text(S.title, L, TOP - 4, { characterSpacing: 1.2, width: HW });
     if (qr) {
       const miniUrl = `${siteUrl}/c/${card.slug}`;
       doc.image(qr, L + W - QR, TOP - 6, { width: QR, link: miniUrl });
       doc.font('Helvetica-Bold').fontSize(7).fillColor(SOFT).text(S.qr, L + W - QR - 10, TOP - 6 + QR + 2, { width: QR + 20, align: 'center', lineBreak: false });
     }
-    doc.font('Helvetica-Bold').fontSize(22).fillColor(INK).text(quote.titulo || card.nombre || '', L, TOP + 18, { width: HW });
+    doc.font('Helvetica-Bold').fontSize(17).fillColor(INK).text(quote.titulo || card.nombre || '', L, TOP + 22, { width: HW });
     let y = doc.y + 12;
     doc.font('Helvetica').fontSize(9.5).fillColor(SOFT)
       .text(`${S.num} ${quote.numero}   ·   ${S.fecha}: ${fmtDate(created, lang)}   ·   ${S.valido}: ${fmtDate(validUntil, lang)}`, L, y, { width: HW });
