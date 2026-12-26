@@ -10,14 +10,14 @@ const { totals, fmtEur } = require('./quotes');
 const { invoiceTotals } = require('./invoice-proposal');
 
 const INK = '#0A1F44';
-const SOFT = '#6B7280';
+const SOFT = '#5B6478'; // gris de texto secundario, contraste ≥ 4,5:1 sobre blanco
 const LINE = '#E5E7EB';
 const ACCENT = '#00A865';
 
 const T = {
   es: {
     title: 'PROPUESTA DE PRESUPUESTO', num: 'Nº', fecha: 'Fecha', valido: 'Válido hasta', para: 'Para', de: 'De',
-    concepto: 'Concepto', cant: 'Cant.', precio: 'Precio', importe: 'Importe',
+    concepto: 'Concepto', cant: 'Cant.', precio: 'Precio (sin IVA)', importe: 'Importe',
     base: 'Base imponible', iva: (p) => `IVA (${p} %)`, total: 'TOTAL', notas: 'Condiciones',
     pie: 'Propuesta de presupuesto. No es una factura. Precios en euros.',
     qr: 'Mi mini web',
@@ -31,7 +31,7 @@ const T = {
   },
   ca: {
     title: 'PROPOSTA DE PRESSUPOST', num: 'Núm.', fecha: 'Data', valido: 'Vàlid fins al', para: 'Per a', de: 'De',
-    concepto: 'Concepte', cant: 'Quant.', precio: 'Preu', importe: 'Import',
+    concepto: 'Concepte', cant: 'Quant.', precio: 'Preu (sense IVA)', importe: 'Import',
     base: 'Base imposable', iva: (p) => `IVA (${p} %)`, total: 'TOTAL', notas: 'Condicions',
     pie: 'Proposta de pressupost. No és una factura. Preus en euros.',
     qr: 'La meva miniweb',
@@ -56,9 +56,9 @@ const fmtTel = (t) => {
 // Tabla de líneas (concepto · cantidad · precio · importe). La comparten el
 // presupuesto y la propuesta de factura. Devuelve la y donde termina.
 function drawLines(doc, quote, S, lang, L, W, y, gap = 8) {
-  const cx = { concepto: L, cant: L + W * 0.56, precio: L + W * 0.70, importe: L + W * 0.84 };
-  const cw = { concepto: W * 0.54, cant: W * 0.13, precio: W * 0.13, importe: W * 0.16 };
-  doc.font('Helvetica-Bold').fontSize(8.5).fillColor(SOFT);
+  const cx = { concepto: L, cant: L + W * 0.50, precio: L + W * 0.63, importe: L + W * 0.84 };
+  const cw = { concepto: W * 0.48, cant: W * 0.13, precio: W * 0.19, importe: W * 0.16 };
+  doc.font('Helvetica-Bold').fontSize(8.5).fillColor(SOFT);  // cabeceras con la misma x y ancho que los valores: quedan alineadas
   doc.text(S.concepto, cx.concepto, y, { width: cw.concepto });
   doc.text(S.cant, cx.cant, y, { width: cw.cant, align: 'right' });
   doc.text(S.precio, cx.precio, y, { width: cw.precio, align: 'right' });
@@ -128,7 +128,7 @@ async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'h
     if (qr) {
       const miniUrl = `${siteUrl}/c/${card.slug}`;
       doc.image(qr, L + W - QR, TOP - 6, { width: QR, link: miniUrl });
-      doc.font('Helvetica-Bold').fontSize(7).fillColor(SOFT).text(S.qr, L + W - QR - 10, TOP - 6 + QR + 2, { width: QR + 20, align: 'center', lineBreak: false });
+      doc.font('Helvetica-Bold').fontSize(8).fillColor(SOFT).text(S.qr, L + W - QR - 10, TOP - 6 + QR + 2, { width: QR + 20, align: 'center', lineBreak: false });
     }
     doc.font('Helvetica-Bold').fontSize(17).fillColor(INK).text(quote.titulo || card.nombre || '', L, TOP + 22, { width: HW });
     let y = doc.y + 12;
@@ -164,7 +164,9 @@ async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'h
     y += 4;
     row(S.base, fmtEur(t.base, lang));
     row(S.iva(t.iva_pct), fmtEur(t.iva, lang));
-    y += 6;
+    y += 2;
+    doc.moveTo(L + W * 0.5, y).lineTo(L + W, y).strokeColor(INK).lineWidth(1.5).stroke();
+    y += 10;
     row(S.total, fmtEur(t.total, lang), true, 16);
 
     if (quote.notas) {
