@@ -6,6 +6,10 @@
 //   create   {request_id?, ai?}   → nuevo borrador; desde una petición copia el
 //                                    cliente y, con ai:true, pide a la IA las
 //                                    líneas a partir de sus fotos y su texto
+//            {cliente?, trabajo?, fotos?, ai?}
+//                                  → sin petición: lo empieza el autónomo con
+//                                    los datos del cliente, el trabajo y hasta
+//                                    4 fotos (no se guardan: solo van a la IA)
 //   update   {id, patch}          → guarda cambios (no en aceptados)
 //   sent     {id}                 → lo marca enviado y la petición, respondida
 //   delete   {id}
@@ -28,6 +32,7 @@ const QT = require('./lib/quotes');
 const AI = require('./lib/quote-ai');
 const KIT = require('./lib/kit');
 const IP = require('./lib/invoice-proposal');
+const { normalizeSpanishPhone } = require('./lib/phone-utils');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 
@@ -59,6 +64,37 @@ function kitInfo(card, lang) {
     // Si paga por Stripe, puede gestionar la suscripción desde el portal.
     manage: !!card.kit_stripe_customer_id,
   });
+}
+
+const OWN_ERR = {
+  foto: { es: 'Alguna foto no se puede leer. Prueba con otra (JPG o PNG).', ca: 'Alguna foto no es pot llegir. Prova amb una altra (JPG o PNG).' },
+  fotos: { es: `Puedes añadir como máximo ${RQ.MAX_FOTOS} fotos.`, ca: `Pots afegir com a màxim ${RQ.MAX_FOTOS} fotos.` },
+};
+
+// Datos de un presupuesto que empieza el autónomo: cliente (todo opcional,
+// se puede rellenar después), descripción del trabajo y fotos para la IA.
+function parseOwnStart(body) {
+  const clean = (v, max) => String(v == null ? '' : v).replace(/<[^>]*>/g, '').trim().slice(0, max);
+  const c = body.cliente && typeof body.cliente === 'object' ? body.cliente : {};
+  const telRaw = clean(c.telefono, 20);
+  const tel = telRaw ? normalizeSpanishPhone(telRaw) : null;
+  const cliente = {
+    cliente_nombre: clean(c.nombre, 80) || null,
+    cliente_telefono: telRaw ? (tel && tel.ok ? tel.e164 : telRaw) : null,
+    cliente_direccion: clean(c.direccion, 160) || null,
+  };
+  const trabajo = clean(body.trabajo, 1500) || null;
+  const raw = Array.isArray(body.fotos) ? body.fotos : [];
+  if (raw.length > RQ.MAX_FOTOS) return { error: OWN_ERR.fotos };
+  const fotos = [];
+  for (const f of raw) {
+    const b64 = f && typeof f.base64 === 'string' ? f.base64.replace(/^data:[^,]+,/, '') : '';
+    const buf = Buffer.from(b64, 'base64');
+    const mime = buf.length && buf.length <= RQ.MAX_FOTO_BYTES ? RQ.sniffImage(buf) : null;
+    if (!mime) return { error: OWN_ERR.foto };
+    fotos.push({ type: 'image', source: { type: 'base64', media_type: mime, data: buf.toString('base64') } });
+  }
+  return { cliente, trabajo, fotos };
 }
 
 function makeHandler(db, deps = {}) {
@@ -160,7 +196,26 @@ function makeHandler(db, deps = {}) {
         let ai = { ok: false, reason: 'skip' };
         const kit = KIT.kitStatus(card);
         const gate = () => (kit.can_create ? null : RQ.json(402, { error: 'kit_required', kit: kitInfo(card, lang) }));
-        if (!body.request_id) { const g = gate(); if (g) return g; }
+        if (!body.request_id) {
+          const g = gate(); if (g) return g;
+          // Presupuesto que empieza el autónomo, sin petición previa.
+          const own = parseOwnStart(body);
+          if (own.error) return RQ.json(400, { error: own.error[lang] });
+          Object.assign(row, own.cliente);
+          if (own.trabajo) row.titulo = own.trabajo.slice(0, 120);
+          if (body.ai === true && (own.trabajo || own.fotos.length)) {
+            const rlAi = checkRateLimit(event, { bucket: 'quote-ai', limit: 15, windowMs: 10 * 60 * 1000 });
+            ai = rlAi.limited ? { ok: false, reason: 'limit' } : await draft({
+              images: own.fotos, texto: own.trabajo, urgencia: null, direccion: own.cliente.cliente_direccion,
+              oficio: card.specialty_custom || card.tagline, zona: card.zona, idioma: row.idioma,
+            });
+            if (ai.ok) {
+              row.partidas = ai.partidas;
+              row.titulo = ai.titulo || row.titulo || null;
+              row.ia = { model: ai.model, dudas: ai.dudas, ms: ai.ms };
+            }
+          }
+        }
         if (body.request_id) {
           // Si ya hay un presupuesto de esa petición, se abre ese (doble toque).
           const { data: existing } = await withQF(f => db.from('quotes').select(f)
@@ -272,3 +327,4 @@ function makeHandler(db, deps = {}) {
 
 exports.handler = makeHandler(supabase);
 exports.makeHandler = makeHandler;
+exports.parseOwnStart = parseOwnStart;

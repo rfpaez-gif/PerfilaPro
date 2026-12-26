@@ -928,6 +928,7 @@
         <section id="peticiones" class="pp-req" hidden aria-labelledby="reqTitle">
           <header class="pp-req__head"><h2 class="pp-req__title" id="reqTitle">Peticions de pressupost</h2><span class="pp-req__badge" id="reqBadge" hidden></span></header>
           <p class="pp-req__sub">Te les envien els teus clients des del botó «Demanar pressupost amb fotos» de la teva mini web. Respon tu directament. S’esborren soles als 60 dies.</p>
+          <a class="pp-btn pp-btn--primary pp-btn--pill pp-btn--block" id="reqNew" href="#" hidden style="margin:0 0 .6rem"></a>
           <a class="pp-req__all" id="reqAll" href="#" hidden></a>
           <div id="reqList"></div>
           <button type="button" class="pp-btn pp-btn--ghost pp-btn--pill pp-req__exit" id="reqExit">Editar el meu perfil →</button>
@@ -2087,13 +2088,13 @@
     var L = document.documentElement.lang === 'ca' ? 'ca' : 'es';
     var T = {
       es: { urg: { urgente: 'Urgente', semana: 'Esta semana', sin_prisa: 'Cuando se pueda' }, nueva: 'Nueva', hecha: 'Contestada',
-            prep: '✨ Preparar presupuesto', verQ: 'Ver presupuesto', misQ: 'Mis presupuestos →', estQ: { borrador: 'borrador', enviado: 'enviado', visto: 'visto', aceptado: 'aceptado ✅', rechazado: 'ahora no' },
+            prep: '✨ Preparar presupuesto', verQ: 'Ver presupuesto', misQ: 'Mis presupuestos →', nuevoQ: '+ Hacer un presupuesto', estQ: { borrador: 'borrador', enviado: 'enviado', visto: 'visto', aceptado: 'aceptado ✅', rechazado: 'ahora no' },
             wa: 'Contestar por WhatsApp', call: 'Llamar', done: 'Ya la he contestado', undone: 'Marcar como pendiente', discard: 'Descartar',
             confirm: '¿Descartar? Se borran sus fotos.', yes: 'Sí, descartar', no: 'Cancelar', fotos: 'Fotos del cliente',
             empty: 'Aún no tienes peticiones. Cuando un cliente pulse «Pedir presupuesto con fotos» en tu mini web, aparecerá aquí y te llegará un email.',
             err: 'No se ha podido guardar. Vuelve a probar.', ago: function (d) { return d === 0 ? 'hoy' : d === 1 ? 'ayer' : 'hace ' + d + ' días'; } },
       ca: { urg: { urgente: 'Urgent', semana: 'Aquesta setmana', sin_prisa: 'Quan es pugui' }, nueva: 'Nova', hecha: 'Resposta',
-            prep: '✨ Preparar pressupost', verQ: 'Veure el pressupost', misQ: 'Els meus pressupostos →', estQ: { borrador: 'esborrany', enviado: 'enviat', visto: 'vist', aceptado: 'acceptat ✅', rechazado: 'ara no' },
+            prep: '✨ Preparar pressupost', verQ: 'Veure el pressupost', misQ: 'Els meus pressupostos →', nuevoQ: '+ Fer un pressupost', estQ: { borrador: 'esborrany', enviado: 'enviat', visto: 'vist', aceptado: 'acceptat ✅', rechazado: 'ara no' },
             wa: 'Respondre per WhatsApp', call: 'Trucar', done: 'Ja l’he resposta', undone: 'Marcar com a pendent', discard: 'Descartar',
             confirm: 'Descartar-la? S’esborren les fotos.', yes: 'Sí, descartar', no: 'Cancel·lar', fotos: 'Fotos del client',
             empty: 'Encara no tens peticions. Quan un client premi «Demanar pressupost amb fotos» a la teva mini web, apareixerà aquí i et arribarà un email.',
@@ -2182,6 +2183,7 @@
           state.list = j.requests || [];
           var sec = document.getElementById('peticiones'); if (sec) sec.hidden = false;
           var all = document.getElementById('reqAll'); if (all) { all.href = qHref(''); all.textContent = T.misQ; all.hidden = false; }
+          var nw = document.getElementById('reqNew'); if (nw) { nw.href = qHref('&nuevo=1'); nw.textContent = T.nuevoQ; nw.hidden = false; }
           render();
           if (FOCUS) window.scrollTo(0, 0);
         })

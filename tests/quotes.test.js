@@ -64,6 +64,32 @@ describe('quotes (autónomo)', () => {
     expect(log.some(q => q.op === 'insert')).toBe(false);
   });
 
+  it('create sin petición: el autónomo pone cliente, trabajo y fotos, y la IA prepara el borrador', async () => {
+    const draft = vi.fn(async () => ({ ok: true, titulo: 'Pintar salón', partidas: [{ concepto: 'Pintura', tipo: 'material', cantidad: 2, unidad: 'ud', precio: 30, estimado: true }], dudas: [], model: 'm', ms: 900 }));
+    const { db, log } = fakeDb({ 'cards.select.single': CARD });
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]).toString('base64');
+    const res = await makeHandler(db, { draft })(body({ action: 'create', ai: true, cliente: { nombre: '<b>Ana</b>', telefono: '600 11 22 33', direccion: 'C/ Mayor 1' }, trabajo: 'Pintar el salón, 20 m²', fotos: [{ base64: png }] }));
+    expect(res.statusCode).toBe(200);
+    expect(JSON.parse(res.body).ai_result).toBe('ok');
+    const arg = draft.mock.calls[0][0];
+    expect(arg).toMatchObject({ texto: 'Pintar el salón, 20 m²', direccion: 'C/ Mayor 1', oficio: 'Fontanero' });
+    expect(arg.images[0]).toMatchObject({ type: 'image', source: { media_type: 'image/png' } });
+    expect(db.storage.from).not.toHaveBeenCalled();
+    const ins = log.find(q => q.table === 'quotes' && q.op === 'insert').row;
+    expect(ins).toMatchObject({ cliente_nombre: 'Ana', cliente_telefono: '34600112233', cliente_direccion: 'C/ Mayor 1', titulo: 'Pintar salón' });
+    expect(ins.partidas).toHaveLength(1);
+  });
+
+  it('create sin petición y sin IA: guarda el trabajo como título; foto falsa → 400', async () => {
+    const draft = vi.fn();
+    const { db, log } = fakeDb({ 'cards.select.single': CARD });
+    expect((await makeHandler(db, { draft })(body({ action: 'create', trabajo: 'Cambiar enchufe' }))).statusCode).toBe(200);
+    expect(draft).not.toHaveBeenCalled();
+    expect(log.find(q => q.op === 'insert').row.titulo).toBe('Cambiar enchufe');
+    const r = await makeHandler(db, { draft })(body({ action: 'create', ai: true, fotos: [{ base64: Buffer.from('hola').toString('base64') }] }));
+    expect(r.statusCode).toBe(400);
+  });
+
   it('petición de otra mini web → 404', async () => {
     const { db } = fakeDb({ 'cards.select.single': CARD });
     expect((await makeHandler(db)(body({ action: 'create', request_id: 'ajena' }))).statusCode).toBe(404);
@@ -126,6 +152,7 @@ describe('quote-page (cliente)', () => {
     expect(res.body).toContain('data-a="ask"');
     expect(res.body).toContain('121,00');
     expect(log.find(q => q.op === 'update').patch.estado).toBe('visto');
+    expect(res.body).toContain('href="/c/pepe"');
   });
 
   it('token con formato raro → 404 sin tocar la BD', async () => {

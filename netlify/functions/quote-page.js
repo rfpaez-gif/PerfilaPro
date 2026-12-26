@@ -32,6 +32,7 @@ const T = {
     yaAcc: d => `Aceptaste este presupuesto el ${d}.`, yaRec: 'Respondiste «ahora no» a este presupuesto.',
     pensado: '¿Lo has pensado mejor? Puedes aceptarlo igualmente.',
     escribir: n => `Escribir a ${n}`,
+    mini: n => `Ver la mini web de ${n} →`,
     waDuda: (n, num) => `Hola ${n}, tengo una duda sobre el presupuesto ${num}: `,
     err: 'No se ha podido enviar. Vuelve a probar.',
     pie: 'Propuesta de presupuesto, no es una factura. Hecho con PerfilaPro.',
@@ -49,6 +50,7 @@ const T = {
     yaAcc: d => `Vas acceptar aquest pressupost el ${d}.`, yaRec: 'Vas respondre «ara no» a aquest pressupost.',
     pensado: 'Ho has pensat millor? Encara el pots acceptar.',
     escribir: n => `Escriure a ${n}`,
+    mini: n => `Veure la miniweb de ${n} →`,
     waDuda: (n, num) => `Hola ${n}, tinc un dubte sobre el pressupost ${num}: `,
     err: 'No s’ha pogut enviar. Torna-ho a provar.',
     pie: 'Proposta de pressupost, no és una factura. Fet amb PerfilaPro.',
@@ -93,6 +95,7 @@ h1{font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:1.6rem;l
 .warn{background:#FEF2F2;color:#991B1B;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
 textarea{width:100%;border:1.5px solid #E5E7EB;border-radius:12px;padding:12px;font-family:inherit;font-size:15px;line-height:1.4;min-height:80px}
 .pdf{display:inline-block;margin-top:14px;color:#00A865;font-weight:600;font-size:14px}
+.mini{display:block;margin-top:14px;padding:12px 14px;border:1px solid #E5E7EB;border-radius:12px;color:#0A1F44;font-weight:600;font-size:14.5px;text-decoration:none;text-align:center}
 .pie{text-align:center;color:#9CA3AF;font-size:12px;margin-top:18px}
 [hidden]{display:none!important}`;
 
@@ -106,6 +109,8 @@ function renderQuote({ quote, card, lang, preview }) {
   const waHref = wa ? `https://wa.me/${wa}?text=${encodeURIComponent(S.waDuda(first, quote.numero))}` : '';
   const oficio = card.specialty_custom || card.tagline || '';
   const foto = /^https:\/\//.test(card.foto_url || '') ? card.foto_url : '';
+  // La mini web del autónomo, a un toque (no las ocultas: public_card=false).
+  const miniHref = card.slug && card.public_card !== false ? `/c/${encodeURIComponent(card.slug)}` : '';
   const eur = n => QT.fmtEur(n, lang);
   const lines = (quote.partidas || []).map((p) => {
     const unit = S.units[p.unidad] != null ? S.units[p.unidad] : p.unidad;
@@ -139,6 +144,7 @@ function renderQuote({ quote, card, lang, preview }) {
   <div class="act" id="reject" hidden><textarea id="nota" maxlength="500" placeholder="${esc(S.notaPh)}"></textarea><button class="b" type="button" data-a="rechazar">${S.enviarNo}</button><button class="b s" type="button" data-a="back">${S.cancelar}</button></div>
   <div id="err" class="warn" hidden>${S.err}</div>
   <a class="pdf" href="/api/quote-pdf?t=${esc(quote.public_token)}" target="_blank" rel="noopener">📄 ${S.pdf}</a>
+  ${miniHref ? `<a class="mini" href="${esc(miniHref)}" target="_blank" rel="noopener">${esc(S.mini(first))}</a>` : ''}
 </div><p class="pie">${S.pie}</p></div>
 <script>
 (function(){var tok=${jsStr(quote.public_token)},okA=${jsStr(S.okAcc(first))},okR=${jsStr(S.okRec(first))};
@@ -170,7 +176,7 @@ function makeHandler(db) {
     // Un borrador solo se ve en la vista previa del autónomo (?p=1).
     if (!quote || (quote.estado === 'borrador' && !preview)) return notFound();
     const lang = quote.idioma === 'ca' ? 'ca' : 'es';
-    const { data: card } = await db.from('cards').select('slug, nombre, tagline, specialty_custom, zona, whatsapp, foto_url, deleted_at').eq('slug', quote.card_slug).maybeSingle();
+    const { data: card } = await db.from('cards').select('slug, nombre, tagline, specialty_custom, zona, whatsapp, foto_url, public_card, deleted_at').eq('slug', quote.card_slug).maybeSingle();
     if (!card || card.deleted_at) return notFound(lang);
 
     if (!preview && quote.estado === 'enviado') {

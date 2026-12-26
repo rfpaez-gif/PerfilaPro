@@ -5,6 +5,7 @@
 // obligado tributario, y lo dice en el pie.
 
 const PDFDocument = require('pdfkit');
+const QRCode = require('qrcode');
 const { totals, fmtEur } = require('./quotes');
 const { invoiceTotals } = require('./invoice-proposal');
 
@@ -19,6 +20,7 @@ const T = {
     concepto: 'Concepto', cant: 'Cant.', precio: 'Precio', importe: 'Importe',
     base: 'Base imponible', iva: (p) => `IVA (${p} %)`, total: 'TOTAL', notas: 'Condiciones',
     pie: 'Propuesta de presupuesto. No es una factura. Precios en euros.',
+    qr: 'Mi mini web',
     units: { ud: 'ud', h: 'h', m: 'm', m2: 'm²', servicio: '' },
     fTitle: 'PROPUESTA DE FACTURA', fSub: 'Borrador para tu programa de facturación o tu gestoría',
     emisor: 'Emisor', cliente: 'Cliente', nif: 'NIF',
@@ -32,6 +34,7 @@ const T = {
     concepto: 'Concepte', cant: 'Quant.', precio: 'Preu', importe: 'Import',
     base: 'Base imposable', iva: (p) => `IVA (${p} %)`, total: 'TOTAL', notas: 'Condicions',
     pie: 'Proposta de pressupost. No és una factura. Preus en euros.',
+    qr: 'La meva miniweb',
     units: { ud: 'u', h: 'h', m: 'm', m2: 'm²', servicio: '' },
     fTitle: 'PROPOSTA DE FACTURA', fSub: 'Esborrany per al teu programa de facturació o la teva gestoria',
     emisor: 'Emissor', cliente: 'Client', nif: 'NIF',
@@ -79,7 +82,17 @@ function drawLines(doc, quote, S, lang, L, W, y) {
   return y;
 }
 
-function buildQuotePDF({ quote, card }) {
+// QR de la mini web del autónomo (arriba a la derecha del presupuesto). Si
+// falla, el PDF sale igual, sin QR.
+async function miniWebQr(card, siteUrl) {
+  if (!card || !card.slug || card.public_card === false) return null;
+  try {
+    return await QRCode.toBuffer(`${siteUrl}/c/${card.slug}`, { type: 'png', width: 300, margin: 1, errorCorrectionLevel: 'M' });
+  } catch (_) { return null; }
+}
+
+async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'https://perfilapro.es' }) {
+  const qr = await miniWebQr(card, siteUrl);
   return new Promise((resolve, reject) => {
     const lang = quote.idioma === 'ca' ? 'ca' : 'es';
     const S = T[lang];
@@ -96,11 +109,18 @@ function buildQuotePDF({ quote, card }) {
 
     // Cabecera
     doc.font('Helvetica-Bold').fontSize(9).fillColor(ACCENT).text(S.title, L, 50, { characterSpacing: 1.5 });
-    doc.font('Helvetica-Bold').fontSize(20).fillColor(INK).text(quote.titulo || card.nombre || '', L, 66, { width: W });
+    const QR = 66;
+    const HW = qr ? W - QR - 16 : W;
+    if (qr) {
+      const miniUrl = `${siteUrl}/c/${card.slug}`;
+      doc.image(qr, L + W - QR, 44, { width: QR, link: miniUrl });
+      doc.font('Helvetica-Bold').fontSize(7).fillColor(SOFT).text(S.qr, L + W - QR - 10, 44 + QR + 2, { width: QR + 20, align: 'center', lineBreak: false });
+    }
+    doc.font('Helvetica-Bold').fontSize(20).fillColor(INK).text(quote.titulo || card.nombre || '', L, 66, { width: HW });
     let y = doc.y + 10;
     doc.font('Helvetica').fontSize(9.5).fillColor(SOFT)
-      .text(`${S.num} ${quote.numero}   ·   ${S.fecha}: ${fmtDate(created, lang)}   ·   ${S.valido}: ${fmtDate(validUntil, lang)}`, L, y, { width: W });
-    y = doc.y + 18;
+      .text(`${S.num} ${quote.numero}   ·   ${S.fecha}: ${fmtDate(created, lang)}   ·   ${S.valido}: ${fmtDate(validUntil, lang)}`, L, y, { width: HW });
+    y = Math.max(doc.y + 18, qr ? 44 + QR + 22 : 0);
 
     // De / Para
     const col = W / 2 - 10;
