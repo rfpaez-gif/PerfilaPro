@@ -88,7 +88,9 @@ function makeHandler(db) {
     try {
       const cols = 'numero, cliente_nombre, cliente_telefono, cliente_direccion, titulo, partidas, iva, notas, validez_dias, estado, sent_at, responded_at, respuesta_nota, created_at';
       // Con la 054, también la propuesta de factura; sin ella, sin.
-      let { data, error } = await db.from('quotes').select(cols + ', factura').eq('card_slug', slug);
+      // Y con la 056, el tipo (presupuesto o nota de trabajo).
+      let { data, error } = await db.from('quotes').select(cols + ', factura, tipo, fecha_trabajo').eq('card_slug', slug);
+      if (error) ({ data, error } = await db.from('quotes').select(cols + ', factura').eq('card_slug', slug));
       if (error) ({ data } = await db.from('quotes').select(cols).eq('card_slug', slug));
       presupuestos = data || [];
     } catch (_) { presupuestos = []; }

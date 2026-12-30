@@ -4,13 +4,14 @@
 // GET /api/quote-pdf?slug=&token=&id=            → el autónomo, desde el editor
 // GET /api/quote-pdf?slug=&token=&id=&doc=factura → propuesta de factura
 //      (Fase 2b, migración 054): solo el autónomo, solo de un presupuesto
-//      aceptado y con la propuesta ya preparada (quotes action 'invoice')
+//      aceptado o una nota de trabajo enviada, y con la propuesta ya preparada (quotes action 'invoice')
 //
 // private, no-store: lleva datos del cliente final.
 
 const { createClient } = require('@supabase/supabase-js');
 const { checkRateLimit, rateLimitResponse } = require('./lib/rate-limit');
 const RQ = require('./lib/quote-requests');
+const QT = require('./lib/quotes');
 const { buildQuotePDF, buildInvoiceProposalPDF } = require('./lib/quote-pdf');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
@@ -52,7 +53,7 @@ function makeHandler(db, deps = {}) {
     }
 
     if (isInvoice) {
-      if (quote.estado !== 'aceptado' || !quote.factura || !quote.factura.emisor) return RQ.json(404, { error: 'No encontrado' });
+      if (!QT.canInvoice(quote) || !quote.factura || !quote.factura.emisor) return RQ.json(404, { error: 'No encontrado' });
       const pdf = await buildInvoice({ quote, card, fiscal: quote.factura.emisor, factura: quote.factura });
       return {
         statusCode: 200,
@@ -72,7 +73,7 @@ function makeHandler(db, deps = {}) {
       statusCode: 200,
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `inline; filename="presupuesto-${quote.numero}.pdf"`,
+        'Content-Disposition': `inline; filename="${QT.esNota(quote) ? 'nota-trabajo' : 'presupuesto'}-${quote.numero}.pdf"`,
         'Cache-Control': 'private, no-store',
         'X-Robots-Tag': 'noindex',
       },

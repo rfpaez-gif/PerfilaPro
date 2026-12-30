@@ -13,6 +13,7 @@ const UNIDADES = ['ud', 'h', 'm', 'm2', 'servicio'];
 const IVAS = [21, 10, 4, 0];
 const ESTADOS = ['borrador', 'enviado', 'visto', 'aceptado', 'rechazado'];
 const MAX_PARTIDAS = 40;
+const TIPOS_DOC = ['presupuesto', 'nota'];
 const RETENTION_DAYS = 365;
 
 function stripTags(s) {
@@ -69,18 +70,38 @@ function sanitizePatch(body) {
   if ('notas' in b) { const v = stripTagsMultiline(b.notas).slice(0, 1000); out.notas = v || null; }
   if ('iva' in b && IVAS.includes(Number(b.iva))) out.iva = Number(b.iva);
   if ('validez_dias' in b) out.validez_dias = Math.round(num(b.validez_dias, 1, 365));
+  if (validDate(b.fecha_trabajo)) out.fecha_trabajo = b.fecha_trabajo;
   if ('partidas' in b) out.partidas = sanitizePartidas(b.partidas);
   return out;
 }
+
+// Nota de trabajo (migración 056): trabajo ya hecho, sin aceptación.
+const esNota = q => !!q && q.tipo === 'nota';
+// La propuesta de factura sale de un presupuesto aceptado o de una nota
+// que el cliente ya ha recibido.
+const canInvoice = q => (esNota(q) ? ['enviado', 'visto'].includes(q.estado) : q.estado === 'aceptado');
+// Cerrado a cambios: presupuesto aceptado, o nota con la propuesta de
+// factura ya preparada (los importes tienen que seguir cuadrando).
+const isLocked = q => (esNota(q) ? !!(q.factura && q.factura.emisor) : q.estado === 'aceptado');
+
+function validDate(v) {
+  const s = String(v || '');
+  if (!/^20\d{2}-\d{2}-\d{2}$/.test(s)) return null;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s ? s : null;
+}
+// Hoy en España, no en UTC: de madrugada no coinciden.
+const todayMadrid = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 
 function newPublicToken() {
   return crypto.randomBytes(24).toString('hex');
 }
 
-// Numeración por autónomo y año: P-2026-0001. No es una serie fiscal.
-async function nextNumero(db, slug, now = new Date()) {
+// Numeración por autónomo y año: P-2026-0001 (presupuestos) y N-2026-0001
+// (notas de trabajo). No es una serie fiscal.
+async function nextNumero(db, slug, now = new Date(), tipo = 'presupuesto') {
   const year = now.getUTCFullYear();
-  const prefix = `P-${year}-`;
+  const prefix = `${tipo === 'nota' ? 'N' : 'P'}-${year}-`;
   const { data } = await db.from('quotes').select('numero').eq('card_slug', slug).like('numero', `${prefix}%`);
   const max = (data || []).reduce((m, r) => {
     const n = parseInt(String(r.numero).slice(prefix.length), 10);
@@ -102,6 +123,7 @@ const fmtEur = (n, lang) => new Intl.NumberFormat(lang === 'ca' ? 'ca-ES' : 'es-
 const STR = {
   es: {
     wa: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, soy ${nom}. Te paso el presupuesto: ${total} con IVA. Lo puedes ver y aceptar aquí: ${url}`,
+    waNota: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, soy ${nom}. Te paso la nota del trabajo: ${total} con IVA. La puedes ver aquí: ${url}`,
     notaDefecto: 'Precios con IVA incluido. Validez de 30 días. Material y mano de obra según se detalla.',
     accSubject: (c) => `${c || 'Tu cliente'} ha aceptado el presupuesto`,
     recSubject: (c) => `${c || 'Tu cliente'} ha dicho «ahora no» al presupuesto`,
@@ -116,6 +138,7 @@ const STR = {
   },
   ca: {
     wa: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, sóc ${nom}. Et passo el pressupost: ${total} amb IVA. El pots veure i acceptar aquí: ${url}`,
+    waNota: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, sóc ${nom}. Et passo la nota de la feina: ${total} amb IVA. La pots veure aquí: ${url}`,
     notaDefecto: 'Preus amb IVA inclòs. Validesa de 30 dies. Material i mà d’obra segons es detalla.',
     accSubject: (c) => `${c || 'El teu client'} ha acceptat el pressupost`,
     recSubject: (c) => `${c || 'El teu client'} ha dit «ara no» al pressupost`,
@@ -134,7 +157,7 @@ function waSendText({ card, quote, url }) {
   const lang = card.idioma === 'ca' ? 'ca' : 'es';
   const first = String(quote.cliente_nombre || '').split(' ')[0];
   const nom = String(card.nombre || '').split(' ')[0] || card.nombre || '';
-  return STR[lang].wa(first, nom, fmtEur(totals(quote).total, lang), url);
+  return STR[lang][esNota(quote) ? 'waNota' : 'wa'](first, nom, fmtEur(totals(quote).total, lang), url);
 }
 
 const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -159,7 +182,8 @@ function buildResponseEmail({ card, quote, accepted, nota, editUrl }) {
 }
 
 module.exports = {
-  TIPOS, UNIDADES, IVAS, ESTADOS, MAX_PARTIDAS, RETENTION_DAYS, STR,
+  TIPOS, TIPOS_DOC, UNIDADES, IVAS, ESTADOS, MAX_PARTIDAS, RETENTION_DAYS, STR,
+  esNota, canInvoice, isLocked, validDate, todayMadrid,
   sanitizePartidas, sanitizePatch, totals, newPublicToken, nextNumero, publicUrl,
   retentionCutoff, waSendText, buildResponseEmail, fmtEur, r2, escHtml,
 };

@@ -6,7 +6,7 @@
 
 const PDFDocument = require('pdfkit');
 const QRCode = require('qrcode');
-const { totals, fmtEur } = require('./quotes');
+const { totals, fmtEur, esNota } = require('./quotes');
 const { invoiceTotals } = require('./invoice-proposal');
 
 const INK = '#0A1F44';
@@ -44,6 +44,21 @@ const T = {
     numPend: 'Núm. de factura: el que et doni el teu programa de facturació',
   },
 };
+
+// Textos propios de la nota de trabajo (migración 056).
+const NOTA = {
+  es: {
+    title: 'NOTA DE TRABAJO', fecha: 'Fecha del trabajo', notas: 'Observaciones',
+    pie: 'Nota de trabajo. No es una factura: si la necesitas, pídemela. Precios en euros.',
+    segun: (n, d) => `Según la nota de trabajo ${n}${d ? `, del ${d}` : ''}.`,
+  },
+  ca: {
+    title: 'NOTA DE TREBALL', fecha: 'Data de la feina', notas: 'Observacions',
+    pie: 'Nota de treball. No és una factura: si la necessites, demana-me-la. Preus en euros.',
+    segun: (n, d) => `Segons la nota de treball ${n}${d ? `, del ${d}` : ''}.`,
+  },
+};
+const textos = (quote, lang) => (esNota(quote) ? Object.assign({}, T[lang], NOTA[lang]) : T[lang]);
 
 const fmtDate = (d, lang) => new Date(d).toLocaleDateString(lang === 'ca' ? 'ca-ES' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 const fmtNum = (n, lang) => new Intl.NumberFormat(lang === 'ca' ? 'ca-ES' : 'es-ES', { maximumFractionDigits: 2 }).format(n);
@@ -95,7 +110,7 @@ async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'h
   const qr = await miniWebQr(card, siteUrl);
   return new Promise((resolve, reject) => {
     const lang = quote.idioma === 'ca' ? 'ca' : 'es';
-    const S = T[lang];
+    const S = textos(quote, lang);
     const doc = new PDFDocument({ size: 'A4', margin: 50, info: { Title: `${S.title} ${quote.numero}` } });
     const chunks = [];
     doc.on('data', c => chunks.push(c));
@@ -110,7 +125,8 @@ async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'h
       doc.font('Helvetica').fontSize(8).fillColor(SOFT)
         .text(S.pie, L, yPie, { width: W, align: 'center', lineBreak: false });
     };
-    const created = quote.sent_at || quote.created_at || new Date().toISOString();
+    const nota = esNota(quote);
+    const created = (nota && quote.fecha_trabajo) || quote.sent_at || quote.created_at || new Date().toISOString();
     const validUntil = new Date(new Date(created).getTime() + (quote.validez_dias || 30) * 864e5);
 
     // Cabecera
@@ -133,7 +149,7 @@ async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'h
     doc.font('Helvetica-Bold').fontSize(17).fillColor(INK).text(quote.titulo || card.nombre || '', L, TOP + 22, { width: HW });
     let y = doc.y + 12;
     doc.font('Helvetica').fontSize(9.5).fillColor(SOFT)
-      .text(`${S.num} ${quote.numero}   ·   ${S.fecha}: ${fmtDate(created, lang)}   ·   ${S.valido}: ${fmtDate(validUntil, lang)}`, L, y, { width: HW });
+      .text(`${S.num} ${quote.numero}   ·   ${S.fecha}: ${fmtDate(created, lang)}${nota ? '' : `   ·   ${S.valido}: ${fmtDate(validUntil, lang)}`}`, L, y, { width: HW });
     y = Math.max(doc.y + sp(18, 40), qr ? TOP - 6 + QR + sp(18, 40) : 0);
 
     // De / Para
@@ -188,7 +204,7 @@ async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'h
 function buildInvoiceProposalPDF({ quote, card, fiscal, factura }) {
   return new Promise((resolve, reject) => {
     const lang = quote.idioma === 'ca' ? 'ca' : 'es';
-    const S = T[lang];
+    const S = textos(quote, lang);
     const F = factura || {};
     const E = fiscal || {};
     const doc = new PDFDocument({ size: 'A4', margin: 50, info: { Title: `${S.fTitle} ${quote.numero}` } });
@@ -199,14 +215,15 @@ function buildInvoiceProposalPDF({ quote, card, fiscal, factura }) {
 
     const W = doc.page.width - 100;
     const L = 50;
+    const dSegun = esNota(quote) ? quote.fecha_trabajo : quote.responded_at;
     const fecha = F.generated_at || new Date().toISOString();
 
     doc.font('Helvetica-Bold').fontSize(9).fillColor(ACCENT).text(S.fTitle, L, 50, { characterSpacing: 1.5 });
     doc.font('Helvetica-Bold').fontSize(20).fillColor(INK).text(quote.titulo || E.nombre || card.nombre || '', L, 66, { width: W });
     let y = doc.y + 6;
     doc.font('Helvetica').fontSize(9.5).fillColor(SOFT).text(S.fSub, L, y, { width: W });
-    doc.text(`${S.fecha}: ${fmtDate(fecha, lang)}   ·   ${S.numPend}`, L, doc.y + 2, { width: W });
-    doc.text(S.segun(quote.numero, quote.responded_at ? fmtDate(quote.responded_at, lang) : ''), L, doc.y + 2, { width: W });
+    doc.text(`${T[lang].fecha}: ${fmtDate(fecha, lang)}   ·   ${S.numPend}`, L, doc.y + 2, { width: W });
+    doc.text(S.segun(quote.numero, dSegun ? fmtDate(dSegun, lang) : ''), L, doc.y + 2, { width: W });
     y = doc.y + 18;
 
     const col = W / 2 - 10;
