@@ -126,7 +126,7 @@ const STR = {
   es: {
     wa: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, soy ${nom}. Te paso el presupuesto: ${total} con IVA. Lo puedes ver y aceptar aquí: ${url}`,
     waNota: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, soy ${nom}. Te paso la propuesta de factura del trabajo: ${total} con IVA. La puedes ver aquí: ${url}`,
-    notaDefecto: 'Precios con IVA incluido. Validez de 30 días. Material y mano de obra según se detalla.',
+    notaDefecto: 'Precios de cada línea sin IVA; el total lo incluye. Validez de 30 días. Material y mano de obra según se detalla.',
     accSubject: (c) => `${c || 'Tu cliente'} ha aceptado el presupuesto`,
     recSubject: (c) => `${c || 'Tu cliente'} ha dicho «ahora no» al presupuesto`,
     accTitle: '¡Presupuesto aceptado!',
@@ -141,7 +141,7 @@ const STR = {
   ca: {
     wa: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, sóc ${nom}. Et passo el pressupost: ${total} amb IVA. El pots veure i acceptar aquí: ${url}`,
     waNota: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, sóc ${nom}. Et passo la proposta de factura de la feina: ${total} amb IVA. La pots veure aquí: ${url}`,
-    notaDefecto: 'Preus amb IVA inclòs. Validesa de 30 dies. Material i mà d’obra segons es detalla.',
+    notaDefecto: 'Preus de cada línia sense IVA; el total l’inclou. Validesa de 30 dies. Material i mà d’obra segons es detalla.',
     accSubject: (c) => `${c || 'El teu client'} ha acceptat el pressupost`,
     recSubject: (c) => `${c || 'El teu client'} ha dit «ara no» al pressupost`,
     accTitle: 'Pressupost acceptat!',
