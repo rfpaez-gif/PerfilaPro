@@ -8,7 +8,7 @@
 // La primera visita pasa el presupuesto de «enviado» a «visto» (salvo con
 // ?p=1, la vista previa del propio autónomo). Borradores: 404.
 //
-// Las notas de trabajo (migración 056) usan esta misma página con sus
+// Las «facturas» (propuestas; tipo 'nota', migración 056) usan esta misma página con sus
 // textos (NOTA) y sin aceptar ni rechazar.
 
 const { createClient } = require('@supabase/supabase-js');
@@ -64,17 +64,17 @@ const T = {
   },
 };
 
-// Lo que cambia cuando el documento es una nota de trabajo.
+// Lo que cambia cuando el documento es una propuesta de factura (tipo 'nota').
 const NOTA = {
   es: {
-    title: 'Nota de trabajo', fecha: 'Fecha del trabajo', notas: 'Observaciones',
-    waDuda: (n, num) => `Hola ${n}, tengo una duda sobre la nota de trabajo ${num}: `,
-    pie: 'Nota de trabajo, no es una factura. Si la necesitas, pídesela al profesional. Hecho con PerfilaPro.',
+    title: 'Propuesta de factura', fecha: 'Fecha del trabajo', notas: 'Observaciones',
+    waDuda: (n, num) => `Hola ${n}, tengo una duda sobre la propuesta de factura ${num}: `,
+    pie: 'Propuesta de factura: no es una factura ni tiene validez fiscal. Si necesitas la factura, pídesela al profesional. Hecho con PerfilaPro.',
   },
   ca: {
-    title: 'Nota de treball', fecha: 'Data de la feina', notas: 'Observacions',
-    waDuda: (n, num) => `Hola ${n}, tinc un dubte sobre la nota de treball ${num}: `,
-    pie: 'Nota de treball, no és una factura. Si la necessites, demana-la al professional. Fet amb PerfilaPro.',
+    title: 'Proposta de factura', fecha: 'Data de la feina', notas: 'Observacions',
+    waDuda: (n, num) => `Hola ${n}, tinc un dubte sobre la proposta de factura ${num}: `,
+    pie: 'Proposta de factura: no és una factura ni té validesa fiscal. Si necessites la factura, demana-la al professional. Fet amb PerfilaPro.',
   },
 };
 

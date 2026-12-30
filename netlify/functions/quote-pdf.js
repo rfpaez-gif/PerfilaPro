@@ -4,7 +4,7 @@
 // GET /api/quote-pdf?slug=&token=&id=            → el autónomo, desde el editor
 // GET /api/quote-pdf?slug=&token=&id=&doc=factura → propuesta de factura
 //      (Fase 2b, migración 054): solo el autónomo, solo de un presupuesto
-//      aceptado o una nota de trabajo enviada, y con la propuesta ya preparada (quotes action 'invoice')
+//      aceptado o una «factura» enviada, y con la propuesta ya preparada (quotes action 'invoice')
 //
 // private, no-store: lleva datos del cliente final.
 
@@ -59,7 +59,7 @@ function makeHandler(db, deps = {}) {
         statusCode: 200,
         headers: {
           'Content-Type': 'application/pdf',
-          'Content-Disposition': `inline; filename="propuesta-factura-${quote.numero}.pdf"`,
+          'Content-Disposition': `inline; filename="propuesta-factura-${QT.esNota(quote) ? 'gestoria-' : ''}${quote.numero}.pdf"`,
           'Cache-Control': 'private, no-store',
           'X-Robots-Tag': 'noindex',
         },
@@ -73,7 +73,7 @@ function makeHandler(db, deps = {}) {
       statusCode: 200,
       headers: {
         'Content-Type': 'application/pdf',
-        'Content-Disposition': `inline; filename="${QT.esNota(quote) ? 'nota-trabajo' : 'presupuesto'}-${quote.numero}.pdf"`,
+        'Content-Disposition': `inline; filename="${QT.esNota(quote) ? 'propuesta-factura' : 'presupuesto'}-${quote.numero}.pdf"`,
         'Cache-Control': 'private, no-store',
         'X-Robots-Tag': 'noindex',
       },

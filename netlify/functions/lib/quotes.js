@@ -75,7 +75,9 @@ function sanitizePatch(body) {
   return out;
 }
 
-// Nota de trabajo (migración 056): trabajo ya hecho, sin aceptación.
+// «Factura» en la web: propuesta de factura de un trabajo ya hecho, sin
+// presupuesto ni aceptación. En la BD conserva el nombre interno 'nota'
+// (migración 056).
 const esNota = q => !!q && q.tipo === 'nota';
 // La propuesta de factura sale de un presupuesto aceptado o de una nota
 // que el cliente ya ha recibido.
@@ -97,11 +99,11 @@ function newPublicToken() {
   return crypto.randomBytes(24).toString('hex');
 }
 
-// Numeración por autónomo y año: P-2026-0001 (presupuestos) y N-2026-0001
-// (notas de trabajo). No es una serie fiscal.
+// Numeración por autónomo y año: P-2026-0001 (presupuestos) y PF-2026-0001
+// (propuestas de factura; nunca «F-», que parecería una serie fiscal). No es una serie fiscal.
 async function nextNumero(db, slug, now = new Date(), tipo = 'presupuesto') {
   const year = now.getUTCFullYear();
-  const prefix = `${tipo === 'nota' ? 'N' : 'P'}-${year}-`;
+  const prefix = `${tipo === 'nota' ? 'PF' : 'P'}-${year}-`;
   const { data } = await db.from('quotes').select('numero').eq('card_slug', slug).like('numero', `${prefix}%`);
   const max = (data || []).reduce((m, r) => {
     const n = parseInt(String(r.numero).slice(prefix.length), 10);
@@ -123,7 +125,7 @@ const fmtEur = (n, lang) => new Intl.NumberFormat(lang === 'ca' ? 'ca-ES' : 'es-
 const STR = {
   es: {
     wa: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, soy ${nom}. Te paso el presupuesto: ${total} con IVA. Lo puedes ver y aceptar aquí: ${url}`,
-    waNota: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, soy ${nom}. Te paso la nota del trabajo: ${total} con IVA. La puedes ver aquí: ${url}`,
+    waNota: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, soy ${nom}. Te paso la propuesta de factura del trabajo: ${total} con IVA. La puedes ver aquí: ${url}`,
     notaDefecto: 'Precios con IVA incluido. Validez de 30 días. Material y mano de obra según se detalla.',
     accSubject: (c) => `${c || 'Tu cliente'} ha aceptado el presupuesto`,
     recSubject: (c) => `${c || 'Tu cliente'} ha dicho «ahora no» al presupuesto`,
@@ -138,7 +140,7 @@ const STR = {
   },
   ca: {
     wa: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, sóc ${nom}. Et passo el pressupost: ${total} amb IVA. El pots veure i acceptar aquí: ${url}`,
-    waNota: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, sóc ${nom}. Et passo la nota de la feina: ${total} amb IVA. La pots veure aquí: ${url}`,
+    waNota: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, sóc ${nom}. Et passo la proposta de factura de la feina: ${total} amb IVA. La pots veure aquí: ${url}`,
     notaDefecto: 'Preus amb IVA inclòs. Validesa de 30 dies. Material i mà d’obra segons es detalla.',
     accSubject: (c) => `${c || 'El teu client'} ha acceptat el pressupost`,
     recSubject: (c) => `${c || 'El teu client'} ha dit «ara no» al pressupost`,

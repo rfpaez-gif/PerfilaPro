@@ -45,17 +45,17 @@ const T = {
   },
 };
 
-// Textos propios de la nota de trabajo (migración 056).
+// Textos de la propuesta de factura de un trabajo ya hecho (tipo 'nota', migración 056).
 const NOTA = {
   es: {
-    title: 'NOTA DE TRABAJO', fecha: 'Fecha del trabajo', notas: 'Observaciones',
-    pie: 'Nota de trabajo. No es una factura: si la necesitas, pídemela. Precios en euros.',
-    segun: (n, d) => `Según la nota de trabajo ${n}${d ? `, del ${d}` : ''}.`,
+    title: 'PROPUESTA DE FACTURA', fecha: 'Fecha del trabajo', notas: 'Observaciones',
+    pie: 'Propuesta de factura. No es una factura ni tiene validez fiscal: si la necesitas, pídemela.',
+    segun: (n, d) => `Referencia ${n}${d ? `, trabajo del ${d}` : ''}.`,
   },
   ca: {
-    title: 'NOTA DE TREBALL', fecha: 'Data de la feina', notas: 'Observacions',
-    pie: 'Nota de treball. No és una factura: si la necessites, demana-me-la. Preus en euros.',
-    segun: (n, d) => `Segons la nota de treball ${n}${d ? `, del ${d}` : ''}.`,
+    title: 'PROPOSTA DE FACTURA', fecha: 'Data de la feina', notas: 'Observacions',
+    pie: 'Proposta de factura. No és una factura ni té validesa fiscal: si la necessites, demana-me-la.',
+    segun: (n, d) => `Referència ${n}${d ? `, feina del ${d}` : ''}.`,
   },
 };
 const textos = (quote, lang) => (esNota(quote) ? Object.assign({}, T[lang], NOTA[lang]) : T[lang]);

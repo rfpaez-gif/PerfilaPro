@@ -16,14 +16,16 @@
       eNombre: 'Escribe tu nombre.', eOficio: 'Dinos a qué te dedicas.',
       eWa: 'Pon un móvil español de 9 dígitos (empieza por 6 o 7).', eCp: 'El código postal tiene 5 números.',
       eEmail: 'Revisa el email: ahí te llega el enlace para editarla.', eNet: 'No hemos podido crearla. Vuelve a probar.',
-      busy: 'Preparando tu presupuesto…', cta: 'Hacer mi presupuesto →', none: 'Usar «{q}» tal cual',
+      busy: 'Preparando tu presupuesto…', cta: 'Hacer mi presupuesto →', title: 'Haz tu primer presupuesto',
+      f: { busy: 'Preparando tu factura…', cta: 'Preparar mi factura →', title: 'Prepara tu primera factura' }, none: 'Usar «{q}» tal cual',
     },
     ca: {
       name: 'El teu nom', job: 'El teu ofici', slug: 'el-teu-nom',
       eNombre: 'Escriu el teu nom.', eOficio: 'Digues-nos a què et dediques.',
       eWa: 'Posa un mòbil espanyol de 9 xifres (comença per 6 o 7).', eCp: 'El codi postal té 5 números.',
       eEmail: "Revisa l'email: t'hi arriba l'enllaç per editar-la.", eNet: "No l'hem pogut crear. Torna-ho a provar.",
-      busy: 'Preparant el teu pressupost…', cta: 'Fer el meu pressupost →', none: 'Fer servir «{q}» tal qual',
+      busy: 'Preparant el teu pressupost…', cta: 'Fer el meu pressupost →', title: 'Fes el teu primer pressupost',
+      f: { busy: 'Preparant la teva factura…', cta: 'Preparar la meva factura →', title: 'Prepara la teva primera factura' }, none: 'Fer servir «{q}» tal qual',
     },
   }[L];
 
@@ -36,13 +38,22 @@
       .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').substring(0, 40);
   }
 
+  // Qué viene a hacer: presupuesto (por defecto) o factura (trabajo ya hecho).
+  var doc = 'presupuesto';
+  function td(k) { return doc === 'factura' ? T.f[k] : T[k]; }
+  function setDoc(d) {
+    doc = d === 'factura' ? 'factura' : 'presupuesto';
+    var t = form.querySelector('[data-qs-title]'); if (t) t.textContent = td('title');
+    form.querySelector('[type=submit]').textContent = td('cta');
+  }
+
   // ── Botón «Haz tu primer presupuesto»: despliega el formulario
   var start = document.querySelector('[data-qs-start]');
   function openForm(focus) {
     if (form.hasAttribute('hidden')) {
       form.hidden = false;
       if (start) start.hidden = true;
-      ev('quick_signup_opened');
+      ev('quick_signup_opened', { doc: doc });
     }
     form.scrollIntoView({ behavior: 'smooth', block: 'center' });
     if (focus !== false) setTimeout(function () { (form.querySelector('[data-qs-step]:not([hidden]) input') || nombre).focus({ preventScroll: true }); }, 450);
@@ -187,13 +198,13 @@
       via: via,
     };
     var btn = form.querySelector('[type=submit]');
-    btn.disabled = true; btn.textContent = T.busy;
+    btn.disabled = true; btn.textContent = td('busy');
     ev('signup_submit_started', { sector: payload.sector, origen: 'landing' });
 
     fetch('/api/register-free', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
       .then(function (r) {
-        if (!r.ok) { btn.disabled = false; btn.textContent = T.cta; return showErr(r.j.error || T.eNet); }
+        if (!r.ok) { btn.disabled = false; btn.textContent = td('cta'); return showErr(r.j.error || T.eNet); }
         var j = r.j;
         if (typeof window.ppIdentify === 'function') window.ppIdentify(j.slug, { plan: j.demo_activated ? 'pro' : 'free', sector: payload.sector });
         if (j.demo_activated) ev(via ? 'signup_completed_demo_funnel' : 'signup_completed_web_funnel', { via: via, sector: payload.sector, origen: 'landing' });
@@ -201,7 +212,7 @@
         // Siguiente paso visible: el primer presupuesto (la mini web ya está creada).
         location.href = firstQuoteUrl(j.edit_url) || j.edit_url;
       })
-      .catch(function () { btn.disabled = false; btn.textContent = T.cta; showErr(T.eNet); });
+      .catch(function () { btn.disabled = false; btn.textContent = td('cta'); showErr(T.eNet); });
   });
 
   // /es/editar?slug=&token= → /es/presupuestos?slug=&token=&nuevo=primero
@@ -210,6 +221,7 @@
       var u = new URL(editUrl, location.origin);
       u.pathname = u.pathname.replace(/\/editar(\.html)?$/, '/presupuestos');
       u.searchParams.set('nuevo', 'primero');
+      if (doc === 'factura') u.searchParams.set('doc', 'factura');
       return u.pathname.indexOf('/presupuestos') >= 0 ? u.toString() : null;
     } catch (_) { return null; }
   }
@@ -219,6 +231,7 @@
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a[href="#alta"]'); if (!a) return;
     e.preventDefault();
+    setDoc(a.getAttribute('data-qs-doc'));
     openForm();
   });
   if (location.hash === '#alta') openForm(false);

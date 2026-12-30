@@ -1,4 +1,5 @@
--- 056 · Kit del Autónomo: nota de trabajo (con precio).
+-- 056 · Kit del Autónomo: «Factura» de un trabajo ya hecho (propuesta de
+-- factura; internamente 'nota', su primer nombre).
 --
 -- Hermana del presupuesto para trabajos YA HECHOS: mismas líneas, IVA y
 -- total, pero sin validez ni aceptación del cliente. No es una factura.

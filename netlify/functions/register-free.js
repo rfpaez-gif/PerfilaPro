@@ -28,7 +28,7 @@ function toSlug(name) {
 const WELCOME_EMAIL_STRINGS = {
   es: {
     intro1: 'Ya puedes hacer tus presupuestos desde el móvil: cuentas el trabajo, la IA te prepara el borrador, pones tus precios y lo mandas por WhatsApp.',
-    intro2: 'Tienes 5 documentos gratis, entre presupuestos y notas de trabajo. Tu mini web ya está creada y va dentro de cada documento, con su enlace y su QR.',
+    intro2: 'Tienes 5 documentos gratis, entre presupuestos y facturas. Tu mini web ya está creada y va dentro de cada documento, con su enlace y su QR.',
     quoteCta: 'Hacer un presupuesto →',
     editCta: 'Completar mi mini web',
     yourLink: 'Tu mini web',
@@ -39,7 +39,7 @@ const WELCOME_EMAIL_STRINGS = {
   },
   ca: {
     intro1: 'Ja pots fer els teus pressupostos des del mòbil: expliques la feina, la IA et prepara l’esborrany, hi poses els teus preus i l’envies per WhatsApp.',
-    intro2: 'Tens 5 documents gratis, entre pressupostos i notes de treball. La teva miniweb ja està creada i va dins de cada document, amb el seu enllaç i el seu QR.',
+    intro2: 'Tens 5 documents gratis, entre pressupostos i factures. La teva miniweb ja està creada i va dins de cada document, amb el seu enllaç i el seu QR.',
     quoteCta: 'Fer un pressupost →',
     editCta: 'Completar la meva miniweb',
     yourLink: 'La teva miniweb',

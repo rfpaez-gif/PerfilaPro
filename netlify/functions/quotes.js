@@ -10,7 +10,7 @@
 //                                  → sin petición: lo empieza el autónomo con
 //                                    los datos del cliente, el trabajo y hasta
 //                                    4 fotos (no se guardan: solo van a la IA)
-//            {tipo:'nota', ...}   → nota de trabajo (migración 056): trabajo
+//            {tipo:'nota', ...}   → «Factura» (migración 056): trabajo
 //                                    ya hecho, sin aceptación del cliente
 //   update   {id, patch}          → guarda cambios (no en aceptados ni en
 //                                    notas con propuesta de factura)
@@ -268,7 +268,7 @@ function makeHandler(db, deps = {}) {
           }
         }
         const { data, error } = await insertQuote(row, slug);
-        if (error && nota && NO_056.test(error.message || '')) return RQ.json(503, { error: lang === 'ca' ? 'La nota de treball encara no està disponible.' : 'La nota de trabajo aún no está disponible.' });
+        if (error && nota && NO_056.test(error.message || '')) return RQ.json(503, { error: lang === 'ca' ? 'La factura encara no està disponible.' : 'La factura aún no está disponible.' });
         if (error) return RQ.json(500, { error: 'No se ha podido crear el presupuesto' });
         // Sin Kit, gasta uno de los gratis. Solo sube: borrar no lo devuelve.
         if (!kit.active) {
@@ -281,7 +281,7 @@ function makeHandler(db, deps = {}) {
       case 'update': {
         const q = await loadQuote(slug, body.id);
         if (!q) return RQ.json(404, { error: 'Presupuesto no encontrado' });
-        if (QT.isLocked(q) && QT.esNota(q)) return RQ.json(409, { error: lang === 'ca' ? 'Aquesta nota ja té la proposta de factura preparada i no es pot canviar. Fes-ne una de nova.' : 'Esta nota ya tiene la propuesta de factura preparada y no se puede cambiar. Haz una nueva.' });
+        if (QT.isLocked(q) && QT.esNota(q)) return RQ.json(409, { error: lang === 'ca' ? 'Aquesta proposta ja té les dades per a la gestoria i no es pot canviar. Fes-ne una de nova.' : 'Esta propuesta ya tiene los datos para la gestoría y no se puede cambiar. Haz una nueva.' });
         if (QT.isLocked(q)) return RQ.json(409, { error: 'Este presupuesto ya está aceptado y no se puede cambiar. Haz uno nuevo.' });
         const patch = QT.sanitizePatch(body.patch);
         if (!QT.esNota(q)) delete patch.fecha_trabajo;
@@ -318,7 +318,7 @@ function makeHandler(db, deps = {}) {
       case 'invoice': {
         const q = await loadQuote(slug, body.id);
         if (!q) return RQ.json(404, { error: 'Presupuesto no encontrado' });
-        if (QT.esNota(q) && !QT.canInvoice(q)) return RQ.json(409, { error: lang === 'ca' ? 'Envia primer la nota al client.' : 'Envía primero la nota al cliente.' });
+        if (QT.esNota(q) && !QT.canInvoice(q)) return RQ.json(409, { error: lang === 'ca' ? 'Envia primer la proposta al client.' : 'Envía primero la propuesta al cliente.' });
         if (!QT.canInvoice(q)) return RQ.json(409, { error: lang === 'ca' ? 'La proposta de factura es prepara des d’un pressupost acceptat.' : 'La propuesta de factura se prepara desde un presupuesto aceptado.' });
         if (!(q.partidas || []).length) return RQ.json(400, { error: lang === 'ca' ? 'No hi ha cap línia.' : 'No hay ninguna línea.' });
         const f = IP.sanitizeFiscal(body.fiscal);

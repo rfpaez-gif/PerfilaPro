@@ -38,8 +38,8 @@ function makeHandler(db, emailClient) {
 
     const { data: quote } = await db.from('quotes').select('*').eq('public_token', t).maybeSingle();
     if (!quote) return RQ.json(404, { error: 'No encontrado' });
-    // Una nota de trabajo informa: no se acepta ni se rechaza.
-    if (QT.esNota(quote)) return RQ.json(409, { error: 'Una nota de trabajo no se acepta ni se rechaza' });
+    // Una propuesta de factura informa: no se acepta ni se rechaza.
+    if (QT.esNota(quote)) return RQ.json(409, { error: 'Una propuesta de factura no se acepta ni se rechaza' });
     if (!FROM[action].includes(quote.estado)) return RQ.json(409, { error: 'Este presupuesto ya no admite esa respuesta', estado: quote.estado });
 
     const now = new Date().toISOString();

@@ -8,12 +8,12 @@ const QT = require('../netlify/functions/lib/quotes.js');
 const AI = require('../netlify/functions/lib/quote-ai.js');
 const { _resetRateLimit } = require('../netlify/functions/lib/rate-limit.js');
 
-// Nota de trabajo (migración 056): trabajo ya hecho, con precio y sin aceptación.
+// «Factura»: propuesta de factura, tipo 'nota' (migración 056): trabajo ya hecho, con precio y sin aceptación.
 
 const TOKEN = 'b'.repeat(48);
 const CARD = { data: { slug: 'pepe', nombre: 'Pepe Ruiz', tagline: 'Fontanero', idioma: 'es', whatsapp: '34600123456', edit_token_expires_at: null }, error: null };
 const NOTA = {
-  id: 'n1', card_slug: 'pepe', tipo: 'nota', numero: 'N-2026-0001', public_token: TOKEN, cliente_nombre: 'Ana López', titulo: 'Cambio de grifo',
+  id: 'n1', card_slug: 'pepe', tipo: 'nota', numero: 'PF-2026-0001', public_token: TOKEN, cliente_nombre: 'Ana López', titulo: 'Cambio de grifo',
   partidas: [{ concepto: 'Grifo', tipo: 'material', cantidad: 1, unidad: 'ud', precio: 100, estimado: false }], iva: 21, estado: 'enviado',
   idioma: 'es', validez_dias: 30, fecha_trabajo: '2026-12-29', created_at: '2026-12-30T10:00:00Z', sent_at: '2026-12-30T10:00:00Z',
 };
@@ -25,13 +25,13 @@ describe('nota de trabajo', () => {
   beforeEach(() => { _resetRateLimit(); process.env.QUOTE_REQUESTS_ACTIVE = '1'; });
   afterEach(() => { delete process.env.QUOTE_REQUESTS_ACTIVE; });
 
-  it('create: numeración N-, fecha del trabajo, IA avisada y gasta de los mismos 5', async () => {
+  it('create: numeración PF-, fecha del trabajo, IA avisada y gasta de los mismos 5', async () => {
     const draft = vi.fn(async () => ({ ok: true, titulo: 'Cambio de grifo', partidas: [], dudas: [], model: 'm', ms: 1 }));
     const { db, log } = fakeDb({ 'cards.select.single': { data: Object.assign({}, CARD.data, { kit_free_used: 4 }), error: null } });
     const res = await makeHandler(db, { draft })(body({ action: 'create', tipo: 'nota', ai: true, trabajo: 'Cambiado el grifo' }));
     expect(res.statusCode).toBe(200);
     const row = log.find(q => q.op === 'insert').row;
-    expect(row).toMatchObject({ tipo: 'nota', numero: `N-${new Date().getUTCFullYear()}-0001`, notas: null });
+    expect(row).toMatchObject({ tipo: 'nota', numero: `PF-${new Date().getUTCFullYear()}-0001`, notas: null });
     expect(row.fecha_trabajo).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(draft.mock.calls[0][0].tipo).toBe('nota');
     expect(JSON.parse(res.body)).toMatchObject({ quote: { tipo: 'nota' }, kit: { free_left: 0, can_create: false } });
@@ -88,7 +88,7 @@ describe('nota de trabajo', () => {
     const { db, log } = fakeDb({ 'quotes.select.single': nota(), 'cards.select.single': CARD });
     const res = await makePage(db)(get({ t: TOKEN }));
     expect(res.statusCode).toBe(200);
-    expect(res.body).toContain('Nota de trabajo N-2026-0001');
+    expect(res.body).toContain('Propuesta de factura PF-2026-0001');
     expect(res.body).toContain('29 de diciembre de 2026');
     expect(res.body).toContain('no es una factura');
     expect(res.body).not.toContain('data-a="ask"');
@@ -103,13 +103,13 @@ describe('nota de trabajo', () => {
   it('PDF de la nota y de su propuesta de factura', async () => {
     const { db } = fakeDb({ 'quotes.select.single': nota({ factura: { cliente_nombre: 'Ana', irpf: 0, emisor: FISCAL } }), 'cards.select.single': CARD });
     const a = await makePdf(db)(get({ t: TOKEN }));
-    expect(a.headers['Content-Disposition']).toContain('nota-trabajo-N-2026-0001.pdf');
+    expect(a.headers['Content-Disposition']).toContain('propuesta-factura-PF-2026-0001.pdf');
     expect((await makePdf(db)(get({ slug: 'pepe', token: 'tok', id: 'n1', doc: 'factura' }))).statusCode).toBe(200);
   });
 
   it('WhatsApp y prompt hablan de una nota, en los dos idiomas', () => {
-    expect(QT.waSendText({ card: CARD.data, quote: NOTA, url: 'U' })).toMatch(/^Hola Ana, soy Pepe\. Te paso la nota del trabajo: 121,00.€ con IVA\. La puedes ver aquí: U$/);
-    expect(QT.waSendText({ card: { nombre: 'Pep', idioma: 'ca' }, quote: NOTA, url: 'U' })).toContain('la nota de la feina');
+    expect(QT.waSendText({ card: CARD.data, quote: NOTA, url: 'U' })).toMatch(/^Hola Ana, soy Pepe\. Te paso la propuesta de factura del trabajo: 121,00.€ con IVA\. La puedes ver aquí: U$/);
+    expect(QT.waSendText({ card: { nombre: 'Pep', idioma: 'ca' }, quote: NOTA, url: 'U' })).toContain('la proposta de factura de la feina');
     expect(AI.systemPrompt({ idioma: 'es', tipo: 'nota' })).toContain('YA HA HECHO');
   });
 });

@@ -93,7 +93,10 @@
 /* Portada · un mensaje y un botón (cierre 26/12). El botón despliega el alta
    (#alta, quick-signup.js); al terminar lleva a «Haz tu primer presupuesto». */
 .pp-start { margin-top: var(--pp-s-5, 24px); }
-.pp-start__btn { min-width: 260px; justify-content: center; }
+.pp-start__two { display: flex; flex-wrap: wrap; gap: 10px; }
+.pp-start__btn { min-width: 220px; justify-content: center; text-align: center; line-height: 1.2; }
+.pp-start__btn.pp-btn--ghost { background: #fff; border: 1.5px solid var(--color-tinta, #0A1F44); }
+.pp-start__btn small { display: block; font-size: 13px; font-weight: 500; margin-top: 2px; }
 .pp-start__micro { margin: 10px 0 0; font-size: 14px; color: var(--color-gris-500); }
 .pp-qs__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .pp-qs__chip { border: 1.5px solid var(--color-gris-200); background: #fff; border-radius: 999px; padding: 8px 14px; font: inherit; font-family: var(--font-sans); font-size: 14.5px; font-weight: 600; color: var(--color-tinta); cursor: pointer; }
