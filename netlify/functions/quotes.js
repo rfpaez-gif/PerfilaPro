@@ -37,6 +37,7 @@
 const { createClient } = require('@supabase/supabase-js');
 const { checkRateLimit, rateLimitResponse } = require('./lib/rate-limit');
 const RQ = require('./lib/quote-requests');
+const { siteUrlFor } = require('./lib/site-url');
 const QT = require('./lib/quotes');
 const AI = require('./lib/quote-ai');
 const KIT = require('./lib/kit');
@@ -56,10 +57,8 @@ const QUOTE_FIELDS_054 = QUOTE_FIELDS_052 + ', factura';
 const QUOTE_FIELDS = QUOTE_FIELDS_054 + ', tipo, fecha_trabajo';
 const NO_056 = /tipo|fecha_trabajo/;
 
-const siteUrl = () => process.env.SITE_URL || process.env.URL || 'https://perfilapro.es';
-
-function shape(q, card) {
-  const url = QT.publicUrl(siteUrl(), q.public_token);
+function shapeAt(siteUrl, q, card) {
+  const url = QT.publicUrl(siteUrl, q.public_token);
   return Object.assign({}, q, {
     tipo: QT.esNota(q) ? 'nota' : 'presupuesto',
     partidas: Array.isArray(q.partidas) ? q.partidas : [],
@@ -179,6 +178,7 @@ function makeHandler(db, deps = {}) {
     const { card } = a;
     const slug = card.slug;
     const lang = card.idioma === 'ca' ? 'ca' : 'es';
+    const shape = (q, c) => shapeAt(siteUrlFor(event), q, c);
 
     switch (body.action) {
       case 'list': {

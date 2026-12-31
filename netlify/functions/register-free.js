@@ -1,3 +1,4 @@
+const { siteUrlFor } = require('./lib/site-url');
 const { createClient } = require('@supabase/supabase-js');
 const { Resend } = require('resend');
 const crypto = require('crypto');
@@ -248,7 +249,7 @@ function makeHandler(db, emailClient = resend) {
       return { statusCode: 500, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Error al crear el perfil: ' + error.message }) };
     }
 
-    const siteUrl = process.env.URL || process.env.SITE_URL || 'https://perfilapro.es';
+    const siteUrl = siteUrlFor(event);
 
     // Auto-activación gratuita como Pro. Dos puertas independientes y
     // reversibles, ambas usan la misma maquinaria (lib/demo-activation):

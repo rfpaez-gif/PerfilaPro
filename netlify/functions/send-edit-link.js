@@ -1,3 +1,4 @@
+const { siteUrlFor } = require('./lib/site-url');
 const { createClient } = require('@supabase/supabase-js');
 const { Resend } = require('resend');
 const crypto = require('crypto');
@@ -114,7 +115,7 @@ function makeHandler(db, emailClient) {
         .update({ edit_token: token, edit_token_expires_at: tokenExpiry, edit_link_sent_at: new Date().toISOString() })
         .eq('slug', card.slug);
 
-      const siteUrl = process.env.URL || process.env.SITE_URL || 'https://perfilapro.es';
+      const siteUrl = siteUrlFor(event);
       const lang    = card.idioma === 'ca' ? 'ca' : 'es';
       // next='peticiones': el enlace vuelve a la vista de peticiones de presupuesto.
       const hash    = body.next === 'peticiones' ? '#peticiones' : '';

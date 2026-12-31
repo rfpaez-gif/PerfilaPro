@@ -11,6 +11,7 @@
 const { createClient } = require('@supabase/supabase-js');
 const { checkRateLimit, rateLimitResponse } = require('./lib/rate-limit');
 const RQ = require('./lib/quote-requests');
+const { siteUrlFor } = require('./lib/site-url');
 const QT = require('./lib/quotes');
 const { buildQuotePDF, buildInvoiceProposalPDF } = require('./lib/quote-pdf');
 
@@ -68,7 +69,7 @@ function makeHandler(db, deps = {}) {
       };
     }
 
-    const pdf = await build({ quote, card });
+    const pdf = await build({ quote, card, siteUrl: siteUrlFor(event) });
     return {
       statusCode: 200,
       headers: {

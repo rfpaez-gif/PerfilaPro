@@ -6,6 +6,7 @@
 // todos los enviados; las proformas en borrador no salen. Auth: slug +
 // edit_token, como quote-pdf. private, no-store: lleva datos del cliente.
 
+const { siteUrlFor } = require('./lib/site-url');
 const { createClient } = require('@supabase/supabase-js');
 const { checkRateLimit, rateLimitResponse } = require('./lib/rate-limit');
 const RQ = require('./lib/quote-requests');
@@ -34,7 +35,7 @@ function makeHandler(db) {
     const rows = REG.buildRows(data || []).filter(r => r.estado !== 'borrador' && (!ids || ids.has(r.id)));
     if (!rows.length) return RQ.json(404, { error: 'No hay trabajos que descargar' });
 
-    const siteUrl = process.env.SITE_URL || process.env.URL || 'https://perfilapro.es';
+    const siteUrl = siteUrlFor(event);
     const sheet = REG.buildSheet({ rows, card, siteUrl, lang: card.idioma });
     return {
       statusCode: 200,
