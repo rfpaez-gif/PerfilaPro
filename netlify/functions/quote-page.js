@@ -64,17 +64,17 @@ const T = {
   },
 };
 
-// Lo que cambia cuando el documento es una propuesta de factura (tipo 'nota').
+// Lo que cambia cuando el documento es una factura proforma (tipo 'nota').
 const NOTA = {
   es: {
-    title: 'Propuesta de factura', fecha: 'Fecha del trabajo', notas: 'Observaciones',
-    waDuda: (n, num) => `Hola ${n}, tengo una duda sobre la propuesta de factura ${num}: `,
-    pie: 'Propuesta de factura: no es una factura ni tiene validez fiscal. Si necesitas la factura, pídesela al profesional. Hecho con PerfilaPro.',
+    title: 'Factura proforma', fecha: 'Fecha del trabajo', notas: 'Observaciones',
+    waDuda: (n, num) => `Hola ${n}, tengo una duda sobre la factura proforma ${num}: `,
+    pie: 'Factura proforma, sin validez fiscal. Si necesitas la factura oficial, pídesela al profesional. Hecho con PerfilaPro.', sinValidez: 'Sin validez fiscal',
   },
   ca: {
-    title: 'Proposta de factura', fecha: 'Data de la feina', notas: 'Observacions',
-    waDuda: (n, num) => `Hola ${n}, tinc un dubte sobre la proposta de factura ${num}: `,
-    pie: 'Proposta de factura: no és una factura ni té validesa fiscal. Si necessites la factura, demana-la al professional. Fet amb PerfilaPro.',
+    title: 'Factura proforma', fecha: 'Data de la feina', notas: 'Observacions',
+    waDuda: (n, num) => `Hola ${n}, tinc un dubte sobre la factura proforma ${num}: `,
+    pie: 'Factura proforma, sense validesa fiscal. Si necessites la factura oficial, demana-la al professional. Fet amb PerfilaPro.', sinValidez: 'Sense validesa fiscal',
   },
 };
 
@@ -151,7 +151,7 @@ function renderQuote({ quote, card, lang, preview, example }) {
   <div class="who"><div class="av">${foto ? `<img src="${esc(foto)}" alt="">` : esc((card.nombre || '?').charAt(0).toUpperCase())}</div><div><b>${esc(card.nombre)}</b><span>${esc([oficio, card.zona].filter(Boolean).join(' · '))}</span></div></div>
   <p class="eb">${S.title} ${esc(quote.numero)}</p>
   <h1>${esc(quote.titulo || S.title)}</h1>
-  <p class="meta">${quote.cliente_nombre ? `<span class="meta__para">${S.para} <b>${esc(quote.cliente_nombre)}</b></span>` : ''}<span>${S.fecha}: ${fmtDate(created, lang)}</span>${nota ? '' : `<span>${S.valido}: ${fmtDate(valid, lang)}</span>`}</p>
+  <p class="meta">${quote.cliente_nombre ? `<span class="meta__para">${S.para} <b>${esc(quote.cliente_nombre)}</b></span>` : ''}<span>${S.fecha}: ${fmtDate(created, lang)}</span>${nota ? `<span>${S.sinValidez}</span>` : `<span>${S.valido}: ${fmtDate(valid, lang)}</span>`}</p>
   <div>${lines}</div>
   <div class="tt"><div><span>${S.base}</span><span>${eur(t.base)}</span></div><div><span>${S.iva(t.iva_pct)}</span><span>${eur(t.iva)}</span></div><div class="big"><span>${S.total}</span><span>${eur(t.total)}</span></div></div>
   ${quote.notas ? `<div class="nt"><b>${S.notas}</b>${esc(quote.notas)}</div>` : ''}

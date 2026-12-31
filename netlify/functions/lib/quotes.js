@@ -75,16 +75,38 @@ function sanitizePatch(body) {
   return out;
 }
 
-// «Factura» en la web: propuesta de factura de un trabajo ya hecho, sin
+// «Factura» en la web: factura proforma de un trabajo ya hecho, sin
 // presupuesto ni aceptación. En la BD conserva el nombre interno 'nota'
 // (migración 056).
 const esNota = q => !!q && q.tipo === 'nota';
-// La propuesta de factura sale de un presupuesto aceptado o de una nota
+// La factura proforma sale de un presupuesto aceptado o de una nota
 // que el cliente ya ha recibido.
 const canInvoice = q => (esNota(q) ? ['enviado', 'visto'].includes(q.estado) : q.estado === 'aceptado');
 // Cerrado a cambios: presupuesto aceptado, o nota con la propuesta de
 // factura ya preparada (los importes tienen que seguir cuadrando).
-const isLocked = q => (esNota(q) ? !!(q.factura && q.factura.emisor) : q.estado === 'aceptado');
+const isLocked = q => (esNota(q) ? !!(q.factura && (q.factura.emisor || q.factura.gestoria_at || q.factura.facturada_at)) : q.estado === 'aceptado');
+
+// Registro de trabajos: qué documentos son un trabajo y en qué punto están.
+//   borrador       factura proforma sin enviar todavía
+//   por_facturar → gestoria → facturada
+// null = no es un trabajo (presupuesto sin aceptar). No hay forma de quitar
+// un trabajo del registro ni de marcarlo como «no declarar»: es a propósito.
+const REGISTRO = ['por_facturar', 'gestoria', 'facturada'];
+function registroEstado(q) {
+  if (!canInvoice(q)) return esNota(q) ? 'borrador' : null;
+  const f = q.factura || {};
+  if (f.facturada_at) return 'facturada';
+  return f.gestoria_at ? 'gestoria' : 'por_facturar';
+}
+// `factura` con el nuevo estado; conserva los datos fiscales ya preparados.
+function setRegistroEstado(q, estado, numero, now = new Date()) {
+  const f = Object.assign({}, q.factura || {});
+  const at = now.toISOString();
+  if (estado === 'por_facturar') { delete f.gestoria_at; delete f.facturada_at; delete f.numero_oficial; }
+  if (estado === 'gestoria') { f.gestoria_at = f.gestoria_at || at; delete f.facturada_at; delete f.numero_oficial; }
+  if (estado === 'facturada') { f.facturada_at = f.facturada_at || at; f.numero_oficial = stripTags(numero).slice(0, 40) || null; }
+  return f;
+}
 
 function validDate(v) {
   const s = String(v || '');
@@ -125,7 +147,7 @@ const fmtEur = (n, lang) => new Intl.NumberFormat(lang === 'ca' ? 'ca-ES' : 'es-
 const STR = {
   es: {
     wa: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, soy ${nom}. Te paso el presupuesto: ${total} con IVA. Lo puedes ver y aceptar aquí: ${url}`,
-    waNota: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, soy ${nom}. Te paso la propuesta de factura del trabajo: ${total} con IVA. La puedes ver aquí: ${url}`,
+    waNota: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, soy ${nom}. Te paso la factura proforma del trabajo: ${total} con IVA. La puedes ver aquí: ${url}`,
     notaDefecto: 'Precios de cada línea sin IVA; el total lo incluye. Validez de 30 días. Material y mano de obra según se detalla.',
     accSubject: (c) => `${c || 'Tu cliente'} ha aceptado el presupuesto`,
     recSubject: (c) => `${c || 'Tu cliente'} ha dicho «ahora no» al presupuesto`,
@@ -134,13 +156,13 @@ const STR = {
     accBody: (c, n, t) => `<strong>${c || 'Tu cliente'}</strong> ha aceptado el presupuesto <strong>${n}</strong> de <strong>${t}</strong>. Llámale o escríbele para cerrar el día.`,
     recBody: (c, n) => `<strong>${c || 'Tu cliente'}</strong> ha respondido «ahora no» al presupuesto <strong>${n}</strong>.`,
     nota: 'Su mensaje',
-    accFactura: 'Cuando termines el trabajo, desde el presupuesto preparas la propuesta de factura en un clic.',
+    accFactura: 'Cuando termines el trabajo, desde el presupuesto preparas la factura proforma en un clic.',
     cta: 'Ver el presupuesto',
     wa2: 'Escribirle por WhatsApp',
   },
   ca: {
     wa: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, sóc ${nom}. Et passo el pressupost: ${total} amb IVA. El pots veure i acceptar aquí: ${url}`,
-    waNota: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, sóc ${nom}. Et passo la proposta de factura de la feina: ${total} amb IVA. La pots veure aquí: ${url}`,
+    waNota: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, sóc ${nom}. Et passo la factura proforma de la feina: ${total} amb IVA. La pots veure aquí: ${url}`,
     notaDefecto: 'Preus de cada línia sense IVA; el total l’inclou. Validesa de 30 dies. Material i mà d’obra segons es detalla.',
     accSubject: (c) => `${c || 'El teu client'} ha acceptat el pressupost`,
     recSubject: (c) => `${c || 'El teu client'} ha dit «ara no» al pressupost`,
@@ -149,7 +171,7 @@ const STR = {
     accBody: (c, n, t) => `<strong>${c || 'El teu client'}</strong> ha acceptat el pressupost <strong>${n}</strong> de <strong>${t}</strong>. Truca-li o escriu-li per tancar el dia.`,
     recBody: (c, n) => `<strong>${c || 'El teu client'}</strong> ha respost «ara no» al pressupost <strong>${n}</strong>.`,
     nota: 'El seu missatge',
-    accFactura: 'Quan acabis la feina, des del pressupost prepares la proposta de factura amb un clic.',
+    accFactura: 'Quan acabis la feina, des del pressupost prepares la factura proforma amb un clic.',
     cta: 'Veure el pressupost',
     wa2: 'Escriure-li per WhatsApp',
   },
@@ -185,7 +207,7 @@ function buildResponseEmail({ card, quote, accepted, nota, editUrl }) {
 
 module.exports = {
   TIPOS, TIPOS_DOC, UNIDADES, IVAS, ESTADOS, MAX_PARTIDAS, RETENTION_DAYS, STR,
-  esNota, canInvoice, isLocked, validDate, todayMadrid,
+  esNota, canInvoice, isLocked, REGISTRO, registroEstado, setRegistroEstado, validDate, todayMadrid,
   sanitizePartidas, sanitizePatch, totals, newPublicToken, nextNumero, publicUrl,
   retentionCutoff, waSendText, buildResponseEmail, fmtEur, r2, escHtml,
 };

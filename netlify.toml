@@ -353,6 +353,11 @@
   status = 200
 
 [[redirects]]
+  from   = "/api/quote-registry"
+  to     = "/.netlify/functions/quote-registry"
+  status = 200
+
+[[redirects]]
   from   = "/api/quote-respond"
   to     = "/.netlify/functions/quote-respond"
   status = 200

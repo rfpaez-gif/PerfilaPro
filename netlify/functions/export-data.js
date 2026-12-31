@@ -87,7 +87,7 @@ function makeHandler(db) {
     let presupuestos = [];
     try {
       const cols = 'numero, cliente_nombre, cliente_telefono, cliente_direccion, titulo, partidas, iva, notas, validez_dias, estado, sent_at, responded_at, respuesta_nota, created_at';
-      // Con la 054, también la propuesta de factura; sin ella, sin.
+      // Con la 054, también la factura proforma; sin ella, sin.
       // Y con la 056, el tipo (presupuesto o nota de trabajo).
       let { data, error } = await db.from('quotes').select(cols + ', factura, tipo, fecha_trabajo').eq('card_slug', slug);
       if (error) ({ data, error } = await db.from('quotes').select(cols + ', factura').eq('card_slug', slug));

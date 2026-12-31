@@ -73,6 +73,21 @@
     .bar .b{padding:14px 18px}
     .save{font-size:12px;color:var(--color-gris-500);text-align:right;min-height:16px;margin:-6px 0 8px}
     .news{margin-bottom:12px}.news small{display:block;font-size:12.5px;font-weight:500;margin-top:2px}
+    .reglnk{justify-content:space-between;margin-bottom:12px}
+    .reg .w{max-width:1040px}.regbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:10px;font-size:15px}
+    .sheet{padding:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .sheet table{border-collapse:collapse;width:100%;font-size:14.5px}
+    .sheet th,.sheet td{padding:10px 8px;border-bottom:1px solid #EEF0F3;text-align:left;vertical-align:middle}
+    .sheet th{font-size:12.5px;color:var(--color-gris-500);background:#F6F8FA;white-space:nowrap}
+    .sheet .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.sheet .nw{white-space:nowrap}
+    .sheet th:first-child,.sheet td:first-child{padding-left:12px}
+    .sheet input[type=checkbox]{width:22px;height:22px;accent-color:#00A865;display:block}
+    .sheet .wk{min-width:112px}.sheet .wk a{color:inherit;text-decoration:none;display:block}.sheet .wk span{display:block;font-size:13px;color:var(--color-gris-500)}
+    .swipe{display:none}
+    @media (max-width:640px){.swipe{display:block;margin:0 0 6px}.sheet table{font-size:13.5px}.sheet th,.sheet td{padding:10px 5px}.sheet th:first-child,.sheet td:first-child{padding-left:8px}.sheet .wk{min-width:92px}.pdfb{padding:9px 8px}}
+    .sheet tfoot td{font-weight:800;border-bottom:0;border-top:2px solid #0A1F44}
+    .pdfb{display:inline-block;padding:9px 11px;border-radius:10px;background:#E6F9F0;color:#065F46;font-weight:800;font-size:13px;text-decoration:none}
+    .sheet .st{max-width:none;font-weight:600}.st.por_facturar{background:#FEF3C7;color:#92400E}.st.gestoria{background:#E8F0FE;color:#1E40AF}.st.facturada{background:#E6F9F0;color:#065F46}
     .list a{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid #F0F1F3;color:inherit;text-decoration:none}
     .list a:first-child{border-top:0}
     .list .l1{flex:1}.list .l1 b{display:block}.list .l1 span{font-size:13px;color:var(--color-gris-500)}
@@ -109,16 +124,23 @@
     es: {
       mis: 'Mis presupuestos y facturas', nuevo: '+ Presupuesto', nuevoSub: 'antes del trabajo', nuevaNota: '+ Factura', nuevaNotaSub: 'el trabajo ya está hecho', vacio: 'Aún no has hecho ninguno. Empieza un presupuesto o una factura, o prepara un presupuesto desde una petición de un cliente.',
       tipoQ: '¿Qué necesitas?', tipoP: 'Presupuesto', tipoN: 'Factura', notaCorta: 'Factura',
-      // Textos que cambian cuando es una factura (propuesta de factura; en la BD, tipo 'nota').
+      // Textos que cambian cuando es una factura (factura proforma; en la BD, tipo 'nota').
       n: {
-        presu: 'Propuesta de factura', stT: 'Nueva factura', stFirst: 'Prepara tu primera factura', stSub: 'Cuéntanos qué has hecho y te preparamos la propuesta de factura, con el precio y el IVA. Se la mandas al cliente por WhatsApp. La factura oficial la emites tú o tu gestoría.',
+        presu: 'Factura proforma', stT: 'Nueva factura', stFirst: 'Prepara tu primera factura', stSub: 'Cuéntanos qué has hecho y te preparamos la factura proforma, con el precio y el IVA. Se la mandas al cliente por WhatsApp. La factura oficial la emites tú o tu gestoría.',
         stTrab: '¿Qué has hecho?', stTrabPh: 'Ej. Cambiado el grifo de la cocina, 1 hora, grifo 45 €', tituloPh: 'Ej. Cambio del grifo de la cocina', notas: 'Observaciones',
-        aiOkOwn: '✨ Propuesta preparada con lo que has contado. Revisa los precios en naranja: tócalos y pon los tuyos.',
-        confBorrar: '¿Borrar esta propuesta de factura?', visto: function (d) { return '👀 El cliente la abrió el ' + d + '.'; },
+        aiOkOwn: '✨ Proforma preparada con lo que has contado. Revisa los precios en naranja: tócalos y pon los tuyos.',
+        confBorrar: '¿Borrar esta factura proforma?', visto: function (d) { return '👀 El cliente la abrió el ' + d + '.'; },
         fT: '🧾 Para tu gestoría', fPrep: 'Añadir NIF y datos fiscales', fDesc: '📄 Descargar para la gestoría', fGo: 'Descargar para la gestoría (PDF)',
-        fHint: 'La misma propuesta con tu NIF y los datos fiscales, para emitir la factura oficial. Al prepararla, ya no se podrán cambiar los importes.',
+        fHint: 'La misma proforma con tu NIF y los datos fiscales, para emitir la factura oficial. Al prepararla, ya no se podrán cambiar los importes.',
       },
-      fechaTrab: 'Fecha del trabajo', notaCerrada: '🔒 Ya has preparado los datos para la gestoría, así que los importes no se pueden cambiar.',
+      reg: '📒 Registro de trabajos', regTit: 'Registro de trabajos', regN: function (n) { return n === 1 ? '1 por facturar' : n + ' por facturar'; }, regOk: 'Todo facturado o en la gestoría',
+      rVacio: 'Aquí saldrá cada trabajo: tus facturas y los presupuestos que te acepten.', rTodo: 'Todas las fechas', rTrim: function (t, a) { return t + '.º trimestre ' + a; },
+      rDesliza: 'Desliza la hoja para ver el estado, la base y el IVA →', rFecha: 'Fecha', rTrabajo: 'Cliente y trabajo', rTotal: 'Total', rEstado: 'Estado', rNum: 'Nº', rBase: 'Base', rIva: 'IVA', rSuma: 'Suma', rSel: 'Seleccionar', rSelTodos: 'Seleccionar los pendientes',
+      rEst: { borrador: 'Sin enviar', por_facturar: 'Por facturar', gestoria: 'En la gestoría', facturada: 'Facturada' },
+      rAyuda: 'Marca los trabajos y pásalos a tu gestoría. Se descarga una hoja de Excel con los datos y el enlace al PDF de cada uno.',
+      rPasar: 'Pasar a la gestoría', rMarcados: function (n) { return n === 1 ? '1 trabajo' : n + ' trabajos'; }, rBajar: '⬇ Descargar la hoja (Excel)', rPide: 'Número de la factura oficial (si ya lo tienes):',
+      rAviso: 'La factura oficial la emites tú o tu gestoría. A un particular, al terminar el trabajo; a una empresa o a otro autónomo, antes del día 16 del mes siguiente.',
+      fechaTrab: 'Fecha del trabajo', notaCerrada: '🔒 Ya está preparada para la gestoría, así que los importes no se pueden cambiar.',
       stT: 'Nuevo presupuesto', stFirst: 'Haz tu primer presupuesto', stSub: 'Cuéntanos el trabajo y te preparamos un borrador con precios orientativos. Lo revisas, pones tus precios y se lo mandas por WhatsApp.',
       stCli: '¿Para quién es?', stCliHint: 'Puedes rellenarlo después.', stTrab: '¿Qué trabajo es?', stTrabPh: 'Ej. Cambiar 3 enchufes y poner un punto de luz en el salón',
       stFotos: 'Fotos del trabajo (opcional)', stFotosHint: 'Hasta 4. Ayudan a afinar el borrador; no se guardan.', stAddFoto: '📷 Añadir fotos',
@@ -158,32 +180,39 @@
       pwB: 'Quiero el Kit', pwVer: 'Ver mis presupuestos', pwSubj: 'Quiero el Kit del Autónomo',
       pwMail: function (n, s) { return 'Hola, soy ' + n + ' (perfilapro.es/c/' + s + ') y quiero activar el Kit del Autónomo.'; },
       pwNota: 'Tus peticiones siguen llegando gratis y puedes contestarlas por WhatsApp.',
-      pwTitulo: 'Kit del Autónomo', pwP2: 'Presupuestos y facturas sin límite, borrador automático con las fotos del cliente, PDF, aceptación con un toque y propuesta de factura.',
+      pwTitulo: 'Kit del Autónomo', pwP2: 'Presupuestos y facturas sin límite, borrador automático con las fotos del cliente, PDF, aceptación con un toque y factura proforma.',
       pwIva: 'IVA incluido. Sin permanencia: cancelas cuando quieras y el Kit sigue activo hasta el final de lo pagado.',
       planNombre: { mensual: 'Mensual', trimestral: 'Trimestral', anual: 'Anual' },
       planCada: { mensual: 'al mes', trimestral: 'cada 3 meses', anual: 'al año' },
       planMes: function (x) { return 'Sale a ' + x + ' al mes'; }, planAhorro: function (x) { return 'Ahorras ' + x; },
       kitVer: 'Ver planes del Kit →', kitManage: 'Gestionar mi suscripción', kitGracias: '¡Gracias! Tu Kit del Autónomo está activo: presupuestos y facturas sin límite.',
       kitActivando: 'Estamos activando tu Kit. Si aún ves el límite, recarga la página en unos segundos.',
-      fT: '🧾 Propuesta de factura', fHint: 'Con los conceptos e importes de este presupuesto. No es una factura: pásala a tu programa de facturación o a tu gestoría.',
-      fPrep: 'Preparar propuesta de factura', fDesc: '📄 Descargar propuesta de factura', fCambiar: 'Cambiar datos',
+      fT: '🧾 Factura proforma', fHint: 'Con los conceptos e importes de este presupuesto. No es una factura: pásala a tu programa de facturación o a tu gestoría.',
+      fPrep: 'Preparar factura proforma', fDesc: '📄 Descargar factura proforma', fCambiar: 'Cambiar datos',
       fTus: 'Tus datos fiscales', fTusHint: 'Se guardan para la próxima vez.', fNom: 'Nombre o razón social', fNif: 'NIF', fDir: 'Dirección fiscal',
       fCli: 'Datos del cliente', fCnom: 'Nombre o razón social', fCnif: 'NIF (opcional si es un particular)', fCdir: 'Dirección',
       fIrpf: 'Retención de IRPF', fIrpfHint: 'Solo si facturas a una empresa o a otro autónomo: 15 % (7 % los tres primeros años de actividad). A un particular, sin retención.',
-      fGo: 'Descargar propuesta de factura (PDF)', fHecha: function (d) { return 'Preparada el ' + d + '.'; },
+      fGo: 'Descargar factura proforma (PDF)', fHecha: function (d) { return 'Preparada el ' + d + '.'; },
     },
     ca: {
       mis: 'Els meus pressupostos i factures', nuevo: '+ Pressupost', nuevoSub: 'abans de la feina', nuevaNota: '+ Factura', nuevaNotaSub: 'la feina ja està feta', vacio: 'Encara no n’has fet cap. Comença un pressupost o una factura, o prepara un pressupost des d’una petició d’un client.',
       tipoQ: 'Què necessites?', tipoP: 'Pressupost', tipoN: 'Factura', notaCorta: 'Factura',
       n: {
-        presu: 'Proposta de factura', stT: 'Nova factura', stFirst: 'Prepara la teva primera factura', stSub: 'Explica’ns què has fet i et preparem la proposta de factura, amb el preu i l’IVA. L’envies al client per WhatsApp. La factura oficial l’emets tu o la teva gestoria.',
+        presu: 'Factura proforma', stT: 'Nova factura', stFirst: 'Prepara la teva primera factura', stSub: 'Explica’ns què has fet i et preparem la factura proforma, amb el preu i l’IVA. L’envies al client per WhatsApp. La factura oficial l’emets tu o la teva gestoria.',
         stTrab: 'Què has fet?', stTrabPh: 'Ex. Canviada l’aixeta de la cuina, 1 hora, aixeta 45 €', tituloPh: 'Ex. Canvi de l’aixeta de la cuina', notas: 'Observacions',
-        aiOkOwn: '✨ Proposta preparada amb el que has explicat. Revisa els preus en taronja: toca’ls i posa-hi els teus.',
-        confBorrar: 'Esborrar aquesta proposta de factura?', visto: function (d) { return '👀 El client la va obrir el ' + d + '.'; },
+        aiOkOwn: '✨ Proforma preparada amb el que has explicat. Revisa els preus en taronja: toca’ls i posa-hi els teus.',
+        confBorrar: 'Esborrar aquesta factura proforma?', visto: function (d) { return '👀 El client la va obrir el ' + d + '.'; },
         fT: '🧾 Per a la teva gestoria', fPrep: 'Afegir NIF i dades fiscals', fDesc: '📄 Descarregar per a la gestoria', fGo: 'Descarregar per a la gestoria (PDF)',
-        fHint: 'La mateixa proposta amb el teu NIF i les dades fiscals, per emetre la factura oficial. En preparar-la, ja no es podran canviar els imports.',
+        fHint: 'La mateixa proforma amb el teu NIF i les dades fiscals, per emetre la factura oficial. En preparar-la, ja no es podran canviar els imports.',
       },
-      fechaTrab: 'Data de la feina', notaCerrada: '🔒 Ja has preparat les dades per a la gestoria, així que els imports no es poden canviar.',
+      reg: '📒 Registre de feines', regTit: 'Registre de feines', regN: function (n) { return n === 1 ? '1 per facturar' : n + ' per facturar'; }, regOk: 'Tot facturat o a la gestoria',
+      rVacio: 'Aquí sortirà cada feina: les teves factures i els pressupostos que t’acceptin.', rTodo: 'Totes les dates', rTrim: function (t, a) { return t + 'r trimestre '.replace('r', { 1: 'r', 2: 'n', 3: 'r', 4: 't' }[t]) + a; },
+      rDesliza: 'Llisca el full per veure l’estat, la base i l’IVA →', rFecha: 'Data', rTrabajo: 'Client i feina', rTotal: 'Total', rEstado: 'Estat', rNum: 'Núm.', rBase: 'Base', rIva: 'IVA', rSuma: 'Suma', rSel: 'Seleccionar', rSelTodos: 'Seleccionar els pendents',
+      rEst: { borrador: 'Sense enviar', por_facturar: 'Per facturar', gestoria: 'A la gestoria', facturada: 'Facturada' },
+      rAyuda: 'Marca les feines i passa-les a la teva gestoria. Es descarrega un full d’Excel amb les dades i l’enllaç al PDF de cadascuna.',
+      rPasar: 'Passar a la gestoria', rMarcados: function (n) { return n === 1 ? '1 feina' : n + ' feines'; }, rBajar: '⬇ Descarregar el full (Excel)', rPide: 'Número de la factura oficial (si ja el tens):',
+      rAviso: 'La factura oficial l’emets tu o la teva gestoria. A un particular, en acabar la feina; a una empresa o a un altre autònom, abans del dia 16 del mes següent.',
+      fechaTrab: 'Data de la feina', notaCerrada: '🔒 Ja està preparada per a la gestoria, així que els imports no es poden canviar.',
       stT: 'Nou pressupost', stFirst: 'Fes el teu primer pressupost', stSub: 'Explica’ns la feina i et preparem un esborrany amb preus orientatius. El revises, hi poses els teus preus i l’envies per WhatsApp.',
       stCli: 'Per a qui és?', stCliHint: 'Ho pots omplir després.', stTrab: 'Quina feina és?', stTrabPh: 'Ex. Canviar 3 endolls i posar un punt de llum al menjador',
       stFotos: 'Fotos de la feina (opcional)', stFotosHint: 'Fins a 4. Ajuden a afinar l’esborrany; no es desen.', stAddFoto: '📷 Afegir fotos',
@@ -223,19 +252,19 @@
       pwB: 'Vull el Kit', pwVer: 'Veure els meus pressupostos', pwSubj: 'Vull el Kit de l’Autònom',
       pwMail: function (n, s) { return 'Hola, sóc ' + n + ' (perfilapro.es/c/' + s + ') i vull activar el Kit de l’Autònom.'; },
       pwNota: 'Les teves peticions continuen arribant gratis i les pots respondre per WhatsApp.',
-      pwTitulo: 'Kit de l’Autònom', pwP2: 'Pressupostos i factures sense límit, esborrany automàtic amb les fotos del client, PDF, acceptació amb un toc i proposta de factura.',
+      pwTitulo: 'Kit de l’Autònom', pwP2: 'Pressupostos i factures sense límit, esborrany automàtic amb les fotos del client, PDF, acceptació amb un toc i factura proforma.',
       pwIva: 'IVA inclòs. Sense permanència: cancel·les quan vulguis i el Kit continua actiu fins al final del que has pagat.',
       planNombre: { mensual: 'Mensual', trimestral: 'Trimestral', anual: 'Anual' },
       planCada: { mensual: 'al mes', trimestral: 'cada 3 mesos', anual: 'l’any' },
       planMes: function (x) { return 'Surt a ' + x + ' al mes'; }, planAhorro: function (x) { return 'Estalvies ' + x; },
       kitVer: 'Veure els plans del Kit →', kitManage: 'Gestionar la meva subscripció', kitGracias: 'Gràcies! El teu Kit de l’Autònom està actiu: pressupostos i factures sense límit.',
       kitActivando: 'Estem activant el teu Kit. Si encara veus el límit, recarrega la pàgina d’aquí a uns segons.',
-      fT: '🧾 Proposta de factura', fHint: 'Amb els conceptes i imports d’aquest pressupost. No és una factura: passa-la al teu programa de facturació o a la teva gestoria.',
-      fPrep: 'Preparar proposta de factura', fDesc: '📄 Descarregar la proposta de factura', fCambiar: 'Canviar dades',
+      fT: '🧾 Factura proforma', fHint: 'Amb els conceptes i imports d’aquest pressupost. No és una factura: passa-la al teu programa de facturació o a la teva gestoria.',
+      fPrep: 'Preparar factura proforma', fDesc: '📄 Descarregar la factura proforma', fCambiar: 'Canviar dades',
       fTus: 'Les teves dades fiscals', fTusHint: 'Es desen per a la propera vegada.', fNom: 'Nom o raó social', fNif: 'NIF', fDir: 'Adreça fiscal',
       fCli: 'Dades del client', fCnom: 'Nom o raó social', fCnif: 'NIF (opcional si és un particular)', fCdir: 'Adreça',
       fIrpf: 'Retenció d’IRPF', fIrpfHint: 'Només si factures a una empresa o a un altre autònom: 15 % (7 % els tres primers anys d’activitat). A un particular, sense retenció.',
-      fGo: 'Descarregar la proposta de factura (PDF)', fHecha: function (d) { return 'Preparada el ' + d + '.'; },
+      fGo: 'Descarregar la factura proforma (PDF)', fHecha: function (d) { return 'Preparada el ' + d + '.'; },
     },
   }[L];
 
@@ -245,7 +274,7 @@
   var bar = document.getElementById('bar');
   // Igual que QT.isLocked / QT.canInvoice en el servidor.
   function esNota(q) { return !!q && q.tipo === 'nota'; }
-  function locked(q) { return esNota(q) ? !!(q.factura && q.factura.emisor) : q.estado === 'aceptado'; }
+  function locked(q) { return esNota(q) ? !!(q.factura && (q.factura.emisor || q.factura.gestoria_at || q.factura.facturada_at)) : q.estado === 'aceptado'; }
   function canInvoice(q) { return esNota(q) ? q.estado === 'enviado' || q.estado === 'visto' : q.estado === 'aceptado'; }
   // Texto según el documento abierto: presupuesto o factura (tipo 'nota').
   function tx(k) { return S.nota && T.n[k] !== undefined ? T.n[k] : T[k]; }
@@ -357,12 +386,87 @@
       }).join('');
       app.innerHTML = '<div class="top"><a class="back" href="' + esc(editorHref()) + '" aria-label="' + esc(T.volver) + '">←</a><h1>' + esc(T.mis) + '</h1></div>' +
         '<div class="acts news"><button class="b g" type="button" id="new"><span>' + esc(T.nuevo) + '<small>' + esc(T.nuevoSub) + '</small></span></button>' +
-        '<button class="b" type="button" id="newNota"><span>' + esc(T.nuevaNota) + '<small>' + esc(T.nuevaNotaSub) + '</small></span></button></div>' + kitLine(j.kit) +
+        '<button class="b" type="button" id="newNota"><span>' + esc(T.nuevaNota) + '<small>' + esc(T.nuevaNotaSub) + '</small></span></button></div>' + kitLine(j.kit) + regLink(j.quotes || []) +
         '<div class="box list">' + (items || '<p class="empty">' + esc(T.vacio) + '</p>') + '</div>';
       bindKitLine(j.kit);
       document.getElementById('new').onclick = function () { showStart(!(j.quotes || []).length); };
       document.getElementById('newNota').onclick = function () { showStart(!(j.quotes || []).length, true); };
     }).catch(function () { fail(0); });
+  }
+
+  // ── Registro de trabajos ────────────────────────────────────────
+  function regHref() { return selfHref() + '&vista=registro'; }
+  function regLink(qs) {
+    var works = qs.filter(function (q) { return q.registro; }); if (!works.length) return '';
+    var n = works.filter(function (q) { return q.registro === 'por_facturar'; }).length;
+    return '<a class="b reglnk" href="' + esc(regHref()) + '"><span>' + esc(T.reg) + '</span><span class="chip ' + (n ? 'visto' : 'aceptado') + '">' + esc(n ? T.regN(n) : T.regOk) + '</span></a>';
+  }
+  function pdfHref(r) { return '/api/quote-pdf?slug=' + encodeURIComponent(S.slug) + '&token=' + encodeURIComponent(S.token) + '&id=' + encodeURIComponent(r.id) + (r.con_nif ? '&doc=factura' : ''); }
+  function xlsHref(ids) { return '/api/quote-registry?slug=' + encodeURIComponent(S.slug) + '&token=' + encodeURIComponent(S.token) + (ids ? '&ids=' + ids.map(encodeURIComponent).join(',') : ''); }
+  function trimOf(r) { return r.fecha.slice(0, 4) + '-' + Math.ceil(Number(r.fecha.slice(5, 7)) / 3); }
+  function showRegistry() {
+    bar.hidden = true; document.body.classList.add('reg');
+    var rows = [], sel = {}, trim = '', err = '';
+    function shown() { return rows.filter(function (r) { return !trim || trimOf(r) === trim; }); }
+    function picked() { return shown().filter(function (r) { return sel[r.id]; }); }
+    function load() {
+      return api('registry').then(function (j) { if (j._status !== 200) return fail(j._status); rows = j.rows || []; draw(); }).catch(function () { fail(0); });
+    }
+    function mark(ids, estado, numero) {
+      return api('registry_mark', { ids: ids, estado: estado, numero: numero }).then(function (r) { err = r._status === 200 ? '' : r.error || T.errGen; return r._status === 200; }).catch(function () { err = T.errGuardar; return false; });
+    }
+    function rowHtml(r) {
+      var est = r.estado === 'borrador' ? '<span class="hint">' + esc(T.rEst.borrador) + '</span>'
+        : '<select class="un st ' + esc(r.estado) + '" data-est="' + esc(r.id) + '" aria-label="' + esc(T.rEstado) + '">' + ['por_facturar', 'gestoria', 'facturada'].map(function (e) { return '<option value="' + e + '"' + (r.estado === e ? ' selected' : '') + '>' + esc(T.rEst[e]) + '</option>'; }).join('') + '</select>' +
+          (r.numero_oficial ? '<div class="hint" style="margin:2px 0 0">' + esc(r.numero_oficial) + '</div>' : '');
+      return '<tr><td>' + (r.estado === 'por_facturar' ? '<input type="checkbox" data-sel="' + esc(r.id) + '"' + (sel[r.id] ? ' checked' : '') + ' aria-label="' + esc(T.rSel + ' ' + r.numero) + '">' : '') + '</td>' +
+        '<td class="nw">' + esc(r.fecha.split('-').reverse().join('/').replace(/\/20(\d\d)$/, '/$1')) + '</td>' +
+        '<td class="wk"><a href="' + esc(selfHref(r.id)) + '"><b>' + esc(r.cliente || T.sinCliente) + '</b><span>' + esc(r.titulo || '') + '</span></a></td>' +
+        '<td class="n"><b>' + eur(r.total) + '</b></td>' +
+        '<td><a class="pdfb" target="_blank" rel="noopener" href="' + esc(pdfHref(r)) + '" aria-label="PDF ' + esc(r.numero) + '">PDF</a></td>' +
+        '<td>' + est + '</td><td class="nw">' + esc(r.numero) + '</td><td class="n">' + eur(r.base) + '</td><td class="n">' + eur(r.iva) + '</td></tr>';
+    }
+    function draw() {
+      var trims = []; rows.forEach(function (r) { var t = trimOf(r); if (trims.indexOf(t) < 0) trims.push(t); });
+      trims.sort().reverse();
+      var vis = shown(), pend = vis.filter(function (r) { return r.estado === 'por_facturar'; }), pk = picked();
+      var sum = function (k) { return r2(vis.reduce(function (a, r) { return a + r[k]; }, 0)); };
+      app.innerHTML = '<div class="top"><a class="back" href="' + esc(selfHref()) + '" aria-label="' + esc(T.volver) + '">←</a><h1>' + esc(T.regTit) + '</h1></div>' +
+        (err ? '<div class="err">' + esc(err) + '</div>' : '') +
+        (!rows.length ? '<div class="box"><p class="empty">' + esc(T.rVacio) + '</p></div>' :
+          '<p class="hint" style="margin:-4px 0 12px;font-size:14.5px">' + esc(T.rAyuda) + '</p>' +
+          '<div class="regbar"><select class="un" id="rTrim" style="max-width:none">' + '<option value="">' + esc(T.rTodo) + '</option>' + trims.map(function (t) { var p = t.split('-'); return '<option value="' + t + '"' + (t === trim ? ' selected' : '') + '>' + esc(T.rTrim(p[1], p[0])) + '</option>'; }).join('') + '</select>' +
+            '<a class="lnk" href="' + esc(xlsHref(vis.filter(function (r) { return r.estado !== 'borrador'; }).map(function (r) { return r.id; }))) + '">' + esc(T.rBajar) + '</a></div>' +
+          '<p class="hint swipe">' + esc(T.rDesliza) + '</p><div class="box sheet" tabindex="0" role="region" aria-label="' + esc(T.regTit) + '"><table><thead><tr><th>' + (pend.length ? '<input type="checkbox" id="rAll"' + (pk.length === pend.length ? ' checked' : '') + ' aria-label="' + esc(T.rSelTodos) + '">' : '') + '</th><th>' + esc(T.rFecha) + '</th><th>' + esc(T.rTrabajo) + '</th><th class="n">' + esc(T.rTotal) + '</th><th>PDF</th><th>' + esc(T.rEstado) + '</th><th>' + esc(T.rNum) + '</th><th class="n">' + esc(T.rBase) + '</th><th class="n">' + esc(T.rIva) + '</th></tr></thead>' +
+            '<tbody>' + vis.map(rowHtml).join('') + '</tbody><tfoot><tr><td></td><td></td><td>' + esc(T.rSuma) + '</td><td class="n">' + eur(sum('total')) + '</td><td></td><td></td><td></td><td class="n">' + eur(sum('base')) + '</td><td class="n">' + eur(sum('iva')) + '</td></tr></tfoot></table></div>' +
+          '<p class="hint">' + esc(T.rAviso) + '</p>');
+      bar.hidden = !pk.length;
+      if (pk.length) {
+        document.getElementById('barLbl').textContent = T.rMarcados(pk.length);
+        document.getElementById('barTot').textContent = eur(r2(pk.reduce(function (a, r) { return a + r.total; }, 0)));
+        var sb = document.getElementById('barSend'); sb.hidden = false; sb.disabled = false; sb.className = 'b g'; sb.textContent = T.rPasar;
+      }
+    }
+    app.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.id === 'rTrim') { trim = t.value; sel = {}; draw(); }
+      else if (t.id === 'rAll') { sel = {}; if (t.checked) shown().forEach(function (r) { if (r.estado === 'por_facturar') sel[r.id] = 1; }); draw(); }
+      else if (t.dataset.sel) { if (t.checked) sel[t.dataset.sel] = 1; else delete sel[t.dataset.sel]; draw(); }
+      else if (t.dataset.est) {
+        var num = null;
+        if (t.value === 'facturada') { num = window.prompt(T.rPide, ''); if (num === null) return draw(); }
+        delete sel[t.dataset.est]; t.disabled = true;
+        ev('registry_mark', { estado: t.value, n: 1 });
+        mark([t.dataset.est], t.value, num).then(load);
+      }
+    });
+    S.onBar = function (btn) {
+      var ids = picked().map(function (r) { return r.id; }); if (!ids.length) return;
+      btn.disabled = true;
+      ev('registry_mark', { estado: 'gestoria', n: ids.length });
+      mark(ids, 'gestoria').then(function (ok) { sel = {}; return load().then(function () { if (ok) location.href = xlsHref(ids); }); });
+    };
+    load();
   }
 
   // ── Nuevo presupuesto sin petición (lo empieza el autónomo) ─────
@@ -525,7 +629,7 @@
     paintTotals();
   }
 
-  // ── Propuesta de factura (Fase 2b) ──────────────────────────────
+  // ── Factura proforma (Fase 2b) ──────────────────────────────
   function invoicePdfHref(q) { return '/api/quote-pdf?slug=' + encodeURIComponent(S.slug) + '&token=' + encodeURIComponent(S.token) + '&id=' + encodeURIComponent(q.id) + '&doc=factura'; }
   function facturaBox(q) {
     var F = q.factura || {}, E = S.fiscal || F.emisor || {};
@@ -672,11 +776,12 @@
       });
     } else if (b.id === 'del') {
       if (!window.confirm(tx('confBorrar'))) return;
-      api('delete', { id: q.id }).then(function () { location.href = selfHref(); });
+      api('delete', { id: q.id }).then(function (r) { if (r._status === 200) location.href = selfHref(); else setSave(r.error || T.errGen); });
     }
   });
 
   document.getElementById('barSend').addEventListener('click', function () {
+    if (S.onBar) return S.onBar(this);
     var q = S.q; if (!q) return;
     if (!q.partidas.length) { setSave(T.sinLineas); return; }
     var est = q.partidas.filter(function (p) { return p.estimado; }).length;
@@ -704,6 +809,7 @@
   if (!S.slug || !S.token) return fail(401);
   var id = P.get('id'), peticion = P.get('peticion');
   if (peticion) createFromRequest(peticion, P.get('n') || '');
+  else if (P.get('vista') === 'registro') showRegistry();
   else if (P.get('nuevo')) {
     // Desde el alta («Haz tu primer presupuesto») o el editor.
     history.replaceState(null, '', selfHref());

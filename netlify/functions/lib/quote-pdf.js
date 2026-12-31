@@ -22,11 +22,11 @@ const T = {
     pie: 'Propuesta de presupuesto. No es una factura. Precios en euros.',
     qr: 'Mi mini web',
     units: { ud: 'ud', h: 'h', m: 'm', m2: 'm²', servicio: '' },
-    fTitle: 'PROPUESTA DE FACTURA', fSub: 'Borrador para tu programa de facturación o tu gestoría',
+    fTitle: 'FACTURA PROFORMA', fSub: 'Sin validez fiscal · Borrador para tu programa de facturación o tu gestoría',
     emisor: 'Emisor', cliente: 'Cliente', nif: 'NIF',
     segun: (n, d) => `Según el presupuesto ${n}${d ? `, aceptado el ${d}` : ''}.`,
     irpf: (p) => `Retención IRPF (${p} %)`, aCobrar: 'TOTAL A COBRAR',
-    fPie: 'Propuesta de factura. No es una factura ni tiene validez fiscal: emítela desde tu programa de facturación o con tu gestoría.',
+    fPie: 'Factura proforma, sin validez fiscal. Emite la oficial desde tu programa de facturación o con tu gestoría.',
     numPend: 'Nº de factura: el que te dé tu programa de facturación',
   },
   ca: {
@@ -36,25 +36,25 @@ const T = {
     pie: 'Proposta de pressupost. No és una factura. Preus en euros.',
     qr: 'La meva miniweb',
     units: { ud: 'u', h: 'h', m: 'm', m2: 'm²', servicio: '' },
-    fTitle: 'PROPOSTA DE FACTURA', fSub: 'Esborrany per al teu programa de facturació o la teva gestoria',
+    fTitle: 'FACTURA PROFORMA', fSub: 'Sense validesa fiscal · Esborrany per al teu programa de facturació o la teva gestoria',
     emisor: 'Emissor', cliente: 'Client', nif: 'NIF',
     segun: (n, d) => `Segons el pressupost ${n}${d ? `, acceptat el ${d}` : ''}.`,
     irpf: (p) => `Retenció IRPF (${p} %)`, aCobrar: 'TOTAL A COBRAR',
-    fPie: 'Proposta de factura. No és una factura ni té validesa fiscal: emet-la des del teu programa de facturació o amb la teva gestoria.',
+    fPie: 'Factura proforma, sense validesa fiscal. Emet l’oficial des del teu programa de facturació o amb la teva gestoria.',
     numPend: 'Núm. de factura: el que et doni el teu programa de facturació',
   },
 };
 
-// Textos de la propuesta de factura de un trabajo ya hecho (tipo 'nota', migración 056).
+// Textos de la factura proforma de un trabajo ya hecho (tipo 'nota', migración 056).
 const NOTA = {
   es: {
-    title: 'PROPUESTA DE FACTURA', fecha: 'Fecha del trabajo', notas: 'Observaciones',
-    pie: 'Propuesta de factura. No es una factura ni tiene validez fiscal: si la necesitas, pídemela.',
+    title: 'FACTURA PROFORMA', fecha: 'Fecha del trabajo', notas: 'Observaciones',
+    pie: 'Factura proforma, sin validez fiscal. Si necesitas la factura oficial, pídemela.', sinValidez: 'Sin validez fiscal',
     segun: (n, d) => `Referencia ${n}${d ? `, trabajo del ${d}` : ''}.`,
   },
   ca: {
-    title: 'PROPOSTA DE FACTURA', fecha: 'Data de la feina', notas: 'Observacions',
-    pie: 'Proposta de factura. No és una factura ni té validesa fiscal: si la necessites, demana-me-la.',
+    title: 'FACTURA PROFORMA', fecha: 'Data de la feina', notas: 'Observacions',
+    pie: 'Factura proforma, sense validesa fiscal. Si necessites la factura oficial, demana-me-la.', sinValidez: 'Sense validesa fiscal',
     segun: (n, d) => `Referència ${n}${d ? `, feina del ${d}` : ''}.`,
   },
 };
@@ -69,7 +69,7 @@ const fmtTel = (t) => {
 };
 
 // Tabla de líneas (concepto · cantidad · precio · importe). La comparten el
-// presupuesto y la propuesta de factura. Devuelve la y donde termina.
+// presupuesto y la factura proforma. Devuelve la y donde termina.
 function drawLines(doc, quote, S, lang, L, W, y, gap = 8) {
   const cx = { concepto: L, cant: L + W * 0.50, precio: L + W * 0.63, importe: L + W * 0.84 };
   const cw = { concepto: W * 0.48, cant: W * 0.13, precio: W * 0.19, importe: W * 0.16 };
@@ -149,7 +149,7 @@ async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'h
     doc.font('Helvetica-Bold').fontSize(17).fillColor(INK).text(quote.titulo || card.nombre || '', L, TOP + 22, { width: HW });
     let y = doc.y + 12;
     doc.font('Helvetica').fontSize(9.5).fillColor(SOFT)
-      .text(`${S.num} ${quote.numero}   ·   ${S.fecha}: ${fmtDate(created, lang)}${nota ? '' : `   ·   ${S.valido}: ${fmtDate(validUntil, lang)}`}`, L, y, { width: HW });
+      .text(`${S.num} ${quote.numero}   ·   ${S.fecha}: ${fmtDate(created, lang)}${nota ? `   ·   ${S.sinValidez}` : `   ·   ${S.valido}: ${fmtDate(validUntil, lang)}`}`, L, y, { width: HW });
     y = Math.max(doc.y + sp(18, 40), qr ? TOP - 6 + QR + sp(18, 40) : 0);
 
     // De / Para
@@ -198,7 +198,7 @@ async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'h
   });
 }
 
-// Propuesta de factura (Fase 2b) desde un presupuesto aceptado. Mismo
+// Factura proforma (Fase 2b) desde un presupuesto aceptado. Mismo
 // diseño que el presupuesto, con emisor y cliente con NIF, retención de
 // IRPF y un pie que deja claro que no es una factura.
 function buildInvoiceProposalPDF({ quote, card, fiscal, factura }) {

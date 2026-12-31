@@ -8,7 +8,7 @@ const QT = require('../netlify/functions/lib/quotes.js');
 const AI = require('../netlify/functions/lib/quote-ai.js');
 const { _resetRateLimit } = require('../netlify/functions/lib/rate-limit.js');
 
-// «Factura»: propuesta de factura, tipo 'nota' (migración 056): trabajo ya hecho, con precio y sin aceptación.
+// «Factura»: factura proforma, tipo 'nota' (migración 056): trabajo ya hecho, con precio y sin aceptación.
 
 const TOKEN = 'b'.repeat(48);
 const CARD = { data: { slug: 'pepe', nombre: 'Pepe Ruiz', tagline: 'Fontanero', idioma: 'es', whatsapp: '34600123456', edit_token_expires_at: null }, error: null };
@@ -65,7 +65,7 @@ describe('nota de trabajo', () => {
     expect(log.some(q => q.table === 'cards')).toBe(false);
   });
 
-  it('update guarda la fecha; cerrada con la propuesta de factura → 409', async () => {
+  it('update guarda la fecha; cerrada con la factura proforma → 409', async () => {
     const { db, log } = fakeDb({ 'cards.select.single': CARD, 'quotes.select.single': nota(), 'quotes.update.single': nota() });
     await makeHandler(db)(body({ action: 'update', id: 'n1', patch: { fecha_trabajo: '2026-12-28' } }));
     expect(log.find(q => q.op === 'update').patch.fecha_trabajo).toBe('2026-12-28');
@@ -74,7 +74,7 @@ describe('nota de trabajo', () => {
     expect((await makeHandler(db2)(body({ action: 'update', id: 'n1', patch: { iva: 10 } }))).statusCode).toBe(409);
   });
 
-  it('propuesta de factura: desde una nota enviada o vista, no desde un borrador', async () => {
+  it('factura proforma: desde una nota enviada o vista, no desde un borrador', async () => {
     const run = async (estado) => {
       const { db } = fakeDb({ 'cards.select.single': CARD, 'quotes.select.single': nota({ estado }) });
       return (await makeHandler(db)(body({ action: 'invoice', id: 'n1', fiscal: FISCAL, factura: { cliente_nombre: 'Ana' } }))).statusCode;
@@ -88,9 +88,9 @@ describe('nota de trabajo', () => {
     const { db, log } = fakeDb({ 'quotes.select.single': nota(), 'cards.select.single': CARD });
     const res = await makePage(db)(get({ t: TOKEN }));
     expect(res.statusCode).toBe(200);
-    expect(res.body).toContain('Propuesta de factura PF-2026-0001');
+    expect(res.body).toContain('Factura proforma PF-2026-0001');
     expect(res.body).toContain('29 de diciembre de 2026');
-    expect(res.body).toContain('no es una factura');
+    expect(res.body).toContain('sin validez fiscal');
     expect(res.body).not.toContain('data-a="ask"');
     expect(res.body).not.toContain('data-a="no"');
     expect(res.body).not.toContain('Válido hasta');
@@ -100,16 +100,16 @@ describe('nota de trabajo', () => {
     expect(log2).toEqual([]);
   });
 
-  it('PDF de la nota y de su propuesta de factura', async () => {
+  it('PDF de la nota y de su factura proforma', async () => {
     const { db } = fakeDb({ 'quotes.select.single': nota({ factura: { cliente_nombre: 'Ana', irpf: 0, emisor: FISCAL } }), 'cards.select.single': CARD });
     const a = await makePdf(db)(get({ t: TOKEN }));
-    expect(a.headers['Content-Disposition']).toContain('propuesta-factura-PF-2026-0001.pdf');
+    expect(a.headers['Content-Disposition']).toContain('factura-proforma-PF-2026-0001.pdf');
     expect((await makePdf(db)(get({ slug: 'pepe', token: 'tok', id: 'n1', doc: 'factura' }))).statusCode).toBe(200);
   });
 
   it('WhatsApp y prompt hablan de una nota, en los dos idiomas', () => {
-    expect(QT.waSendText({ card: CARD.data, quote: NOTA, url: 'U' })).toMatch(/^Hola Ana, soy Pepe\. Te paso la propuesta de factura del trabajo: 121,00.€ con IVA\. La puedes ver aquí: U$/);
-    expect(QT.waSendText({ card: { nombre: 'Pep', idioma: 'ca' }, quote: NOTA, url: 'U' })).toContain('la proposta de factura de la feina');
+    expect(QT.waSendText({ card: CARD.data, quote: NOTA, url: 'U' })).toMatch(/^Hola Ana, soy Pepe\. Te paso la factura proforma del trabajo: 121,00.€ con IVA\. La puedes ver aquí: U$/);
+    expect(QT.waSendText({ card: { nombre: 'Pep', idioma: 'ca' }, quote: NOTA, url: 'U' })).toContain('la factura proforma de la feina');
     expect(AI.systemPrompt({ idioma: 'es', tipo: 'nota' })).toContain('YA HA HECHO');
   });
 });

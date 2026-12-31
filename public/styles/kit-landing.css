@@ -1,6 +1,6 @@
 /* Landing · Kit del Autónomo (es + ca).
    Hero: tres chips con lo que hace el Kit. Sección #kit: los tres pasos
-   (petición con fotos → presupuesto con IA → propuesta de factura), cada
+   (petición con fotos → presupuesto con IA → factura proforma), cada
    uno con una maqueta en CSS de lo que se ve de verdad en el producto. */
 
 .pp-kit-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 var(--pp-s-5); padding: 0; list-style: none; }
