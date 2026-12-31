@@ -6,7 +6,8 @@
 
 const PDFDocument = require('pdfkit');
 const QRCode = require('qrcode');
-const { totals, fmtEur, esNota } = require('./quotes');
+const { totals, fmtEur, esNota, clientLines } = require('./quotes');
+const { materialShare } = require('./materials');
 const { invoiceTotals } = require('./invoice-proposal');
 
 const INK = '#0A1F44';
@@ -28,6 +29,7 @@ const T = {
     irpf: (p) => `Retención IRPF (${p} %)`, aCobrar: 'TOTAL A COBRAR',
     fPie: 'Factura proforma, sin validez fiscal. Emite la oficial desde tu programa de facturación o con tu gestoría.',
     numPend: 'Nº de factura: el que te dé tu programa de facturación',
+    mat: (e, p) => `Materiales según las líneas: ${e} (${p} % de la base imponible).`,
   },
   ca: {
     title: 'PROPOSTA DE PRESSUPOST', num: 'Núm.', fecha: 'Data', valido: 'Vàlid fins al', para: 'Per a', de: 'De',
@@ -42,6 +44,7 @@ const T = {
     irpf: (p) => `Retenció IRPF (${p} %)`, aCobrar: 'TOTAL A COBRAR',
     fPie: 'Factura proforma, sense validesa fiscal. Emet l’oficial des del teu programa de facturació o amb la teva gestoria.',
     numPend: 'Núm. de factura: el que et doni el teu programa de facturació',
+    mat: (e, p) => `Materials segons les línies: ${e} (${p} % de la base imposable).`,
   },
 };
 
@@ -82,7 +85,7 @@ function drawLines(doc, quote, S, lang, L, W, y, gap = 8) {
   doc.moveTo(L, y).lineTo(L + W, y).strokeColor(LINE).lineWidth(1).stroke();
   y += gap;
 
-  (quote.partidas || []).forEach((p) => {
+  clientLines(quote).forEach((p) => {
     const h = Math.max(14, doc.font('Helvetica').fontSize(10).heightOfString(p.concepto, { width: cw.concepto }));
     if (y + h > doc.page.height - 170) { doc.addPage(); y = 50; }
     const unit = S.units[p.unidad] != null ? S.units[p.unidad] : p.unidad;
@@ -135,7 +138,7 @@ async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'h
     const TOP = 64;
     // k: 1 = aire completo (hasta 6 líneas); baja hacia el espaciado
     // compacto de antes a medida que crecen las líneas.
-    const nLines = (quote.partidas || []).length;
+    const nLines = clientLines(quote).length;
     const k = nLines <= 6 ? 1 : nLines >= 12 ? 0 : (12 - nLines) / 6;
     const sp = (compact, roomy) => compact + (roomy - compact) * k;
     const QR = 74;
@@ -252,6 +255,12 @@ function buildInvoiceProposalPDF({ quote, card, fiscal, factura }) {
     if (t.irpf_pct) row(S.irpf(t.irpf_pct), '-' + fmtEur(t.irpf, lang));
     y += 2;
     row(S.aCobrar, fmtEur(t.total, lang), true, 14);
+    // Al 10 %, la factura debe indicar el coste del material o que no pasa
+    // del 40 %: se lo damos a la gestoría (este PDF no lo ve el cliente).
+    const mat = materialShare(quote);
+    if (t.iva_pct === 10 && mat.material > 0) {
+      doc.font('Helvetica').fontSize(9).fillColor(SOFT).text(S.mat(fmtEur(mat.material, lang), fmtNum(mat.pct, lang)), L, y + 10, { width: W });
+    }
 
     // Sin margen inferior para que el pie de dos líneas no abra otra página.
     doc.page.margins.bottom = 0;

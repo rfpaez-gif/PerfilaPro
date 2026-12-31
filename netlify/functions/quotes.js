@@ -20,6 +20,8 @@
 //                                    aceptado o una nota enviada (Fase 2b, migración 054): guarda
 //                                    los datos fiscales y el PDF sale de
 //                                    quote-pdf con doc=factura
+//   materials {foto}              → lee la foto de un albarán y devuelve sus
+//                                    artículos (no guarda nada, lib/materials)
 //   registry                      → registro de trabajos: proformas y
 //                                    presupuestos aceptados, con su estado
 //   registry_mark {ids, estado, numero?} → por_facturar | gestoria | facturada
@@ -40,6 +42,7 @@ const AI = require('./lib/quote-ai');
 const KIT = require('./lib/kit');
 const IP = require('./lib/invoice-proposal');
 const REG = require('./lib/registry');
+const MAT = require('./lib/materials');
 const { normalizeSpanishPhone } = require('./lib/phone-utils');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
@@ -110,6 +113,7 @@ function parseOwnStart(body) {
 function makeHandler(db, deps = {}) {
   const draft = deps.draft || AI.draftFromRequest;
   const loadImages = deps.loadImages || AI.loadImages;
+  const readDelivery = deps.readDelivery || MAT.readDelivery;
   // Si la 056 (notas) o la 054 aún no están aplicadas, se sigue funcionando sin sus
   // columnas (solo las notas o la factura proforma quedan fuera).
   let quoteFields = QUOTE_FIELDS;
@@ -310,6 +314,16 @@ function makeHandler(db, deps = {}) {
             .eq('id', q.request_id).eq('card_slug', slug).in('estado', ['nueva', 'vista']);
         }
         return RQ.json(200, { quote: shape(data, card) });
+      }
+
+      case 'materials': {
+        // Una foto por llamada: el editor las manda de una en una.
+        const foto = parseOwnStart({ fotos: [body.foto] });
+        if (foto.error) return RQ.json(400, { error: foto.error[lang] });
+        const rlMat = checkRateLimit(event, { bucket: 'quote-materials', limit: 30, windowMs: 10 * 60 * 1000 });
+        if (rlMat.limited) return rateLimitResponse(rlMat.retryAfter);
+        const r = await readDelivery({ image: foto.fotos[0], idioma: lang });
+        return RQ.json(200, r);
       }
 
       case 'registry': {

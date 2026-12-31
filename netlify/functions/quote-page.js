@@ -134,7 +134,7 @@ function renderQuote({ quote, card, lang, preview, example }) {
   // La mini web del autónomo, a un toque (no las ocultas: public_card=false).
   const miniHref = card.slug && card.public_card !== false ? `/c/${encodeURIComponent(card.slug)}` : '';
   const eur = n => QT.fmtEur(n, lang);
-  const lines = (quote.partidas || []).map((p) => {
+  const lines = QT.clientLines(quote).map((p) => {
     const unit = S.units[p.unidad] != null ? S.units[p.unidad] : p.unidad;
     return `<div class="ln"><div><span class="c">${esc(p.concepto)}</span><span class="q">${fmtNum(p.cantidad, lang)}${unit ? ' ' + esc(unit) : ''} × ${eur(p.precio)}</span></div><div class="i">${eur(p.cantidad * p.precio)}</div></div>`;
   }).join('');

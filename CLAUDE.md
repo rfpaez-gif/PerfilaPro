@@ -204,6 +204,17 @@ La web enseña dos cosas: **Presupuesto** y **Factura** (decisión del 30/12). �
 - **Código**: acciones `registry` y `registry_mark {ids, estado, numero?}` en `quotes.js`; filas y hoja en `lib/registry.js`; Excel en `quote-registry.js` (`GET /api/quote-registry?slug&token[&ids]`) con `lib/xlsx-mini.js` (sin dependencias).
 - **Pendiente**: `purge-quote-requests` borra los `quotes` a los 365 días; para que el registro sirva ante Hacienda hay que ampliar el plazo y la política de privacidad.
 
+### Materiales con foto (Kit del Autónomo)
+
+En el editor, «📷 Materiales con foto» (1–4 fotos de albaranes o tiques) lee los artículos con IA y los mete en el presupuesto o la factura. Es opcional y sin migración: todo vive en **una sola partida** con `detalle` (`lib/materials.js`).
+
+- **Partida**: `{concepto, tipo:'material', precio:<suma>, detalle:[{concepto, cantidad, unidad, coste, tarifa, pvp, manual, dudoso}], margen:{modo:'tarifa'|'pct', pct}, vista}`. `sanitizeBlock` recalcula el precio en el servidor.
+- **Privacidad del margen**: `coste` y `tarifa` solo los ve el autónomo. Todo lo que ve el cliente (`quote-page`, PDFs) usa `QT.clientLines(q)`, **nunca `q.partidas`**. `vista`: `agrupado` (una línea, por defecto), `detallado` (cada artículo) o `todo` (el trabajo entero en una línea). El total es el mismo en las tres.
+- **Margen**: precio de tarifa del papel, o coste + %. El último elegido se recuerda en `localStorage.pp_mat_margen` (por dispositivo). Un precio tocado a mano (`manual`) ya no cambia con el margen.
+- **Lectura**: `quotes` acción `materials {foto}`, una foto por llamada, no guarda nada. La IA copia lo impreso y las cuentas las hace `parseReading`: el importe de la línea manda, precio y descuento («40+5») lo comprueban, detecta precios por 100 o 1.000 unidades, quita el IVA de los tiques y compara la suma con la del papel. Lo que no cuadra sale `dudoso` (naranja) y el envío avisa. Timeout 25 s (Netlify permite 60 s en las síncronas).
+- **IVA del 10 %**: exige que el material no pase del 40 % de la base (art. 91.Uno.2.10.º LIVA). El editor avisa si se pasa, ofrece añadir la frase si no, y el PDF de la gestoría lleva el importe y el porcentaje. Se mide con lo que se cobra, no con el coste: pendiente de confirmar con un gestor.
+- **Pendiente**: probar con albaranes reales; recordar precios de compras anteriores para albaranes sin precio.
+
 ### Factura proforma (Kit del Autónomo · Fase 2b)
 
 Cuando el cliente acepta un presupuesto, el autónomo prepara desde él una **factura proforma**: los mismos conceptos e importes, sus datos fiscales, los del cliente y, si factura a una empresa o a otro autónomo, la retención de IRPF. **No es una factura**: PerfilaPro no emite facturas por el autónomo (Verifactu exige un programa de facturación certificado). El PDF lo dice en la cabecera («Borrador para tu programa de facturación o tu gestoría») y en el pie, no lleva número de factura («el que te dé tu programa de facturación») y cita el presupuesto del que sale. Mismo interruptor que el resto del Kit (`QUOTE_REQUESTS_ACTIVE=1`); no consume la cuota de 5 gratis.

@@ -106,10 +106,10 @@ async function loadImages(db, bucket, paths) {
   return out;
 }
 
-function makeClient() {
+function makeClient(timeout = TIMEOUT_MS) {
   const Anthropic = require('@anthropic-ai/sdk');
   const C = Anthropic.default || Anthropic;
-  return new C({ timeout: TIMEOUT_MS, maxRetries: 0 });
+  return new C({ timeout, maxRetries: 0 });
 }
 
 // Devuelve {ok:true, titulo, partidas, dudas, model, ms} o {ok:false, reason}.
@@ -146,4 +146,4 @@ async function draftFromRequest({ client, images, texto, urgencia, direccion, of
   }
 }
 
-module.exports = { draftFromRequest, loadImages, isAiConfigured, aiModel, systemPrompt, userText, SCHEMA, DEFAULT_MODEL };
+module.exports = { draftFromRequest, loadImages, isAiConfigured, aiModel, makeClient, systemPrompt, userText, SCHEMA, DEFAULT_MODEL };

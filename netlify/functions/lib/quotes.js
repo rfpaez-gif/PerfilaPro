@@ -7,6 +7,7 @@
 
 const crypto = require('crypto');
 const { buildEmailLayout, COLORS } = require('./email-layout');
+const MAT = require('./materials');
 
 const TIPOS = ['material', 'mano_obra', 'desplazamiento', 'otro'];
 const UNIDADES = ['ud', 'h', 'm', 'm2', 'servicio'];
@@ -35,6 +36,7 @@ function sanitizePartidas(arr) {
   if (!Array.isArray(arr)) return [];
   return arr.slice(0, MAX_PARTIDAS).map((p) => {
     if (!p || typeof p !== 'object') return null;
+    if (MAT.isBlock(p)) return MAT.sanitizeBlock(p);
     const concepto = stripTags(p.concepto).slice(0, 120);
     if (!concepto) return null;
     return {
@@ -208,6 +210,6 @@ function buildResponseEmail({ card, quote, accepted, nota, editUrl }) {
 module.exports = {
   TIPOS, TIPOS_DOC, UNIDADES, IVAS, ESTADOS, MAX_PARTIDAS, RETENTION_DAYS, STR,
   esNota, canInvoice, isLocked, REGISTRO, registroEstado, setRegistroEstado, validDate, todayMadrid,
-  sanitizePartidas, sanitizePatch, totals, newPublicToken, nextNumero, publicUrl,
+  sanitizePartidas, sanitizePatch, totals, clientLines: MAT.clientLines, newPublicToken, nextNumero, publicUrl,
   retentionCutoff, waSendText, buildResponseEmail, fmtEur, r2, escHtml,
 };

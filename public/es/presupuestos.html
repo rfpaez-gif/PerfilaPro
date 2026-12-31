@@ -109,6 +109,16 @@
     .plan-tag.soft{background:#E6F9F0;color:#065F46}
     .plan[disabled]{cursor:default;opacity:.9}.plan.loading{opacity:.6}
     #fbox summary{list-style:none}#fbox summary::-webkit-details-marker{display:none}
+    .mat{background:#F6F8FA;border:1px solid #E5E7EB!important;border-radius:14px;padding:12px!important;margin:8px 0}
+    .mat .seg{gap:5px}.mat .seg button{padding:7px 9px;font-size:13.5px}.mat .lbl{margin-top:12px}
+    .mat .mg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.mat .mg .pr{height:38px}.mat .mg .pr input{width:52px;height:36px}
+    .mat summary{cursor:pointer;font-weight:700;padding:12px 0 4px;font-size:15px}
+    .mi{background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:8px 10px;margin-top:8px}
+    .mi.dud{border-color:#F59E0B;background:#FFFBEB}
+    .mi .c input{font-size:15px}.mi .r label{font-size:12px;color:var(--color-gris-500);display:block}
+    .mi .r{align-items:flex-end;gap:6px;flex-wrap:nowrap}.mi .r label{flex:1}.mi .r .in{padding:8px 6px;font-size:16px;text-align:right;color:var(--color-tinta,#0A1F44)}.mi .r select.in{width:auto;text-align:left;padding:8px 4px}
+    .gan{margin-top:12px;font-size:14.5px;display:grid;gap:2px}.gan b{white-space:nowrap}.gan div{display:flex;justify-content:space-between;gap:10px}
+    .ro .mat summary{pointer-events:auto}
     [hidden]{display:none!important}
   </style>
 </head>
@@ -187,6 +197,23 @@
       planMes: function (x) { return 'Sale a ' + x + ' al mes'; }, planAhorro: function (x) { return 'Ahorras ' + x; },
       kitVer: 'Ver planes del Kit →', kitManage: 'Gestionar mi suscripción', kitGracias: '¡Gracias! Tu Kit del Autónomo está activo: presupuestos y facturas sin límite.',
       kitActivando: 'Estamos activando tu Kit. Si aún ves el límite, recarga la página en unos segundos.',
+      mFoto: '📷 Materiales con foto', mLeyendo: function (i, n) { return 'Leyendo el albarán' + (n > 1 ? ' ' + i + ' de ' + n : '') + '…'; }, mTarda: 'Puede tardar unos segundos.',
+      mNom: 'Materiales', mVe: 'El cliente verá', mVista: { agrupado: 'Una línea', detallado: 'El detalle', todo: 'Un solo precio' },
+      mVistaH: { agrupado: 'Una línea con el importe de todo el material.', detallado: 'Cada artículo con su cantidad y su precio, sin lo que te cuesta.', todo: 'Todo el trabajo en una sola línea, con el material incluido.' },
+      mMargen: 'Cuánto cobras', mTarifa: 'Precio de tarifa', mPct: 'Coste + %', mArts: function (n) { return n === 1 ? '1 artículo' : n + ' artículos'; },
+      mCant: 'Cantidad', mCoste: 'Te cuesta', mPvp: 'Cobras', mOtro: '+ Artículo', mOtraFoto: '📷 Otra foto', mNuevo: 'Artículo', mUnits: { ud: 'ud', m: 'm', m2: 'm²', kg: 'kg', l: 'l' },
+      mCuesta: 'Te cuesta', mCobras: 'Cobras', mGanas: 'Ganas', mSoloTu: 'Lo que te cuesta y lo que ganas solo lo ves tú. Precios sin IVA.',
+      mFalta: function (n) { return n === 1 ? 'Falta el coste de 1 artículo.' : 'Falta el coste de ' + n + ' artículos.'; },
+      mSinTarifa: function (n) { return n === 1 ? '1 artículo no trae precio de tarifa y va a lo que te cuesta.' : n + ' artículos no traen precio de tarifa y van a lo que te cuestan.'; },
+      mRevisa: 'Revísalo con el papel', mSinPrecio: 'Sin precio en el papel', mRep: 'Parece repetido', mBien: 'Está bien ✓',
+      mOk: function (n) { return n === 1 ? '✨ He leído 1 artículo.' : '✨ He leído ' + n + ' artículos.'; }, mQuita: 'Quita lo que no sea de este trabajo.', mCuadra: 'La suma cuadra con la del papel.',
+      mNoCuadra: function (a, b) { return 'Ojo: lo leído suma ' + a + ' y en el papel pone ' + b + '. Puede faltar una línea o haber un número mal leído.'; },
+      mIvaQ: 'Los precios del papel llevaban IVA: se lo he quitado (21 %).', mSinP: function (n) { return n === 1 ? '1 artículo viene sin precio: ponlo tú.' : n + ' artículos vienen sin precio: ponlos tú.'; },
+      mNada: 'En una de las fotos no he podido leer materiales. Prueba con más luz y el papel estirado.', mErr: 'No se ha podido leer una de las fotos. Vuelve a probar.',
+      mOrient: function (n) { return 'El borrador ya tenía ' + (n === 1 ? '1 material orientativo' : n + ' materiales orientativos') + '. ¿Lo cambio por lo de la foto?'; },
+      m40no: function (p) { return 'Los materiales son el ' + p + ' % de la base. Para aplicar el IVA del 10 % no pueden pasar del 40 %: revisa el IVA o pregunta a tu gestoría.'; },
+      m40si: function (p) { return 'Los materiales son el ' + p + ' % de la base, por debajo del 40 % que permite el 10 %.'; }, m40add: 'Añadir la frase que lo indica',
+      m40frase: 'El coste de los materiales aportados no supera el 40 % de la base imponible.',
       fT: '🧾 Factura proforma', fHint: 'Con los conceptos e importes de este presupuesto. No es una factura: pásala a tu programa de facturación o a tu gestoría.',
       fPrep: 'Preparar factura proforma', fDesc: '📄 Descargar factura proforma', fCambiar: 'Cambiar datos',
       fTus: 'Tus datos fiscales', fTusHint: 'Se guardan para la próxima vez.', fNom: 'Nombre o razón social', fNif: 'NIF', fDir: 'Dirección fiscal',
@@ -259,6 +286,23 @@
       planMes: function (x) { return 'Surt a ' + x + ' al mes'; }, planAhorro: function (x) { return 'Estalvies ' + x; },
       kitVer: 'Veure els plans del Kit →', kitManage: 'Gestionar la meva subscripció', kitGracias: 'Gràcies! El teu Kit de l’Autònom està actiu: pressupostos i factures sense límit.',
       kitActivando: 'Estem activant el teu Kit. Si encara veus el límit, recarrega la pàgina d’aquí a uns segons.',
+      mFoto: '📷 Materials amb foto', mLeyendo: function (i, n) { return 'Llegint l’albarà' + (n > 1 ? ' ' + i + ' de ' + n : '') + '…'; }, mTarda: 'Pot trigar uns segons.',
+      mNom: 'Materials', mVe: 'El client veurà', mVista: { agrupado: 'Una línia', detallado: 'El detall', todo: 'Un sol preu' },
+      mVistaH: { agrupado: 'Una línia amb l’import de tot el material.', detallado: 'Cada article amb la quantitat i el preu, sense el que et costa.', todo: 'Tota la feina en una sola línia, amb el material inclòs.' },
+      mMargen: 'Quant cobres', mTarifa: 'Preu de tarifa', mPct: 'Cost + %', mArts: function (n) { return n === 1 ? '1 article' : n + ' articles'; },
+      mCant: 'Quantitat', mCoste: 'Et costa', mPvp: 'Cobres', mOtro: '+ Article', mOtraFoto: '📷 Una altra foto', mNuevo: 'Article', mUnits: { ud: 'u', m: 'm', m2: 'm²', kg: 'kg', l: 'l' },
+      mCuesta: 'Et costa', mCobras: 'Cobres', mGanas: 'Guanyes', mSoloTu: 'El que et costa i el que guanyes només ho veus tu. Preus sense IVA.',
+      mFalta: function (n) { return n === 1 ? 'Falta el cost d’1 article.' : 'Falta el cost de ' + n + ' articles.'; },
+      mSinTarifa: function (n) { return n === 1 ? '1 article no porta preu de tarifa i va al que et costa.' : n + ' articles no porten preu de tarifa i van al que et costen.'; },
+      mRevisa: 'Revisa-ho amb el paper', mSinPrecio: 'Sense preu al paper', mRep: 'Sembla repetit', mBien: 'Està bé ✓',
+      mOk: function (n) { return n === 1 ? '✨ He llegit 1 article.' : '✨ He llegit ' + n + ' articles.'; }, mQuita: 'Treu el que no sigui d’aquesta feina.', mCuadra: 'La suma quadra amb la del paper.',
+      mNoCuadra: function (a, b) { return 'Compte: el que he llegit suma ' + a + ' i al paper hi posa ' + b + '. Pot faltar una línia o haver-hi un número mal llegit.'; },
+      mIvaQ: 'Els preus del paper portaven IVA: l’he tret (21 %).', mSinP: function (n) { return n === 1 ? '1 article ve sense preu: posa’l tu.' : n + ' articles vénen sense preu: posa’ls tu.'; },
+      mNada: 'En una de les fotos no he pogut llegir materials. Prova amb més llum i el paper estirat.', mErr: 'No s’ha pogut llegir una de les fotos. Torna-ho a provar.',
+      mOrient: function (n) { return 'L’esborrany ja tenia ' + (n === 1 ? '1 material orientatiu' : n + ' materials orientatius') + '. Ho canvio pel de la foto?'; },
+      m40no: function (p) { return 'Els materials són el ' + p + ' % de la base. Per aplicar l’IVA del 10 % no poden passar del 40 %: revisa l’IVA o pregunta a la teva gestoria.'; },
+      m40si: function (p) { return 'Els materials són el ' + p + ' % de la base, per sota del 40 % que permet el 10 %.'; }, m40add: 'Afegir la frase que ho indica',
+      m40frase: 'El cost dels materials aportats no supera el 40 % de la base imposable.',
       fT: '🧾 Factura proforma', fHint: 'Amb els conceptes i imports d’aquest pressupost. No és una factura: passa-la al teu programa de facturació o a la teva gestoria.',
       fPrep: 'Preparar factura proforma', fDesc: '📄 Descarregar la factura proforma', fCambiar: 'Canviar dades',
       fTus: 'Les teves dades fiscals', fTusHint: 'Es desen per a la propera vegada.', fNom: 'Nom o raó social', fNif: 'NIF', fDir: 'Adreça fiscal',
@@ -281,10 +325,11 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function r2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
-  function num(v) { var n = Number(String(v).replace(',', '.')); return isFinite(n) ? n : 0; }
+  // «1.250,50» y «1250,50» valen lo mismo.
+  function num(v) { v = String(v); var n = Number((v.indexOf(',') >= 0 ? v.replace(/\./g, '') : v).replace(',', '.')); return isFinite(n) ? n : 0; }
   function eur(n) { return new Intl.NumberFormat(L === 'ca' ? 'ca-ES' : 'es-ES', { style: 'currency', currency: 'EUR' }).format(n || 0); }
   function eurR(n) { return new Intl.NumberFormat(L === 'ca' ? 'ca-ES' : 'es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 }).format(n || 0); }
-  function fmtN(n) { return new Intl.NumberFormat(L === 'ca' ? 'ca-ES' : 'es-ES', { maximumFractionDigits: 2 }).format(n || 0); }
+  function fmtN(n) { return new Intl.NumberFormat(L === 'ca' ? 'ca-ES' : 'es-ES', { maximumFractionDigits: 2, useGrouping: false }).format(n || 0); }
   function fmtD(d) { return new Date(d).toLocaleDateString(L === 'ca' ? 'ca-ES' : 'es-ES', { day: 'numeric', month: 'long' }); }
   function editorHref() { return '/' + L + '/editar?slug=' + encodeURIComponent(S.slug) + '&token=' + encodeURIComponent(S.token) + '#peticiones'; }
   function selfHref(id) { return '/' + L + '/presupuestos?slug=' + encodeURIComponent(S.slug) + '&token=' + encodeURIComponent(S.token) + (id ? '&id=' + encodeURIComponent(id) : ''); }
@@ -293,7 +338,7 @@
   function api(action, extra) {
     var body = Object.assign({ slug: S.slug, token: S.token, action: action }, extra || {});
     return fetch('/api/quotes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; if (typeof j.ai === 'boolean') S.ai = j.ai; return j; }); });
   }
 
   function totals(q) {
@@ -471,16 +516,17 @@
 
   // ── Nuevo presupuesto sin petición (lo empieza el autónomo) ─────
   var MAX_FOTOS = 4, MAX_SIDE = 1280, MAX_BYTES = 700 * 1024;
-  function readImg(file) {
+  function readImg(file, side, bytes) {
+    side = side || MAX_SIDE; bytes = bytes || MAX_BYTES;
     // Reduce y re-codifica en JPEG: pesa menos y pierde el EXIF (y el GPS).
     return new Promise(function (resolve, reject) {
       var url = URL.createObjectURL(file), im = new Image();
       im.onload = function () {
-        var k = Math.min(1, MAX_SIDE / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        var k = Math.min(1, side / Math.max(im.width, im.height)), c = document.createElement('canvas');
         c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
         c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
         var qq = 0.8, data = c.toDataURL('image/jpeg', qq);
-        while (data.length * 0.75 > MAX_BYTES && qq > 0.4) { qq -= 0.1; data = c.toDataURL('image/jpeg', qq); }
+        while (data.length * 0.75 > bytes && qq > 0.4) { qq -= 0.1; data = c.toDataURL('image/jpeg', qq); }
         resolve({ url: data, base64: data.split(',')[1] });
       };
       im.onerror = function () { URL.revokeObjectURL(url); reject(new Error('img')); };
@@ -555,7 +601,7 @@
   }
 
   function openQuote(q, aiResult, fiscal) {
-    S.q = q; S.aiResult = aiResult; S.nota = esNota(q);
+    S.q = q; S.aiResult = aiResult; S.nota = esNota(q); S.matMsg = ''; S.matOpen = false;
     if (fiscal) S.fiscal = fiscal;
     S.irpf = q.factura && q.factura.irpf ? q.factura.irpf : 0;
     history.replaceState(null, '', selfHref(q.id));
@@ -564,6 +610,7 @@
 
   // ── Editor ──────────────────────────────────────────────────────
   function lineHtml(p, i, ro) {
+    if (p.detalle) return matHtml(p, i, ro);
     var units = ['ud', 'h', 'm', 'm2', 'servicio'].map(function (u) { return '<option value="' + u + '"' + (p.unidad === u ? ' selected' : '') + '>' + esc(T.units[u]) + '</option>'; }).join('');
     return '<div class="ln" data-i="' + i + '">' +
       '<div class="c"><input data-f="concepto" value="' + esc(p.concepto) + '" maxlength="120" aria-label="' + esc(T.concepto) + '"' + (ro ? ' readonly' : '') + '>' +
@@ -574,6 +621,132 @@
       '<span class="pr' + (p.estimado ? ' est' : '') + '"><input data-f="precio" inputmode="decimal" value="' + esc(fmtN(p.precio)) + '">€</span></div>' +
       (p.estimado ? '<div class="est-b">' + esc(T.orient) + '</div>' : '') + '</div>';
   }
+
+  // ── Materiales con foto del albarán (lib/materials) ─────────────
+  // Una sola partida con `detalle`: el servidor recalcula su precio y decide
+  // qué líneas ve el cliente. Coste y margen no salen de aquí.
+  var MAT_SIDE = 1900, MAT_BYTES = 950 * 1024;
+  function matBlock(q) { return (q.partidas || []).filter(function (p) { return p.detalle; })[0]; }
+  function photoBtn(txt, css) { return '<label class="add" style="display:inline-flex;align-items:center;' + (css || '') + '">' + esc(txt) + '<input type="file" class="matf" accept="image/*" multiple hidden></label>'; }
+  function lastMargin() { try { var m = JSON.parse(localStorage.getItem('pp_mat_margen')); if (m && m.modo) return { modo: m.modo, pct: num(m.pct) }; } catch (_) {} return { modo: 'tarifa', pct: 20 }; }
+  function keepMargin(m) { try { localStorage.setItem('pp_mat_margen', JSON.stringify(m)); } catch (_) {} }
+  function matPrice(p, d) {
+    if (d.manual) return;
+    var c = d.coste, base = p.margen.modo === 'pct' ? (c === null ? null : c * (1 + num(p.margen.pct) / 100)) : (d.tarifa || c);
+    d.pvp = base === null ? 0 : r2(base);
+  }
+  function matSum(p) { p.precio = r2(p.detalle.reduce(function (a, d) { return a + r2(num(d.cantidad) * num(d.pvp)); }, 0)); }
+  function matDoubt(d) { return d.dudoso || !num(d.pvp) || !num(d.cantidad); }
+  function n4(v) { return v === null || v === undefined ? '' : String(Math.round(v * 1e4) / 1e4).replace('.', ','); }
+  function matFoot(p) {
+    var con = p.detalle.filter(function (d) { return d.coste !== null; }), falta = p.detalle.length - con.length;
+    var coste = r2(con.reduce(function (a, d) { return a + num(d.cantidad) * d.coste; }, 0));
+    var cobra = r2(con.reduce(function (a, d) { return a + r2(num(d.cantidad) * num(d.pvp)); }, 0));
+    var sinT = p.margen.modo === 'tarifa' ? con.filter(function (d) { return !d.tarifa && !d.manual; }).length : 0;
+    return (con.length ? '<div><span>' + esc(T.mCuesta) + '</span><b>' + eur(coste) + '</b></div><div><span>' + esc(T.mCobras) + '</span><b>' + eur(cobra) + '</b></div><div style="color:' + (cobra < coste ? '#B91C1C' : '#00784A') + '"><span>' + esc(T.mGanas) + '</span><b>' + eur(r2(cobra - coste)) + '</b></div>' : '') +
+      '<p class="hint">' + (falta ? esc(T.mFalta(falta)) + ' ' : '') + (sinT ? esc(T.mSinTarifa(sinT)) + ' ' : '') + esc(T.mSoloTu) + '</p>';
+  }
+  function matItem(d, j, ro) {
+    var dis = ro ? ' readonly' : '', dud = !ro && matDoubt(d);
+    var why = !num(d.pvp) ? T.mSinPrecio : d.rep ? T.mRep : T.mRevisa;
+    return '<div class="mi' + (dud ? ' dud' : '') + '" data-j="' + j + '"><div class="c"><input data-mf="concepto" maxlength="120" aria-label="' + esc(T.concepto) + '" value="' + esc(d.concepto) + '"' + dis + '>' +
+      (ro ? '' : '<button class="x" type="button" data-mdel="' + j + '" aria-label="' + esc(T.stQuitar) + '">✕</button>') + '</div><div class="r">' +
+      '<label>' + esc(T.mCant) + '<br><input class="in" data-mf="cantidad" inputmode="decimal" value="' + esc(fmtN(d.cantidad)) + '"' + dis + '></label>' +
+      '<select class="in" data-mf="unidad" aria-label="' + esc(T.mCant) + '">' + Object.keys(T.mUnits).map(function (u) { return '<option value="' + u + '"' + (d.unidad === u ? ' selected' : '') + '>' + esc(T.mUnits[u]) + '</option>'; }).join('') + '</select>' +
+      '<label>' + esc(T.mCoste) + ' €<br><input class="in" data-mf="coste" inputmode="decimal" placeholder="—" value="' + esc(n4(d.coste)) + '"' + dis + '></label>' +
+      '<label>' + esc(T.mPvp) + ' €<br><input class="in" data-mf="pvp" inputmode="decimal" style="font-weight:700" value="' + esc(fmtN(d.pvp)) + '"' + dis + '></label></div>' +
+      (dud ? '<div class="est-b" style="margin-top:6px;display:flex;justify-content:space-between"><span>' + esc(why) + '</span>' + (num(d.pvp) && num(d.cantidad) ? '<button class="lnk" type="button" data-mok="' + j + '">' + esc(T.mBien) + '</button>' : '') + '</div>' : '') + '</div>';
+  }
+  function matHtml(p, i, ro) {
+    var seg = function (attr, val, on, txt) { return '<button type="button" data-' + attr + '="' + val + '" aria-pressed="' + on + '" class="' + (on ? 'on' : '') + '">' + esc(txt) + '</button>'; };
+    return '<div class="ln mat" data-i="' + i + '"><div class="c"><input data-f="concepto" value="' + esc(p.concepto) + '" maxlength="120" aria-label="' + esc(T.concepto) + '"' + (ro ? ' readonly' : '') + '><span class="imp" data-imp>' + eur(p.precio) + '</span>' +
+      (ro ? '' : '<button class="x" type="button" data-del="' + i + '" aria-label="' + esc(T.stQuitar) + '">✕</button>') + '</div>' +
+      '<span class="lbl">' + esc(T.mVe) + '</span><div class="seg">' + ['agrupado', 'detallado', 'todo'].map(function (v) { return seg('mvista', v, p.vista === v, T.mVista[v]); }).join('') + '</div><p class="hint">' + esc(T.mVistaH[p.vista]) + '</p>' +
+      '<span class="lbl">' + esc(T.mMargen) + '</span><div class="mg"><span class="seg">' + seg('mmodo', 'tarifa', p.margen.modo === 'tarifa', T.mTarifa) + seg('mmodo', 'pct', p.margen.modo === 'pct', T.mPct) + '</span>' +
+        (p.margen.modo === 'pct' ? '<span class="pr"><input id="mpct" inputmode="decimal" aria-label="%" value="' + esc(fmtN(p.margen.pct)) + '"' + (ro ? ' readonly' : '') + '>%</span>' : '') + '</div>' +
+      '<div class="gan" id="mfoot">' + matFoot(p) + '</div>' +
+      '<details id="mdet"' + (S.matOpen ? ' open' : '') + '><summary>' + esc(T.mArts(p.detalle.length)) + '</summary>' + p.detalle.map(function (d, j) { return matItem(d, j, ro); }).join('') +
+      (ro ? '' : '<div class="adds"><button class="add" type="button" data-madd="1">' + esc(T.mOtro) + '</button></div>') + '</details>' +
+      (ro || !S.ai ? '' : '<div class="adds">' + photoBtn(T.mOtraFoto) + '</div>') + '</div>';
+  }
+  function readPhotos(files) {
+    var q = S.q, fl = Array.prototype.slice.call(files, 0, MAX_FOTOS), ok = [], notes = files.length > MAX_FOTOS ? [T.stTooMany] : [], n = 0, leidos = 0;
+    if (!fl.length) return;
+    var ov = document.createElement('div'); ov.className = 'load'; ov.setAttribute('role', 'status');
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(250,247,240,.95);z-index:20;padding-top:38vh';
+    var paint = function (i) { ov.innerHTML = '<div class="spin"></div><p><b>' + esc(T.mLeyendo(i, fl.length)) + '</b></p><p>' + esc(T.mTarda) + '</p>'; };
+    document.body.appendChild(ov);
+    var chain = Promise.resolve();
+    fl.forEach(function (f, i) {
+      chain = chain.then(function () {
+        paint(i + 1);
+        return readImg(f, MAT_SIDE, MAT_BYTES).then(function (im) { return api('materials', { foto: { base64: im.base64 } }); }).then(function (r) {
+          if (r._status === 401) { notes.push(T.errAuth); return; }
+          if (!r.ok) { notes.push(r.reason === 'nada' ? T.mNada : r.error || T.mErr); return; }
+          n++; leidos += r.items.length; ok = ok.concat(r.items);
+          if (r.iva_incluido) notes.push(T.mIvaQ);
+          if (r.sin_precio) notes.push(T.mSinP(r.sin_precio));
+          if (r.cuadra === false) notes.push(T.mNoCuadra(eur(r.leido), eur(r.papel)));
+          else if (r.cuadra) notes.push(T.mCuadra);
+        }).catch(function () { notes.push(T.mErr); });
+      });
+    });
+    chain.then(function () {
+      ov.remove();
+      ev('materials_read', { fotos: fl.length, leidas: n, articulos: leidos });
+      if (ok.length) {
+        var orient = q.partidas.filter(function (p) { return p.tipo === 'material' && p.estimado; });
+        if (orient.length && window.confirm(T.mOrient(orient.length))) q.partidas = q.partidas.filter(function (p) { return orient.indexOf(p) < 0; });
+        var b = matBlock(q);
+        if (!b) { b = { concepto: T.mNom, tipo: 'material', cantidad: 1, unidad: 'servicio', precio: 0, estimado: false, detalle: [], margen: lastMargin(), vista: 'agrupado' }; q.partidas.push(b); }
+        ok.forEach(function (d) {
+          d.manual = false;
+          if (b.detalle.some(function (o) { return o.concepto.toLowerCase() === d.concepto.toLowerCase() && num(o.cantidad) === d.cantidad && o.coste === d.coste; })) { d.dudoso = true; d.rep = true; }
+          matPrice(b, d); b.detalle.push(d);
+        });
+        matSum(b); S.matOpen = true; notes.unshift(T.mOk(leidos) + ' ' + T.mQuita);
+      }
+      var bad = !ok.length;
+      S.matMsg = '<div class="' + (bad || notes.some(function (x) { return x === T.mNada || x === T.mErr || x === T.stTooMany || /^(Ojo|Compte)/.test(x); }) ? 'warn' : 'ai') + '" id="matmsg" role="status" style="margin:0 0 12px">' + notes.filter(function (x, i) { return notes.indexOf(x) === i; }).map(esc).join('<br>') + '</div>';
+      render(); if (ok.length) schedule();
+      var m = document.getElementById('matmsg'); if (m) m.scrollIntoView({ block: bad ? 'center' : 'start' });
+    });
+  }
+  // Cambios dentro del bloque. true = ya atendido.
+  function matInput(t) {
+    var b = matBlock(S.q); if (!b) return false;
+    if (t.id === 'mpct') { b.margen.pct = Math.max(0, num(t.value)); keepMargin(b.margen); b.detalle.forEach(function (d) { matPrice(b, d); }); }
+    else {
+      var box = t.closest('.mi'); if (!box || !t.dataset.mf) return false;
+      var d = b.detalle[Number(box.dataset.j)], k = t.dataset.mf;
+      if (k === 'concepto' || k === 'unidad') d[k] = t.value;
+      else if (k === 'cantidad') d.cantidad = Math.max(0, num(t.value));
+      else if (k === 'coste') { d.coste = t.value.trim() === '' ? null : Math.max(0, num(t.value)); d.tarifa = b.margen.modo === 'tarifa' ? d.tarifa : null; matPrice(b, d); }
+      else if (k === 'pvp') { d.pvp = Math.max(0, r2(num(t.value))); d.manual = true; }
+      d.dudoso = false; delete d.rep;
+      if (!matDoubt(d)) { box.classList.remove('dud'); var e = box.querySelector('.est-b'); if (e) e.remove(); }
+    }
+    matSum(b);
+    app.querySelectorAll('.mi').forEach(function (x) { var i = x.querySelector('[data-mf=pvp]'); if (i !== t) i.value = fmtN(b.detalle[Number(x.dataset.j)].pvp); });
+    var card = app.querySelector('.mat'); card.querySelector('[data-imp]').textContent = eur(b.precio);
+    document.getElementById('mfoot').innerHTML = matFoot(b);
+    paintTotals(); schedule(); return true;
+  }
+  function matClick(b) {
+    if (b.id === 'frase40') { S.q.notas = (S.q.notas ? S.q.notas + '\n' : '') + T.m40frase; render(); schedule(); return true; }
+    var p = matBlock(S.q), D = b.dataset; if (!p) return false;
+    if (D.mvista) p.vista = D.mvista;
+    else if (D.mmodo) { p.margen.modo = D.mmodo; keepMargin(p.margen); p.detalle.forEach(function (d) { matPrice(p, d); }); }
+    else if (D.mdel) p.detalle.splice(Number(D.mdel), 1);
+    else if (D.mok) { p.detalle[Number(D.mok)].dudoso = false; }
+    else if (D.madd) p.detalle.push({ concepto: T.mNuevo, cantidad: 1, unidad: 'ud', coste: null, tarifa: null, pvp: 0, manual: false, dudoso: false });
+    else return false;
+    if (!p.detalle.length) S.q.partidas = S.q.partidas.filter(function (x) { return x !== p; });
+    matSum(p); render(); schedule();
+    if (D.madd) { var l = app.querySelectorAll('[data-mf=concepto]'); l = l[l.length - 1]; l.focus(); l.select(); }
+    return true;
+  }
+  app.addEventListener('toggle', function (e) { if (e.target.id === 'mdet') S.matOpen = e.target.open; }, true);
 
   function render() {
     var q = S.q, ro = locked(q);
@@ -606,10 +779,10 @@
         '</details>' +
         '<label class="lbl" for="tt">' + esc(T.titulo) + '</label><input class="in" id="tt" data-k="titulo" maxlength="120" placeholder="' + esc(tx('tituloPh')) + '" value="' + esc(q.titulo || '') + '"' + (ro ? ' readonly' : '') + '>' +
       '</div>' +
-      '<div class="box' + (ro ? ' ro' : '') + '"><h2>' + esc(T.lineas) + '</h2><div id="lines">' + (q.partidas || []).map(function (p, i) { return lineHtml(p, i, ro); }).join('') + '</div>' +
-        (ro ? '' : '<div class="adds"><button class="add" type="button" data-add="material">' + esc(T.addMat) + '</button><button class="add" type="button" data-add="mano_obra">' + esc(T.addMo) + '</button><button class="add" type="button" data-add="desplazamiento">' + esc(T.addDesp) + '</button><button class="add" type="button" data-add="otro">' + esc(T.addOtro) + '</button></div>') +
+      '<div class="box' + (ro ? ' ro' : '') + '"><h2>' + esc(T.lineas) + '</h2>' + (S.matMsg || '') + '<div id="lines">' + (q.partidas || []).map(function (p, i) { return lineHtml(p, i, ro); }).join('') + '</div>' +
+        (ro ? '' : '<div class="adds">' + (S.ai && !matBlock(q) ? photoBtn(T.mFoto, 'border-color:#00A865;color:#00784A') : '') + '<button class="add" type="button" data-add="material">' + esc(T.addMat) + '</button><button class="add" type="button" data-add="mano_obra">' + esc(T.addMo) + '</button><button class="add" type="button" data-add="desplazamiento">' + esc(T.addDesp) + '</button><button class="add" type="button" data-add="otro">' + esc(T.addOtro) + '</button></div>') +
       '</div>' +
-      '<div class="box' + (ro ? ' ro' : '') + '"><h2>' + esc(T.iva) + '</h2><div class="seg" id="iva">' + ivaBtns + '</div><p class="hint">' + esc(T.ivaHint) + '</p>' +
+      '<div class="box' + (ro ? ' ro' : '') + '"><h2>' + esc(T.iva) + '</h2><div class="seg" id="iva">' + ivaBtns + '</div><p class="hint">' + esc(T.ivaHint) + '</p><div id="iva40"></div>' +
         '<div class="tt" id="tt2" style="margin-top:12px"></div></div>' +
       '<div class="box"><label class="lbl" for="nt" style="margin-top:0">' + esc(tx('notas')) + '</label><textarea class="in" id="nt" data-k="notas" maxlength="1000"' + (ro ? ' readonly' : '') + '>' + esc(q.notas || '') + '</textarea>' +
         (S.nota
@@ -668,7 +841,7 @@
           var f = map[r.field] && document.getElementById(map[r.field]); if (f) f.focus();
           return;
         }
-        S.q.factura = r.factura; S.fiscal = r.fiscal;
+        S.q.factura = r.factura; S.fiscal = r.fiscal; S.matMsg = '';
         ev('invoice_proposal_created', { irpf: S.irpf, cliente_nif: !!r.factura.cliente_nif });
         if (win) win.location.href = invoicePdfHref(q); else location.href = invoicePdfHref(q);
         render();
@@ -680,6 +853,11 @@
     var box = document.getElementById('tt2');
     if (box) box.innerHTML = '<div><span>' + esc(T.base) + '</span><span>' + eur(t.base) + '</span></div><div><span>' + esc(T.iva) + ' ' + num(S.q.iva) + ' %</span><span>' + eur(t.iva) + '</span></div><div class="big"><span>' + esc(T.total) + '</span><span>' + eur(t.total) + '</span></div>';
     document.getElementById('barTot').textContent = eur(t.total);
+    var i40 = document.getElementById('iva40'); if (!i40) return;
+    var mat = S.q.partidas.filter(function (p) { return p.tipo === 'material'; }).reduce(function (a, p) { return a + num(p.cantidad) * num(p.precio); }, 0);
+    var pct = t.base > 0 ? Math.round(mat / t.base * 1000) / 10 : 0;
+    i40.innerHTML = num(S.q.iva) !== 10 || !pct || locked(S.q) ? '' : pct > 40 ? '<div class="warn" style="margin:10px 0 0">' + esc(T.m40no(fmtN(pct))) + '</div>'
+      : '<p class="hint">' + esc(T.m40si(fmtN(pct))) + (String(S.q.notas || '').indexOf(T.m40frase) < 0 ? ' <button class="lnk" type="button" id="frase40">' + esc(T.m40add) + '</button>' : '') + '</p>';
   }
 
   // ── Guardado automático ─────────────────────────────────────────
@@ -707,6 +885,7 @@
 
   app.addEventListener('input', function (e) {
     var t = e.target; if (!S.q) return;
+    if (matInput(t)) return;
     if (t.dataset.k) { S.q[t.dataset.k] = t.value; schedule(); return; }
     var ln = t.closest('.ln'); if (!ln || !t.dataset.f) return;
     var p = S.q.partidas[Number(ln.dataset.i)];
@@ -721,6 +900,7 @@
   });
   app.addEventListener('change', function (e) {
     var t = e.target; if (!S.q) return;
+    if (t.classList.contains('matf')) { readPhotos(t.files); return; }
     if (t.dataset.k) { S.q[t.dataset.k] = t.tagName === 'SELECT' ? Number(t.value) : t.value; schedule(); return; }
     var ln = t.closest('.ln');
     if (ln && t.dataset.f === 'unidad') { S.q.partidas[Number(ln.dataset.i)].unidad = t.value; schedule(); }
@@ -728,11 +908,12 @@
   // Al salir de un número, se reescribe bonito (1,5 en vez de 1.50).
   app.addEventListener('focusout', function (e) {
     var t = e.target, ln = t.closest && t.closest('.ln');
+    if (t.dataset && (t.dataset.mf === 'cantidad' || t.dataset.mf === 'pvp')) { var mb = matBlock(S.q), md = mb && mb.detalle[Number(t.closest('.mi').dataset.j)]; if (md) t.value = fmtN(md[t.dataset.mf]); return; }
     if (ln && (t.dataset.f === 'cantidad' || t.dataset.f === 'precio')) t.value = fmtN(S.q.partidas[Number(ln.dataset.i)][t.dataset.f]);
   });
   // Al entrar en un precio, se selecciona todo para escribir encima.
   app.addEventListener('focusin', function (e) {
-    var t = e.target; if (!t.dataset || (t.dataset.f !== 'precio' && t.dataset.f !== 'cantidad')) return;
+    var t = e.target; if (!t.dataset || (t.id !== 'mpct' && ['precio', 'cantidad'].indexOf(t.dataset.f) < 0 && ['cantidad', 'coste', 'pvp'].indexOf(t.dataset.mf) < 0)) return;
     var v0 = t.value; try { t.select(); } catch (_) {}
     // Safari móvil deshace la selección al soltar el dedo: se repite, pero solo si aún no ha escrito nada.
     setTimeout(function () { if (t.value === v0) try { t.select(); } catch (_) {} }, 0);
@@ -741,6 +922,7 @@
   app.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !S.q) return;
     var q = S.q;
+    if (matClick(b)) return;
     if (b.dataset.step) {
       var ln = b.closest('.ln'), p = q.partidas[Number(ln.dataset.i)];
       var step = p.unidad === 'h' ? 0.5 : 1;
@@ -784,7 +966,7 @@
     if (S.onBar) return S.onBar(this);
     var q = S.q; if (!q) return;
     if (!q.partidas.length) { setSave(T.sinLineas); return; }
-    var est = q.partidas.filter(function (p) { return p.estimado; }).length;
+    var est = q.partidas.reduce(function (a, p) { return a + (p.detalle ? p.detalle.filter(matDoubt).length : p.estimado ? 1 : 0); }, 0);
     if (est && !window.confirm(T.confEst(est))) return;
     // Se abre la ventana ya (gesto del usuario) y se rellena al guardar:
     // si se abre después de un fetch, Safari la bloquea.
