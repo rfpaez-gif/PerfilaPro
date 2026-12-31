@@ -15,7 +15,13 @@ const IVAS = [21, 10, 4, 0];
 const ESTADOS = ['borrador', 'enviado', 'visto', 'aceptado', 'rechazado'];
 const MAX_PARTIDAS = 40;
 const TIPOS_DOC = ['presupuesto', 'nota'];
+// Conservación. Un presupuesto sin aceptar o un borrador: 365 días. Un trabajo
+// (proforma enviada o presupuesto aceptado): hasta el 31/12 del quinto año
+// siguiente. Hacienda tiene 4 años desde que acaba el plazo de declarar (art.
+// 66-67 LGT) y la renta de un año se declara en junio del siguiente: un trabajo
+// de 2026 se puede revisar hasta mediados de 2031.
 const RETENTION_DAYS = 365;
+const WORK_RETENTION_YEARS = 5;
 
 function stripTags(s) {
   return String(s == null ? '' : s).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
@@ -136,6 +142,11 @@ async function nextNumero(db, slug, now = new Date(), tipo = 'presupuesto') {
   return prefix + String(max + 1).padStart(4, '0');
 }
 
+// Primer día que se conserva para los trabajos ('AAAA-01-01').
+function workCutoff(now = new Date()) {
+  return `${Number(todayMadrid(now).slice(0, 4)) - WORK_RETENTION_YEARS}-01-01`;
+}
+
 function publicUrl(siteUrl, token) {
   return `${siteUrl}/q/${token}`;
 }
@@ -208,8 +219,8 @@ function buildResponseEmail({ card, quote, accepted, nota, editUrl }) {
 }
 
 module.exports = {
-  TIPOS, TIPOS_DOC, UNIDADES, IVAS, ESTADOS, MAX_PARTIDAS, RETENTION_DAYS, STR,
+  TIPOS, TIPOS_DOC, UNIDADES, IVAS, ESTADOS, MAX_PARTIDAS, RETENTION_DAYS, WORK_RETENTION_YEARS, STR,
   esNota, canInvoice, isLocked, REGISTRO, registroEstado, setRegistroEstado, validDate, todayMadrid,
   sanitizePartidas, sanitizePatch, totals, clientLines: MAT.clientLines, newPublicToken, nextNumero, publicUrl,
-  retentionCutoff, waSendText, buildResponseEmail, fmtEur, r2, escHtml,
+  retentionCutoff, workCutoff, waSendText, buildResponseEmail, fmtEur, r2, escHtml,
 };
