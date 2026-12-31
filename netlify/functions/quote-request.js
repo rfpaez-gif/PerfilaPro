@@ -10,6 +10,7 @@
 // Gate: QUOTE_REQUESTS_ACTIVE=1. Sin él, 410 y el botón no se pinta.
 
 const crypto = require('crypto');
+const { siteUrlFor } = require('./lib/site-url');
 const { createClient } = require('@supabase/supabase-js');
 const { Resend } = require('resend');
 const { checkRateLimit, rateLimitResponse } = require('./lib/rate-limit');
@@ -104,7 +105,7 @@ function makeHandler(db, emailClient, { track = capture, newId = () => crypto.ra
     // editor; no hacemos fallar el envío del cliente por un email.
     if (emailClient) {
       try {
-        const siteUrl = process.env.SITE_URL || process.env.URL || 'https://perfilapro.es';
+        const siteUrl = siteUrlFor(event);
         const { subject, html } = Q.buildQuoteNotifyEmail({ card, req: row, editUrl: Q.editUrlFor(await Q.ensureEditToken(db, card), siteUrl) });
         await emailClient.emails.send({ from: 'PerfilaPro <hola@perfilapro.es>', to: card.email, subject, html });
       } catch (err) {

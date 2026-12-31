@@ -1,6 +1,6 @@
 /* Landing · Kit del Autónomo (es + ca).
    Hero: tres chips con lo que hace el Kit. Sección #kit: los tres pasos
-   (petición con fotos → presupuesto con IA → propuesta de factura), cada
+   (petición con fotos → presupuesto con IA → factura proforma), cada
    uno con una maqueta en CSS de lo que se ve de verdad en el producto. */
 
 .pp-kit-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 var(--pp-s-5); padding: 0; list-style: none; }
@@ -93,7 +93,10 @@
 /* Portada · un mensaje y un botón (cierre 26/12). El botón despliega el alta
    (#alta, quick-signup.js); al terminar lleva a «Haz tu primer presupuesto». */
 .pp-start { margin-top: var(--pp-s-5, 24px); }
-.pp-start__btn { min-width: 260px; justify-content: center; }
+.pp-start__two { display: flex; flex-wrap: wrap; gap: 10px; }
+.pp-start__btn { min-width: 220px; justify-content: center; text-align: center; line-height: 1.2; }
+.pp-start__btn.pp-btn--ghost { background: #fff; border: 1.5px solid var(--color-tinta, #0A1F44); }
+.pp-start__btn small { display: block; font-size: 13px; font-weight: 500; margin-top: 2px; }
 .pp-start__micro { margin: 10px 0 0; font-size: 14px; color: var(--color-gris-500); }
 .pp-qs__chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .pp-qs__chip { border: 1.5px solid var(--color-gris-200); background: #fff; border-radius: 999px; padding: 8px 14px; font: inherit; font-family: var(--font-sans); font-size: 14.5px; font-weight: 600; color: var(--color-tinta); cursor: pointer; }
@@ -150,3 +153,21 @@
 /* Foto de Javier en las maquetas de mini web y presupuesto */
 .pp-mw__av, .pp-qmock__av { overflow: hidden; }
 .pp-mw__av img, .pp-qmock__av img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* «Todo listo para tu gestoría» (#gestoria) */
+.pp-gest { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pp-s-5); max-width: 820px; margin: 0 auto; align-items: start; }
+@media (max-width: 760px) { .pp-gest { grid-template-columns: 1fr; max-width: 420px; } }
+.pp-gest figure { margin: 0; }
+.pp-gest figcaption { text-align: center; font-size: 14px; font-weight: 700; color: var(--color-gris-600, #4B5563); margin-bottom: 10px; }
+.pp-gest .pp-kit__ln { font-size: 14.5px; }
+.pp-gest .pp-kit__tot { font-size: 17px; }
+.pp-qmock__sv { margin: 8px 0 0; font-size: 13px; color: var(--color-gris-500); }
+.pp-gest__note { text-align: center; font-size: 13.5px; color: var(--color-gris-500); margin: var(--pp-s-5) 0 0; }
+.pp-reg__row { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 11px 0; border-top: 1px solid #ECE7DC; }
+.pp-reg__row b { display: block; font-size: 14.5px; } .pp-reg__row small { color: var(--color-gris-500); font-size: 13px; }
+.pp-reg__row i { width: 20px; height: 20px; border-radius: 6px; } .pp-reg__row i.on { background: var(--color-verde-match, #00C277); display: grid; place-items: center; }
+.pp-reg__row i.on::after { content: "✓"; color: #fff; font: 800 13px/1 var(--font-sans); }
+.pp-reg__row .n { text-align: right; } .pp-reg__row em { font-style: normal; font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.pp-reg__row em.p { background: #FEF3C7; color: #92400E; } .pp-reg__row em.g { background: #E8F0FE; color: #1E40AF; }
+/* El titular cabe en dos líneas en el móvil. */
+@media (max-width: 600px) { .pp-hero--quote .pp-hero__h1 { font-size: min(8.7vw, 38px); } }

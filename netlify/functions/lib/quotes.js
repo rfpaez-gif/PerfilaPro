@@ -7,13 +7,21 @@
 
 const crypto = require('crypto');
 const { buildEmailLayout, COLORS } = require('./email-layout');
+const MAT = require('./materials');
 
 const TIPOS = ['material', 'mano_obra', 'desplazamiento', 'otro'];
 const UNIDADES = ['ud', 'h', 'm', 'm2', 'servicio'];
 const IVAS = [21, 10, 4, 0];
 const ESTADOS = ['borrador', 'enviado', 'visto', 'aceptado', 'rechazado'];
 const MAX_PARTIDAS = 40;
+const TIPOS_DOC = ['presupuesto', 'nota'];
+// Conservación. Un presupuesto sin aceptar o un borrador: 365 días. Un trabajo
+// (proforma enviada o presupuesto aceptado): hasta el 31/12 del quinto año
+// siguiente. Hacienda tiene 4 años desde que acaba el plazo de declarar (art.
+// 66-67 LGT) y la renta de un año se declara en junio del siguiente: un trabajo
+// de 2026 se puede revisar hasta mediados de 2031.
 const RETENTION_DAYS = 365;
+const WORK_RETENTION_YEARS = 5;
 
 function stripTags(s) {
   return String(s == null ? '' : s).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
@@ -34,6 +42,7 @@ function sanitizePartidas(arr) {
   if (!Array.isArray(arr)) return [];
   return arr.slice(0, MAX_PARTIDAS).map((p) => {
     if (!p || typeof p !== 'object') return null;
+    if (MAT.isBlock(p)) return MAT.sanitizeBlock(p);
     const concepto = stripTags(p.concepto).slice(0, 120);
     if (!concepto) return null;
     return {
@@ -69,24 +78,73 @@ function sanitizePatch(body) {
   if ('notas' in b) { const v = stripTagsMultiline(b.notas).slice(0, 1000); out.notas = v || null; }
   if ('iva' in b && IVAS.includes(Number(b.iva))) out.iva = Number(b.iva);
   if ('validez_dias' in b) out.validez_dias = Math.round(num(b.validez_dias, 1, 365));
+  if (validDate(b.fecha_trabajo)) out.fecha_trabajo = b.fecha_trabajo;
   if ('partidas' in b) out.partidas = sanitizePartidas(b.partidas);
   return out;
 }
+
+// «Factura» en la web: factura proforma de un trabajo ya hecho, sin
+// presupuesto ni aceptación. En la BD conserva el nombre interno 'nota'
+// (migración 056).
+const esNota = q => !!q && q.tipo === 'nota';
+// La factura proforma sale de un presupuesto aceptado o de una nota
+// que el cliente ya ha recibido.
+const canInvoice = q => (esNota(q) ? ['enviado', 'visto'].includes(q.estado) : q.estado === 'aceptado');
+// Cerrado a cambios: presupuesto aceptado, o nota con la propuesta de
+// factura ya preparada (los importes tienen que seguir cuadrando).
+const isLocked = q => (esNota(q) ? !!(q.factura && (q.factura.emisor || q.factura.gestoria_at || q.factura.facturada_at)) : q.estado === 'aceptado');
+
+// Registro de trabajos: qué documentos son un trabajo y en qué punto están.
+//   borrador       factura proforma sin enviar todavía
+//   por_facturar → gestoria → facturada
+// null = no es un trabajo (presupuesto sin aceptar). No hay forma de quitar
+// un trabajo del registro ni de marcarlo como «no declarar»: es a propósito.
+const REGISTRO = ['por_facturar', 'gestoria', 'facturada'];
+function registroEstado(q) {
+  if (!canInvoice(q)) return esNota(q) ? 'borrador' : null;
+  const f = q.factura || {};
+  if (f.facturada_at) return 'facturada';
+  return f.gestoria_at ? 'gestoria' : 'por_facturar';
+}
+// `factura` con el nuevo estado; conserva los datos fiscales ya preparados.
+function setRegistroEstado(q, estado, numero, now = new Date()) {
+  const f = Object.assign({}, q.factura || {});
+  const at = now.toISOString();
+  if (estado === 'por_facturar') { delete f.gestoria_at; delete f.facturada_at; delete f.numero_oficial; }
+  if (estado === 'gestoria') { f.gestoria_at = f.gestoria_at || at; delete f.facturada_at; delete f.numero_oficial; }
+  if (estado === 'facturada') { f.facturada_at = f.facturada_at || at; f.numero_oficial = stripTags(numero).slice(0, 40) || null; }
+  return f;
+}
+
+function validDate(v) {
+  const s = String(v || '');
+  if (!/^20\d{2}-\d{2}-\d{2}$/.test(s)) return null;
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s ? s : null;
+}
+// Hoy en España, no en UTC: de madrugada no coinciden.
+const todayMadrid = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 
 function newPublicToken() {
   return crypto.randomBytes(24).toString('hex');
 }
 
-// Numeración por autónomo y año: P-2026-0001. No es una serie fiscal.
-async function nextNumero(db, slug, now = new Date()) {
+// Numeración por autónomo y año: P-2026-0001 (presupuestos) y PF-2026-0001
+// (propuestas de factura; nunca «F-», que parecería una serie fiscal). No es una serie fiscal.
+async function nextNumero(db, slug, now = new Date(), tipo = 'presupuesto') {
   const year = now.getUTCFullYear();
-  const prefix = `P-${year}-`;
+  const prefix = `${tipo === 'nota' ? 'PF' : 'P'}-${year}-`;
   const { data } = await db.from('quotes').select('numero').eq('card_slug', slug).like('numero', `${prefix}%`);
   const max = (data || []).reduce((m, r) => {
     const n = parseInt(String(r.numero).slice(prefix.length), 10);
     return Number.isFinite(n) && n > m ? n : m;
   }, 0);
   return prefix + String(max + 1).padStart(4, '0');
+}
+
+// Primer día que se conserva para los trabajos ('AAAA-01-01').
+function workCutoff(now = new Date()) {
+  return `${Number(todayMadrid(now).slice(0, 4)) - WORK_RETENTION_YEARS}-01-01`;
 }
 
 function publicUrl(siteUrl, token) {
@@ -102,7 +160,8 @@ const fmtEur = (n, lang) => new Intl.NumberFormat(lang === 'ca' ? 'ca-ES' : 'es-
 const STR = {
   es: {
     wa: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, soy ${nom}. Te paso el presupuesto: ${total} con IVA. Lo puedes ver y aceptar aquí: ${url}`,
-    notaDefecto: 'Precios con IVA incluido. Validez de 30 días. Material y mano de obra según se detalla.',
+    waNota: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, soy ${nom}. Te paso la factura proforma del trabajo: ${total} con IVA. La puedes ver aquí: ${url}`,
+    notaDefecto: 'Precios de cada línea sin IVA; el total lo incluye. Validez de 30 días. Material y mano de obra según se detalla.',
     accSubject: (c) => `${c || 'Tu cliente'} ha aceptado el presupuesto`,
     recSubject: (c) => `${c || 'Tu cliente'} ha dicho «ahora no» al presupuesto`,
     accTitle: '¡Presupuesto aceptado!',
@@ -110,13 +169,14 @@ const STR = {
     accBody: (c, n, t) => `<strong>${c || 'Tu cliente'}</strong> ha aceptado el presupuesto <strong>${n}</strong> de <strong>${t}</strong>. Llámale o escríbele para cerrar el día.`,
     recBody: (c, n) => `<strong>${c || 'Tu cliente'}</strong> ha respondido «ahora no» al presupuesto <strong>${n}</strong>.`,
     nota: 'Su mensaje',
-    accFactura: 'Cuando termines el trabajo, desde el presupuesto preparas la propuesta de factura en un clic.',
+    accFactura: 'Cuando termines el trabajo, desde el presupuesto preparas la factura proforma en un clic.',
     cta: 'Ver el presupuesto',
     wa2: 'Escribirle por WhatsApp',
   },
   ca: {
     wa: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, sóc ${nom}. Et passo el pressupost: ${total} amb IVA. El pots veure i acceptar aquí: ${url}`,
-    notaDefecto: 'Preus amb IVA inclòs. Validesa de 30 dies. Material i mà d’obra segons es detalla.',
+    waNota: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, sóc ${nom}. Et passo la factura proforma de la feina: ${total} amb IVA. La pots veure aquí: ${url}`,
+    notaDefecto: 'Preus de cada línia sense IVA; el total l’inclou. Validesa de 30 dies. Material i mà d’obra segons es detalla.',
     accSubject: (c) => `${c || 'El teu client'} ha acceptat el pressupost`,
     recSubject: (c) => `${c || 'El teu client'} ha dit «ara no» al pressupost`,
     accTitle: 'Pressupost acceptat!',
@@ -124,7 +184,7 @@ const STR = {
     accBody: (c, n, t) => `<strong>${c || 'El teu client'}</strong> ha acceptat el pressupost <strong>${n}</strong> de <strong>${t}</strong>. Truca-li o escriu-li per tancar el dia.`,
     recBody: (c, n) => `<strong>${c || 'El teu client'}</strong> ha respost «ara no» al pressupost <strong>${n}</strong>.`,
     nota: 'El seu missatge',
-    accFactura: 'Quan acabis la feina, des del pressupost prepares la proposta de factura amb un clic.',
+    accFactura: 'Quan acabis la feina, des del pressupost prepares la factura proforma amb un clic.',
     cta: 'Veure el pressupost',
     wa2: 'Escriure-li per WhatsApp',
   },
@@ -134,7 +194,7 @@ function waSendText({ card, quote, url }) {
   const lang = card.idioma === 'ca' ? 'ca' : 'es';
   const first = String(quote.cliente_nombre || '').split(' ')[0];
   const nom = String(card.nombre || '').split(' ')[0] || card.nombre || '';
-  return STR[lang].wa(first, nom, fmtEur(totals(quote).total, lang), url);
+  return STR[lang][esNota(quote) ? 'waNota' : 'wa'](first, nom, fmtEur(totals(quote).total, lang), url);
 }
 
 const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -159,7 +219,8 @@ function buildResponseEmail({ card, quote, accepted, nota, editUrl }) {
 }
 
 module.exports = {
-  TIPOS, UNIDADES, IVAS, ESTADOS, MAX_PARTIDAS, RETENTION_DAYS, STR,
-  sanitizePartidas, sanitizePatch, totals, newPublicToken, nextNumero, publicUrl,
-  retentionCutoff, waSendText, buildResponseEmail, fmtEur, r2, escHtml,
+  TIPOS, TIPOS_DOC, UNIDADES, IVAS, ESTADOS, MAX_PARTIDAS, RETENTION_DAYS, WORK_RETENTION_YEARS, STR,
+  esNota, canInvoice, isLocked, REGISTRO, registroEstado, setRegistroEstado, validDate, todayMadrid,
+  sanitizePartidas, sanitizePatch, totals, clientLines: MAT.clientLines, newPublicToken, nextNumero, publicUrl,
+  retentionCutoff, workCutoff, waSendText, buildResponseEmail, fmtEur, r2, escHtml,
 };

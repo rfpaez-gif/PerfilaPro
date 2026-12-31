@@ -7,14 +7,14 @@ Toda la documentación técnica está en `CLAUDE.md`. Este documento recoge el e
 - **Mini web (gratis):** es el mostrador por donde entran las peticiones, con enlace propio, QR y WhatsApp.
 - **Peticiones de presupuesto con fotos:** gratis y sin límite.
 - **Presupuestos:** 5 gratis; con IA, PDF y aceptación del cliente con un toque.
-- **Propuesta de factura en un clic** desde un presupuesto aceptado. No es una factura.
+- **Factura proforma en un clic** desde un presupuesto aceptado. No es una factura.
 - **Kit del Autónomo (de pago):** 8 € al mes, 20 € al trimestre o 60 € al año, **IVA incluido**, sin permanencia.
 
 ## Ya en producción (main)
 | PR | Qué |
 |---|---|
 | #195–#198 | Peticiones con fotos, alta exprés en la portada, presupuestos con IA y Kit con 5 presupuestos gratis. Migraciones 051–053. |
-| #199 | Propuesta de factura (migración 054), suscripción del Kit con Stripe (migración 055: checkout, portal, webhook y factura FAC por cobro), sección de precios en la portada, apartado 6 de los términos e informe mensual al founder. |
+| #199 | Factura proforma (migración 054), suscripción del Kit con Stripe (migración 055: checkout, portal, webhook y factura FAC por cobro), sección de precios en la portada, apartado 6 de los términos e informe mensual al founder. |
 | #200 | Portada nueva: selector **Oficios / Servicios** (`?modo=servicios`), «Tu mini web es tu mostrador», ejemplos depurados y precios después del valor. |
 
 Las migraciones **051 a 055 están aplicadas** en Supabase. Hay 1948 tests en verde.
@@ -49,5 +49,5 @@ Las migraciones **051 a 055 están aplicadas** en Supabase. Hay 1948 tests en ve
 
 ## Sin probar todavía en real
 - La IA con una clave de verdad.
-- El recorrido completo: petición → presupuesto → WhatsApp → aceptación → propuesta de factura.
+- El recorrido completo: petición → presupuesto → WhatsApp → aceptación → factura proforma.
 - El cobro del Kit con Stripe.

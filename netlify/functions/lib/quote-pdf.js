@@ -6,7 +6,8 @@
 
 const PDFDocument = require('pdfkit');
 const QRCode = require('qrcode');
-const { totals, fmtEur } = require('./quotes');
+const { totals, fmtEur, esNota, clientLines } = require('./quotes');
+const { materialShare } = require('./materials');
 const { invoiceTotals } = require('./invoice-proposal');
 
 const INK = '#0A1F44';
@@ -22,12 +23,13 @@ const T = {
     pie: 'Propuesta de presupuesto. No es una factura. Precios en euros.',
     qr: 'Mi mini web',
     units: { ud: 'ud', h: 'h', m: 'm', m2: 'm²', servicio: '' },
-    fTitle: 'PROPUESTA DE FACTURA', fSub: 'Borrador para tu programa de facturación o tu gestoría',
+    fTitle: 'FACTURA PROFORMA', fSub: 'Sin validez fiscal · Borrador para tu programa de facturación o tu gestoría',
     emisor: 'Emisor', cliente: 'Cliente', nif: 'NIF',
     segun: (n, d) => `Según el presupuesto ${n}${d ? `, aceptado el ${d}` : ''}.`,
     irpf: (p) => `Retención IRPF (${p} %)`, aCobrar: 'TOTAL A COBRAR',
-    fPie: 'Propuesta de factura. No es una factura ni tiene validez fiscal: emítela desde tu programa de facturación o con tu gestoría.',
+    fPie: 'Factura proforma, sin validez fiscal. Emite la oficial desde tu programa de facturación o con tu gestoría.',
     numPend: 'Nº de factura: el que te dé tu programa de facturación',
+    mat: (e, p) => `Materiales según las líneas: ${e} (${p} % de la base imponible).`,
   },
   ca: {
     title: 'PROPOSTA DE PRESSUPOST', num: 'Núm.', fecha: 'Data', valido: 'Vàlid fins al', para: 'Per a', de: 'De',
@@ -36,14 +38,30 @@ const T = {
     pie: 'Proposta de pressupost. No és una factura. Preus en euros.',
     qr: 'La meva miniweb',
     units: { ud: 'u', h: 'h', m: 'm', m2: 'm²', servicio: '' },
-    fTitle: 'PROPOSTA DE FACTURA', fSub: 'Esborrany per al teu programa de facturació o la teva gestoria',
+    fTitle: 'FACTURA PROFORMA', fSub: 'Sense validesa fiscal · Esborrany per al teu programa de facturació o la teva gestoria',
     emisor: 'Emissor', cliente: 'Client', nif: 'NIF',
     segun: (n, d) => `Segons el pressupost ${n}${d ? `, acceptat el ${d}` : ''}.`,
     irpf: (p) => `Retenció IRPF (${p} %)`, aCobrar: 'TOTAL A COBRAR',
-    fPie: 'Proposta de factura. No és una factura ni té validesa fiscal: emet-la des del teu programa de facturació o amb la teva gestoria.',
+    fPie: 'Factura proforma, sense validesa fiscal. Emet l’oficial des del teu programa de facturació o amb la teva gestoria.',
     numPend: 'Núm. de factura: el que et doni el teu programa de facturació',
+    mat: (e, p) => `Materials segons les línies: ${e} (${p} % de la base imposable).`,
   },
 };
+
+// Textos de la factura proforma de un trabajo ya hecho (tipo 'nota', migración 056).
+const NOTA = {
+  es: {
+    title: 'FACTURA PROFORMA', fecha: 'Fecha del trabajo', notas: 'Observaciones',
+    pie: 'Factura proforma, sin validez fiscal. Si necesitas la factura oficial, pídemela.', sinValidez: 'Sin validez fiscal',
+    segun: (n, d) => `Referencia ${n}${d ? `, trabajo del ${d}` : ''}.`,
+  },
+  ca: {
+    title: 'FACTURA PROFORMA', fecha: 'Data de la feina', notas: 'Observacions',
+    pie: 'Factura proforma, sense validesa fiscal. Si necessites la factura oficial, demana-me-la.', sinValidez: 'Sense validesa fiscal',
+    segun: (n, d) => `Referència ${n}${d ? `, feina del ${d}` : ''}.`,
+  },
+};
+const textos = (quote, lang) => (esNota(quote) ? Object.assign({}, T[lang], NOTA[lang]) : T[lang]);
 
 const fmtDate = (d, lang) => new Date(d).toLocaleDateString(lang === 'ca' ? 'ca-ES' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 const fmtNum = (n, lang) => new Intl.NumberFormat(lang === 'ca' ? 'ca-ES' : 'es-ES', { maximumFractionDigits: 2 }).format(n);
@@ -54,7 +72,7 @@ const fmtTel = (t) => {
 };
 
 // Tabla de líneas (concepto · cantidad · precio · importe). La comparten el
-// presupuesto y la propuesta de factura. Devuelve la y donde termina.
+// presupuesto y la factura proforma. Devuelve la y donde termina.
 function drawLines(doc, quote, S, lang, L, W, y, gap = 8) {
   const cx = { concepto: L, cant: L + W * 0.50, precio: L + W * 0.63, importe: L + W * 0.84 };
   const cw = { concepto: W * 0.48, cant: W * 0.13, precio: W * 0.19, importe: W * 0.16 };
@@ -67,7 +85,7 @@ function drawLines(doc, quote, S, lang, L, W, y, gap = 8) {
   doc.moveTo(L, y).lineTo(L + W, y).strokeColor(LINE).lineWidth(1).stroke();
   y += gap;
 
-  (quote.partidas || []).forEach((p) => {
+  clientLines(quote).forEach((p) => {
     const h = Math.max(14, doc.font('Helvetica').fontSize(10).heightOfString(p.concepto, { width: cw.concepto }));
     if (y + h > doc.page.height - 170) { doc.addPage(); y = 50; }
     const unit = S.units[p.unidad] != null ? S.units[p.unidad] : p.unidad;
@@ -95,7 +113,7 @@ async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'h
   const qr = await miniWebQr(card, siteUrl);
   return new Promise((resolve, reject) => {
     const lang = quote.idioma === 'ca' ? 'ca' : 'es';
-    const S = T[lang];
+    const S = textos(quote, lang);
     const doc = new PDFDocument({ size: 'A4', margin: 50, info: { Title: `${S.title} ${quote.numero}` } });
     const chunks = [];
     doc.on('data', c => chunks.push(c));
@@ -110,7 +128,8 @@ async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'h
       doc.font('Helvetica').fontSize(8).fillColor(SOFT)
         .text(S.pie, L, yPie, { width: W, align: 'center', lineBreak: false });
     };
-    const created = quote.sent_at || quote.created_at || new Date().toISOString();
+    const nota = esNota(quote);
+    const created = (nota && quote.fecha_trabajo) || quote.sent_at || quote.created_at || new Date().toISOString();
     const validUntil = new Date(new Date(created).getTime() + (quote.validez_dias || 30) * 864e5);
 
     // Cabecera
@@ -119,7 +138,7 @@ async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'h
     const TOP = 64;
     // k: 1 = aire completo (hasta 6 líneas); baja hacia el espaciado
     // compacto de antes a medida que crecen las líneas.
-    const nLines = (quote.partidas || []).length;
+    const nLines = clientLines(quote).length;
     const k = nLines <= 6 ? 1 : nLines >= 12 ? 0 : (12 - nLines) / 6;
     const sp = (compact, roomy) => compact + (roomy - compact) * k;
     const QR = 74;
@@ -133,7 +152,7 @@ async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'h
     doc.font('Helvetica-Bold').fontSize(17).fillColor(INK).text(quote.titulo || card.nombre || '', L, TOP + 22, { width: HW });
     let y = doc.y + 12;
     doc.font('Helvetica').fontSize(9.5).fillColor(SOFT)
-      .text(`${S.num} ${quote.numero}   ·   ${S.fecha}: ${fmtDate(created, lang)}   ·   ${S.valido}: ${fmtDate(validUntil, lang)}`, L, y, { width: HW });
+      .text(`${S.num} ${quote.numero}   ·   ${S.fecha}: ${fmtDate(created, lang)}${nota ? `   ·   ${S.sinValidez}` : `   ·   ${S.valido}: ${fmtDate(validUntil, lang)}`}`, L, y, { width: HW });
     y = Math.max(doc.y + sp(18, 40), qr ? TOP - 6 + QR + sp(18, 40) : 0);
 
     // De / Para
@@ -182,13 +201,13 @@ async function buildQuotePDF({ quote, card, siteUrl = process.env.SITE_URL || 'h
   });
 }
 
-// Propuesta de factura (Fase 2b) desde un presupuesto aceptado. Mismo
+// Factura proforma (Fase 2b) desde un presupuesto aceptado. Mismo
 // diseño que el presupuesto, con emisor y cliente con NIF, retención de
 // IRPF y un pie que deja claro que no es una factura.
 function buildInvoiceProposalPDF({ quote, card, fiscal, factura }) {
   return new Promise((resolve, reject) => {
     const lang = quote.idioma === 'ca' ? 'ca' : 'es';
-    const S = T[lang];
+    const S = textos(quote, lang);
     const F = factura || {};
     const E = fiscal || {};
     const doc = new PDFDocument({ size: 'A4', margin: 50, info: { Title: `${S.fTitle} ${quote.numero}` } });
@@ -199,14 +218,15 @@ function buildInvoiceProposalPDF({ quote, card, fiscal, factura }) {
 
     const W = doc.page.width - 100;
     const L = 50;
+    const dSegun = esNota(quote) ? quote.fecha_trabajo : quote.responded_at;
     const fecha = F.generated_at || new Date().toISOString();
 
     doc.font('Helvetica-Bold').fontSize(9).fillColor(ACCENT).text(S.fTitle, L, 50, { characterSpacing: 1.5 });
     doc.font('Helvetica-Bold').fontSize(20).fillColor(INK).text(quote.titulo || E.nombre || card.nombre || '', L, 66, { width: W });
     let y = doc.y + 6;
     doc.font('Helvetica').fontSize(9.5).fillColor(SOFT).text(S.fSub, L, y, { width: W });
-    doc.text(`${S.fecha}: ${fmtDate(fecha, lang)}   ·   ${S.numPend}`, L, doc.y + 2, { width: W });
-    doc.text(S.segun(quote.numero, quote.responded_at ? fmtDate(quote.responded_at, lang) : ''), L, doc.y + 2, { width: W });
+    doc.text(`${T[lang].fecha}: ${fmtDate(fecha, lang)}   ·   ${S.numPend}`, L, doc.y + 2, { width: W });
+    doc.text(S.segun(quote.numero, dSegun ? fmtDate(dSegun, lang) : ''), L, doc.y + 2, { width: W });
     y = doc.y + 18;
 
     const col = W / 2 - 10;
@@ -235,6 +255,12 @@ function buildInvoiceProposalPDF({ quote, card, fiscal, factura }) {
     if (t.irpf_pct) row(S.irpf(t.irpf_pct), '-' + fmtEur(t.irpf, lang));
     y += 2;
     row(S.aCobrar, fmtEur(t.total, lang), true, 14);
+    // Al 10 %, la factura debe indicar el coste del material o que no pasa
+    // del 40 %: se lo damos a la gestoría (este PDF no lo ve el cliente).
+    const mat = materialShare(quote);
+    if (t.iva_pct === 10 && mat.material > 0) {
+      doc.font('Helvetica').fontSize(9).fillColor(SOFT).text(S.mat(fmtEur(mat.material, lang), fmtNum(mat.pct, lang)), L, y + 10, { width: W });
+    }
 
     // Sin margen inferior para que el pie de dos líneas no abra otra página.
     doc.page.margins.bottom = 0;

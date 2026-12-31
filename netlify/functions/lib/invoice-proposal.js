@@ -1,9 +1,9 @@
 'use strict';
 
-// Kit del Autónomo · Fase 2b · propuesta de factura.
+// Kit del Autónomo · Fase 2b · factura proforma.
 //
 // Cuando el cliente acepta un presupuesto, el autónomo prepara desde él una
-// PROPUESTA de factura: los mismos conceptos e importes con sus datos
+// factura PROFORMA: los mismos conceptos e importes con sus datos
 // fiscales, los del cliente y, si factura a una empresa, la retención de
 // IRPF. NO es una factura: PerfilaPro no emite facturas por el autónomo
 // (Verifactu exige un programa de facturación certificado). El PDF lo dice

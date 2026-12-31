@@ -58,8 +58,18 @@ const SCHEMA = {
   },
 };
 
-function systemPrompt({ oficio, zona, idioma }) {
+function systemPrompt({ oficio, zona, idioma, tipo }) {
   const lang = idioma === 'ca' ? 'catalán' : 'español';
+  if (tipo === 'nota') {
+    return [
+      `Ayudas a un profesional autónomo en España${oficio ? ` (${oficio})` : ''}${zona ? `, que trabaja en ${zona}` : ''}, a preparar la nota de un trabajo que YA HA HECHO, a partir de lo que él mismo cuenta y, a veces, fotos.`,
+      'Propón las líneas que cobraría por lo hecho: materiales con su cantidad, mano de obra en horas y desplazamiento si el trabajo es a domicilio.',
+      'Si él indica un precio, una cantidad o unas horas, respétalos tal cual. Los precios van SIN IVA: si dice que un precio lleva el IVA incluido, descuéntalo al 21 %. En lo que no indique, usa precios unitarios orientativos de mercado en España, en euros.',
+      'No añadas trabajos que no haya mencionado ni que las fotos no justifiquen. Describe lo hecho como trabajo terminado («Cambio de grifo», «Instalación de enchufe»), nunca como propuesta.',
+      'Deja «dudas» siempre vacío. Si lo enviado no tiene que ver con un trabajo de este oficio, devuelve las partidas vacías.',
+      `Escribe los conceptos y el título en ${lang}, con palabras sencillas, como los escribiría el propio profesional.`,
+    ].join('\n');
+  }
   return [
     `Ayudas a un profesional autónomo en España${oficio ? ` (${oficio})` : ''}${zona ? `, que trabaja en ${zona}` : ''}, a preparar el borrador de un presupuesto a partir de lo que le ha enviado un cliente: una descripción y, a veces, fotos.`,
     'Propón las líneas que ese profesional cobraría por este trabajo: materiales con su cantidad, mano de obra en horas y desplazamiento si el trabajo es a domicilio.',
@@ -70,9 +80,10 @@ function systemPrompt({ oficio, zona, idioma }) {
   ].join('\n');
 }
 
-function userText({ texto, urgencia, direccion }) {
+function userText({ texto, urgencia, direccion, tipo }) {
   const parts = [];
-  parts.push(texto ? `Lo que pide el cliente: «${texto}»` : 'El cliente no ha escrito descripción; básate en las fotos.');
+  if (tipo === 'nota') parts.push(texto ? `Lo que cuenta el profesional: «${texto}»` : 'El profesional no ha escrito descripción; básate en las fotos.');
+  else parts.push(texto ? `Lo que pide el cliente: «${texto}»` : 'El cliente no ha escrito descripción; básate en las fotos.');
   if (urgencia === 'urgente') parts.push('El cliente dice que es urgente.');
   if (direccion) parts.push('Es un trabajo a domicilio.');
   return parts.join('\n');
@@ -95,15 +106,15 @@ async function loadImages(db, bucket, paths) {
   return out;
 }
 
-function makeClient() {
+function makeClient(timeout = TIMEOUT_MS) {
   const Anthropic = require('@anthropic-ai/sdk');
   const C = Anthropic.default || Anthropic;
-  return new C({ timeout: TIMEOUT_MS, maxRetries: 0 });
+  return new C({ timeout, maxRetries: 0 });
 }
 
 // Devuelve {ok:true, titulo, partidas, dudas, model, ms} o {ok:false, reason}.
 // reason: 'off' | 'empty' | 'refusal' | 'timeout' | 'error'
-async function draftFromRequest({ client, images, texto, urgencia, direccion, oficio, zona, idioma }) {
+async function draftFromRequest({ client, images, texto, urgencia, direccion, oficio, zona, idioma, tipo }) {
   if (!client && !isAiConfigured()) return { ok: false, reason: 'off' };
   if (!texto && !(images && images.length)) return { ok: false, reason: 'empty' };
   const c = client || makeClient();
@@ -113,9 +124,9 @@ async function draftFromRequest({ client, images, texto, urgencia, direccion, of
     const res = await c.messages.create({
       model,
       max_tokens: 4000,
-      system: systemPrompt({ oficio, zona, idioma }),
+      system: systemPrompt({ oficio, zona, idioma, tipo }),
       output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
-      messages: [{ role: 'user', content: [...(images || []), { type: 'text', text: userText({ texto, urgencia, direccion }) }] }],
+      messages: [{ role: 'user', content: [...(images || []), { type: 'text', text: userText({ texto, urgencia, direccion, tipo }) }] }],
     });
     if (res.stop_reason === 'refusal') return { ok: false, reason: 'refusal' };
     const block = (res.content || []).find(b => b.type === 'text');
@@ -123,7 +134,7 @@ async function draftFromRequest({ client, images, texto, urgencia, direccion, of
     let parsed;
     try { parsed = JSON.parse(block.text); } catch (_) { return { ok: false, reason: 'error' }; }
     const partidas = sanitizePartidas(parsed.partidas).map(p => Object.assign(p, { estimado: true }));
-    const dudas = (Array.isArray(parsed.dudas) ? parsed.dudas : [])
+    const dudas = tipo === 'nota' ? [] : (Array.isArray(parsed.dudas) ? parsed.dudas : [])
       .map(d => String(d || '').replace(/<[^>]*>/g, '').trim().slice(0, 200)).filter(Boolean).slice(0, 3);
     const titulo = String(parsed.titulo || '').replace(/<[^>]*>/g, '').trim().slice(0, 120);
     return { ok: true, titulo, partidas, dudas, model, ms: Date.now() - t0 };
@@ -135,4 +146,4 @@ async function draftFromRequest({ client, images, texto, urgencia, direccion, of
   }
 }
 
-module.exports = { draftFromRequest, loadImages, isAiConfigured, aiModel, systemPrompt, userText, SCHEMA, DEFAULT_MODEL };
+module.exports = { draftFromRequest, loadImages, isAiConfigured, aiModel, makeClient, systemPrompt, userText, SCHEMA, DEFAULT_MODEL };

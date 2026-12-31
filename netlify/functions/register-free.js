@@ -1,3 +1,4 @@
+const { siteUrlFor } = require('./lib/site-url');
 const { createClient } = require('@supabase/supabase-js');
 const { Resend } = require('resend');
 const crypto = require('crypto');
@@ -28,7 +29,7 @@ function toSlug(name) {
 const WELCOME_EMAIL_STRINGS = {
   es: {
     intro1: 'Ya puedes hacer tus presupuestos desde el móvil: cuentas el trabajo, la IA te prepara el borrador, pones tus precios y lo mandas por WhatsApp.',
-    intro2: 'Tus 5 primeros presupuestos son gratis. Tu mini web ya está creada y va dentro de cada presupuesto, con su enlace y su QR.',
+    intro2: 'Tienes 5 documentos gratis, entre presupuestos y facturas. Tu mini web ya está creada y va dentro de cada documento, con su enlace y su QR.',
     quoteCta: 'Hacer un presupuesto →',
     editCta: 'Completar mi mini web',
     yourLink: 'Tu mini web',
@@ -39,7 +40,7 @@ const WELCOME_EMAIL_STRINGS = {
   },
   ca: {
     intro1: 'Ja pots fer els teus pressupostos des del mòbil: expliques la feina, la IA et prepara l’esborrany, hi poses els teus preus i l’envies per WhatsApp.',
-    intro2: 'Els teus 5 primers pressupostos són gratis. La teva miniweb ja està creada i va dins de cada pressupost, amb el seu enllaç i el seu QR.',
+    intro2: 'Tens 5 documents gratis, entre pressupostos i factures. La teva miniweb ja està creada i va dins de cada document, amb el seu enllaç i el seu QR.',
     quoteCta: 'Fer un pressupost →',
     editCta: 'Completar la meva miniweb',
     yourLink: 'La teva miniweb',
@@ -248,7 +249,7 @@ function makeHandler(db, emailClient = resend) {
       return { statusCode: 500, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ error: 'Error al crear el perfil: ' + error.message }) };
     }
 
-    const siteUrl = process.env.URL || process.env.SITE_URL || 'https://perfilapro.es';
+    const siteUrl = siteUrlFor(event);
 
     // Auto-activación gratuita como Pro. Dos puertas independientes y
     // reversibles, ambas usan la misma maquinaria (lib/demo-activation):

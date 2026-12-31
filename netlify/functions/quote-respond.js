@@ -5,6 +5,7 @@
 //   rechazar → desde enviado / visto («ahora no», con nota opcional)
 // Avisa al autónomo por email (best-effort) con enlace a su editor.
 
+const { siteUrlFor } = require('./lib/site-url');
 const { createClient } = require('@supabase/supabase-js');
 const { Resend } = require('resend');
 const { checkRateLimit, rateLimitResponse } = require('./lib/rate-limit');
@@ -38,6 +39,8 @@ function makeHandler(db, emailClient) {
 
     const { data: quote } = await db.from('quotes').select('*').eq('public_token', t).maybeSingle();
     if (!quote) return RQ.json(404, { error: 'No encontrado' });
+    // Una factura proforma informa: no se acepta ni se rechaza.
+    if (QT.esNota(quote)) return RQ.json(409, { error: 'Una factura proforma no se acepta ni se rechaza' });
     if (!FROM[action].includes(quote.estado)) return RQ.json(409, { error: 'Este presupuesto ya no admite esa respuesta', estado: quote.estado });
 
     const now = new Date().toISOString();
@@ -55,7 +58,7 @@ function makeHandler(db, emailClient) {
           .select('slug, nombre, email, idioma, edit_token, edit_token_expires_at, deleted_at')
           .eq('slug', quote.card_slug).maybeSingle();
         if (card && card.email && !card.deleted_at) {
-          const siteUrl = process.env.SITE_URL || process.env.URL || 'https://perfilapro.es';
+          const siteUrl = siteUrlFor(event);
           const fresh = await RQ.ensureEditToken(db, card);
           const { subject, html } = QT.buildResponseEmail({
             card, quote: updated, accepted: action === 'aceptar', nota, editUrl: editorUrl(fresh, updated, siteUrl),

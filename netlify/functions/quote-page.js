@@ -7,6 +7,9 @@
 //
 // La primera visita pasa el presupuesto de «enviado» a «visto» (salvo con
 // ?p=1, la vista previa del propio autónomo). Borradores: 404.
+//
+// Las «facturas» (propuestas; tipo 'nota', migración 056) usan esta misma página con sus
+// textos (NOTA) y sin aceptar ni rechazar.
 
 const { createClient } = require('@supabase/supabase-js');
 const { checkRateLimit, rateLimitResponse } = require('./lib/rate-limit');
@@ -61,6 +64,20 @@ const T = {
   },
 };
 
+// Lo que cambia cuando el documento es una factura proforma (tipo 'nota').
+const NOTA = {
+  es: {
+    title: 'Factura proforma', fecha: 'Fecha del trabajo', notas: 'Observaciones',
+    waDuda: (n, num) => `Hola ${n}, tengo una duda sobre la factura proforma ${num}: `,
+    pie: 'Factura proforma, sin validez fiscal. Si necesitas la factura oficial, pídesela al profesional. Hecho con PerfilaPro.', sinValidez: 'Sin validez fiscal',
+  },
+  ca: {
+    title: 'Factura proforma', fecha: 'Data de la feina', notas: 'Observacions',
+    waDuda: (n, num) => `Hola ${n}, tinc un dubte sobre la factura proforma ${num}: `,
+    pie: 'Factura proforma, sense validesa fiscal. Si necessites la factura oficial, demana-la al professional. Fet amb PerfilaPro.', sinValidez: 'Sense validesa fiscal',
+  },
+};
+
 const fmtDate = (d, lang) => new Date(d).toLocaleDateString(lang === 'ca' ? 'ca-ES' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
 const fmtNum = (n, lang) => new Intl.NumberFormat(lang === 'ca' ? 'ca-ES' : 'es-ES', { maximumFractionDigits: 2 }).format(n);
 
@@ -104,9 +121,10 @@ textarea{width:100%;border:1.5px solid #E5E7EB;border-radius:12px;padding:12px;f
 [hidden]{display:none!important}`;
 
 function renderQuote({ quote, card, lang, preview, example }) {
-  const S = T[lang];
+  const nota = QT.esNota(quote);
+  const S = nota ? Object.assign({}, T[lang], NOTA[lang]) : T[lang];
   const t = QT.totals(quote);
-  const created = quote.sent_at || quote.created_at;
+  const created = (nota && quote.fecha_trabajo) || quote.sent_at || quote.created_at;
   const valid = new Date(new Date(created).getTime() + (quote.validez_dias || 30) * 864e5);
   const first = String(card.nombre || '').split(' ')[0] || card.nombre;
   const wa = String(card.whatsapp || '').replace(/\D/g, '');
@@ -116,14 +134,14 @@ function renderQuote({ quote, card, lang, preview, example }) {
   // La mini web del autónomo, a un toque (no las ocultas: public_card=false).
   const miniHref = card.slug && card.public_card !== false ? `/c/${encodeURIComponent(card.slug)}` : '';
   const eur = n => QT.fmtEur(n, lang);
-  const lines = (quote.partidas || []).map((p) => {
+  const lines = QT.clientLines(quote).map((p) => {
     const unit = S.units[p.unidad] != null ? S.units[p.unidad] : p.unidad;
     return `<div class="ln"><div><span class="c">${esc(p.concepto)}</span><span class="q">${fmtNum(p.cantidad, lang)}${unit ? ' ' + esc(unit) : ''} × ${eur(p.precio)}</span></div><div class="i">${eur(p.cantidad * p.precio)}</div></div>`;
   }).join('');
 
   const answered = quote.estado === 'aceptado' || quote.estado === 'rechazado';
-  const canAccept = ['enviado', 'visto', 'rechazado'].includes(quote.estado) && !preview;
-  const canReject = ['enviado', 'visto'].includes(quote.estado) && !preview;
+  const canAccept = !nota && ['enviado', 'visto', 'rechazado'].includes(quote.estado) && !preview;
+  const canReject = !nota && ['enviado', 'visto'].includes(quote.estado) && !preview;
   const state = quote.estado === 'aceptado'
     ? `<div class="ok">✅ ${esc(S.yaAcc(fmtDate(quote.responded_at || quote.updated_at, lang)))}</div>`
     : quote.estado === 'rechazado' ? `<div class="ok" style="background:#F6F8FA;color:#374151">${esc(S.yaRec)} ${esc(S.pensado)}</div>` : '';
@@ -133,7 +151,7 @@ function renderQuote({ quote, card, lang, preview, example }) {
   <div class="who"><div class="av">${foto ? `<img src="${esc(foto)}" alt="">` : esc((card.nombre || '?').charAt(0).toUpperCase())}</div><div><b>${esc(card.nombre)}</b><span>${esc([oficio, card.zona].filter(Boolean).join(' · '))}</span></div></div>
   <p class="eb">${S.title} ${esc(quote.numero)}</p>
   <h1>${esc(quote.titulo || S.title)}</h1>
-  <p class="meta">${quote.cliente_nombre ? `<span class="meta__para">${S.para} <b>${esc(quote.cliente_nombre)}</b></span>` : ''}<span>${S.fecha}: ${fmtDate(created, lang)}</span><span>${S.valido}: ${fmtDate(valid, lang)}</span></p>
+  <p class="meta">${quote.cliente_nombre ? `<span class="meta__para">${S.para} <b>${esc(quote.cliente_nombre)}</b></span>` : ''}<span>${S.fecha}: ${fmtDate(created, lang)}</span>${nota ? `<span>${S.sinValidez}</span>` : `<span>${S.valido}: ${fmtDate(valid, lang)}</span>`}</p>
   <div>${lines}</div>
   <div class="tt"><div><span>${S.base}</span><span>${eur(t.base)}</span></div><div><span>${S.iva(t.iva_pct)}</span><span>${eur(t.iva)}</span></div><div class="big"><span>${S.total}</span><span>${eur(t.total)}</span></div></div>
   ${quote.notas ? `<div class="nt"><b>${S.notas}</b>${esc(quote.notas)}</div>` : ''}

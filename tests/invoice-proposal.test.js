@@ -6,7 +6,7 @@ const IP = require('../netlify/functions/lib/invoice-proposal.js');
 const { buildInvoiceProposalPDF } = require('../netlify/functions/lib/quote-pdf.js');
 const { _resetRateLimit } = require('../netlify/functions/lib/rate-limit.js');
 
-// Kit del Autónomo · Fase 2b · propuesta de factura desde un presupuesto aceptado.
+// Kit del Autónomo · Fase 2b · factura proforma desde un presupuesto aceptado.
 
 const CARD = { data: { slug: 'pepe', nombre: 'Pepe Ruiz', tagline: 'Fontanero', idioma: 'es', edit_token_expires_at: null }, error: null };
 const ACCEPTED = {
@@ -107,11 +107,11 @@ describe('quote-pdf · doc=factura', () => {
   afterEach(() => { delete process.env.QUOTE_REQUESTS_ACTIVE; });
   const withFactura = Object.assign({}, ACCEPTED, { factura: { cliente_nombre: 'Rafa', irpf: 0, emisor: FISCAL, generated_at: '2026-11-29T10:00:00Z' } });
 
-  it('el autónomo descarga la propuesta de factura', async () => {
+  it('el autónomo descarga la factura proforma', async () => {
     const { db } = fakeDb({ 'cards.select.single': CARD, 'quotes.select.single': { data: withFactura, error: null } });
     const res = await makePdf(db)(get({ slug: 'pepe', token: 'tok', id: 'q1', doc: 'factura' }));
     expect(res.statusCode).toBe(200);
-    expect(res.headers['Content-Disposition']).toContain('propuesta-factura-P-2026-0001.pdf');
+    expect(res.headers['Content-Disposition']).toContain('factura-proforma-P-2026-0001.pdf');
     expect(res.headers['Cache-Control']).toContain('no-store');
   });
 

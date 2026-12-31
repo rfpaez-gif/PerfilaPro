@@ -50,12 +50,25 @@ async function purge(db, { now = new Date() } = {}) {
     else { const r = await purgeRows(db, rows); purged += r.purged; errors += r.errors; }
   }
 
-  // 3) Presupuestos (Fase 2a · migración 052): fuera a los 365 días y, en
-  //    cuentas dadas de baja, en el momento. No llevan fotos.
+  // 3) Presupuestos y facturas proforma (lib/quotes, WORK_RETENTION_YEARS).
+  //    Todo lo que no es un trabajo se va a los 365 días; los trabajos, cuando
+  //    Hacienda ya no puede revisarlos. Los perfiles de ejemplo no caducan: los
+  //    enlaza la portada. Un trabajo exige las dos fechas, para que una «fecha
+  //    del trabajo» mal escrita (2006) no lo borre esa misma noche.
   let quotesPurged = 0;
-  const { data: oldQ, error: oldQErr } = await db.from('quotes').delete().lt('created_at', QT.retentionCutoff(now)).select('id');
-  if (oldQErr) { console.error('purge-quote-requests: presupuestos caducados:', oldQErr.message); errors++; }
-  else quotesPurged += (oldQ || []).length;
+  const dayCut = QT.retentionCutoff(now), workCut = QT.workCutoff(now);
+  const del = () => db.from('quotes').delete().not('card_slug', 'like', 'demo-%').lt('created_at', dayCut);
+  const passes = [
+    ['presupuestos sin aceptar', () => del().eq('tipo', 'presupuesto').neq('estado', 'aceptado')],
+    ['proformas sin enviar', () => del().eq('tipo', 'nota').eq('estado', 'borrador')],
+    ['presupuestos aceptados', () => del().eq('tipo', 'presupuesto').eq('estado', 'aceptado').lt('responded_at', workCut)],
+    ['proformas enviadas', () => del().eq('tipo', 'nota').neq('estado', 'borrador').lt('fecha_trabajo', workCut)],
+  ];
+  for (const [what, run] of passes) {
+    const { data, error } = await run().select('id');
+    if (error) { console.error(`purge-quote-requests: ${what}:`, error.message); errors++; }
+    else quotesPurged += (data || []).length;
+  }
   if (gone && gone.length) {
     const { data: goneQ, error: goneQErr } = await db.from('quotes').delete().in('card_slug', gone.map(c => c.slug)).select('id');
     if (goneQErr) { console.error('purge-quote-requests: presupuestos de bajas:', goneQErr.message); errors++; }
