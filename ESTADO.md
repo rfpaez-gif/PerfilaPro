@@ -53,12 +53,12 @@ Suite completa: 2.115 pruebas en verde.
 
 - Al probar la fase previa en el móvil simulado, el aviso «No se ha enviado» quedaba fuera de la pantalla. Corregido: sale junto al botón.
 - En la fase 1 fallaron cinco pruebas que ya existían. Dos usaban una base simulada que no devolvía la fila guardada y las demás, un presupuesto con fecha de noviembre, ya caducado. Se actualizaron esos datos de prueba, no lo que las pruebas exigen.
+- El primer enlace de prueba no se publicó: faltaban las variables de la base de pruebas en Netlify. Rafa ya las ha puesto.
 - Con una pestaña antigua abierta se podía anular un trabajo que el cliente acababa de aceptar, sin saberlo. Corregido: pide recargar.
 - Seis pruebas que ya existían fallaron con los cambios. Una era un error de verdad (compatibilidad si falta la migración 056) y está corregido. Las otras cinco comprobaban reglas que han cambiado: borrar, los textos de la IA y las consultas.
 
 ## Qué queda pendiente
 
-- Variables de prueba en Netlify, para que se publique el enlace de prueba.
 - Prueba de Rafa en el móvil y, después, publicar: primero las migraciones 059 y 060 y luego el código.
 - Las 30 frases con la IA real: `scripts/probar-dictado.js`, o solas en GitHub en cuanto haya clave. A las frases que no nombraban un trabajo (7, 8, 12, 13, 15 a 18 y 26 a 28) se les ha añadido uno.
 - Primera copia real y prueba de restaurarla. La copia no incluye las fotos.
