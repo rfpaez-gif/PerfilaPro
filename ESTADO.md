@@ -24,6 +24,8 @@ Límites de IA, dictado, petición pública y anulados. Hace falta Rafa para:
 | El anulado muestra su importe tachado y no suma, en pantalla y en Excel | Navegador en español y catalán; el Excel, con pruebas automáticas |
 | Anular no devuelve el gratis | Prueba automática |
 
+Suite completa en la rama: 2.156 pruebas en verde.
+
 Cómo se cuenta:
 
 - Un uso es una llamada a la IA: un dictado con sus fotos, o cada foto de un albarán. Si la IA rechaza la llamada, no gasta uso; si se corta a medias, sí.
