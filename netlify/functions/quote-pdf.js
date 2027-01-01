@@ -1,6 +1,6 @@
 // Kit · Fase 2a · PDF «Propuesta de presupuesto».
 //
-// GET /api/quote-pdf?t=<public_token>            → el cliente (enlace /q/:token)
+// GET /api/quote-pdf?t=<public_token>            → el cliente (enlace /q/:token; con &p=1, vista previa de un borrador)
 // GET /api/quote-pdf?slug=&token=&id=            → el autónomo, desde el editor
 // GET /api/quote-pdf?slug=&token=&id=&doc=factura → factura proforma
 //      (Fase 2b, migración 054): solo el autónomo, solo de un presupuesto
@@ -8,6 +8,7 @@
 //
 // private, no-store: lleva datos del cliente final.
 
+const path = require('path');
 const { createClient } = require('@supabase/supabase-js');
 const { checkRateLimit, rateLimitResponse } = require('./lib/rate-limit');
 const RQ = require('./lib/quote-requests');
@@ -18,6 +19,7 @@ const { buildQuotePDF, buildInvoiceProposalPDF } = require('./lib/quote-pdf');
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 
 const CARD_FIELDS = 'slug, nombre, tagline, specialty_custom, zona, whatsapp, idioma, status, deleted_at, edit_token, edit_token_expires_at, public_card';
+const FONTS_DIR = path.join(__dirname, 'lib/fonts');
 const TOKEN_RE = /^[a-f0-9]{48}$/;
 
 function makeHandler(db, deps = {}) {
@@ -38,7 +40,8 @@ function makeHandler(db, deps = {}) {
     if (p.t) {
       if (!TOKEN_RE.test(p.t)) return RQ.json(404, { error: 'No encontrado' });
       const { data } = await db.from('quotes').select('*').eq('public_token', p.t).maybeSingle();
-      if (!data || data.estado === 'borrador') return RQ.json(404, { error: 'No encontrado' });
+      // Borrador: solo desde la vista previa del autónomo (p=1), igual que /q/:token.
+      if (!data || (data.estado === 'borrador' && p.p !== '1')) return RQ.json(404, { error: 'No encontrado' });
       quote = data;
       const { data: c } = await db.from('cards').select(CARD_FIELDS).eq('slug', quote.card_slug).maybeSingle();
       if (!c || c.deleted_at) return RQ.json(404, { error: 'No encontrado' });
@@ -55,7 +58,7 @@ function makeHandler(db, deps = {}) {
 
     if (isInvoice) {
       if (!QT.canInvoice(quote) || !quote.factura || !quote.factura.emisor) return RQ.json(404, { error: 'No encontrado' });
-      const pdf = await buildInvoice({ quote, card, fiscal: quote.factura.emisor, factura: quote.factura });
+      const pdf = await buildInvoice({ quote, card, fiscal: quote.factura.emisor, factura: quote.factura, fontsDir: FONTS_DIR });
       return {
         statusCode: 200,
         headers: {
@@ -69,7 +72,7 @@ function makeHandler(db, deps = {}) {
       };
     }
 
-    const pdf = await build({ quote, card, siteUrl: siteUrlFor(event) });
+    const pdf = await build({ quote: QT.freshExample(quote), card, siteUrl: siteUrlFor(event), fontsDir: FONTS_DIR });
     return {
       statusCode: 200,
       headers: {

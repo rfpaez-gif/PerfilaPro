@@ -727,6 +727,15 @@
       </div>
     </div>
 
+    <!-- ── Copias de la base ── -->
+    <div class="pp-admin-section">
+      <div class="pp-admin-controls" style="margin-bottom:.75rem">
+        <div class="pp-admin-controls__title">Copias de la base</div>
+        <button class="pp-filter-btn" onclick="loadBackups(this)">Ver copias</button>
+      </div>
+      <div id="backupsBox" role="status"></div>
+    </div>
+
     <!-- ── Facturas ── -->
     <div class="pp-admin-section">
       <div class="pp-admin-controls" style="margin-bottom:.75rem">
@@ -1298,6 +1307,30 @@
         <td><button class="pp-action-btn pp-action-btn--reactivate" onclick="downloadInvoicePDF('${f.numero_factura}')">PDF ↓</button></td>
       </tr>`;
     }).join('');
+  }
+
+  // Copias cifradas: solo se abren con la frase que guarda el founder.
+  async function loadBackups(btn) {
+    const box = document.getElementById('backupsBox');
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/backup-download', { headers: { 'x-admin-password': getPassword(), 'x-admin-session': getSession() } });
+      const { copias = [] } = res.ok ? await res.json() : {};
+      if (!res.ok) box.textContent = res.status === 401 ? 'Vuelve a entrar con tu código.' : 'No se han podido cargar.';
+      else if (!copias.length) box.textContent = 'Todavía no hay ninguna copia.';
+      else box.innerHTML = copias.map(n => `<button class="pp-filter-btn" style="margin:0 6px 6px 0" onclick="downloadBackup('${n}')">${n.slice(11, 21).split('-').reverse().join('/')} ↓</button>`).join('');
+    } catch (_) { box.textContent = 'No se han podido cargar.'; }
+    btn.disabled = false;
+  }
+
+  async function downloadBackup(name) {
+    const res = await fetch('/api/backup-download?f=' + encodeURIComponent(name), { headers: { 'x-admin-password': getPassword(), 'x-admin-session': getSession() } });
+    if (!res.ok) { alert('No se ha podido descargar la copia'); return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(await res.blob());
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(a.href);
   }
 
   async function downloadInvoicePDF(numero) {

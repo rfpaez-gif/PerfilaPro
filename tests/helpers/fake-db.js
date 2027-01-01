@@ -24,13 +24,16 @@ export function fakeDb(cfg = {}) {
     if (typeof v === 'function') return v(q);
     if (v) return v;
     if (q.op === 'insert' && mode) return { data: Object.assign({ id: 'new-id', created_at: '2026-11-29T10:00:00Z' }, q.row), error: null };
+    // La reserva de un presupuesto gratis devuelve la fila actualizada.
+    if (key === 'cards.update.single' && 'kit_free_used' in q.patch) return { data: q.patch, error: null };
     return { data: mode ? null : [], error: null };
   }
   const bucket = {
     download: vi.fn(async () => ({ data: new Blob([Buffer.from([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3])]), error: null })),
     remove: vi.fn(async () => ({ error: null })),
   };
-  return { db: { from, storage: { from: vi.fn(() => bucket) } }, log, bucket };
+  const rpc = vi.fn(async (fn, args) => (cfg['rpc.' + fn] ? cfg['rpc.' + fn](args) : { data: true, error: null }));
+  return { db: { from, rpc, storage: { from: vi.fn(() => bucket) } }, log, bucket };
 }
 
 export const post = (body, ip = '9.9.9.9') => ({ httpMethod: 'POST', body: JSON.stringify(body), headers: { 'x-forwarded-for': ip } });

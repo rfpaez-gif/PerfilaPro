@@ -33,6 +33,10 @@
 [functions."purge-quote-requests"]
   schedule = "30 3 * * *"
 
+# Copia diaria de la base, cifrada, en Netlify Blobs (30 días).
+[functions."backup-db"]
+  schedule = "20 2 * * *"
+
 # Cantera · cobra los plazos vencidos del plan de pagos a medida (Fase 3).
 [functions."charge-due-enrollment-concepts"]
   schedule = "0 6 * * *"
@@ -42,17 +46,17 @@
 [functions."inmo-scrape-subastas"]
   schedule = "0 7 * * *"
 
-# Producción: rama main. Sin build (los tests corren en GitHub Actions).
+# Producción: la rama que tenga puesta Netlify (main o produccion, ver ci.yml). Sin build (los tests corren en GitHub Actions).
 [context.production]
   command = "echo 'PerfilaPro: sin paso de build — los tests corren en GitHub Actions'"
 
 # Vista previa de ramas (develop, feature branches)
 [context.branch-deploy]
-  command = "echo 'PerfilaPro: sin paso de build — los tests corren en GitHub Actions'"
+  command = "node scripts/comprobar-entorno.js" # no se publica si apunta a producción
 
 # Vista previa de Pull Requests
 [context.deploy-preview]
-  command = "echo 'PerfilaPro: sin paso de build — los tests corren en GitHub Actions'"
+  command = "node scripts/comprobar-entorno.js" # no se publica si apunta a producción
 
 # Headers de seguridad globales (auditoría de lanzamiento · S3).
 # Baseline aplicada a todas las rutas: anti-clickjacking, anti-MIME-sniffing,
@@ -350,6 +354,11 @@
 [[redirects]]
   from   = "/api/quote-pdf"
   to     = "/.netlify/functions/quote-pdf"
+  status = 200
+
+[[redirects]]
+  from   = "/api/backup-download"
+  to     = "/.netlify/functions/backup-download"
   status = 200
 
 [[redirects]]

@@ -21,7 +21,7 @@ function buildRows(quotes) {
     const estado = QT.registroEstado(q);
     if (!estado) return null;
     const f = q.factura || {};
-    const t = invoiceTotals(q, f.irpf);
+    const t = invoiceTotals(estado === 'anulado' ? Object.assign({}, q, { partidas: [] }) : q, f.irpf); // lo anulado no suma
     return {
       id: q.id, numero: q.numero, estado,
       fecha: QT.esNota(q) ? (q.fecha_trabajo || madridDay(q.created_at)) : madridDay(q.responded_at || q.created_at),
@@ -30,7 +30,7 @@ function buildRows(quotes) {
       cliente_direccion: f.cliente_direccion || q.cliente_direccion || null,
       titulo: q.titulo || null,
       base: t.base, iva_pct: t.iva_pct, iva: t.iva, irpf_pct: t.irpf_pct, irpf: t.irpf, total: t.total,
-      con_nif: !!f.emisor, numero_oficial: f.numero_oficial || null,
+      con_nif: !!f.emisor && estado !== 'anulado', numero_oficial: f.numero_oficial || null,
       public_token: q.public_token,
     };
   }).filter(Boolean).sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : a.numero < b.numero ? 1 : -1));
@@ -40,12 +40,12 @@ const T = {
   es: {
     sheet: 'Registro de trabajos', aviso: 'Facturas proforma y presupuestos aceptados, sin validez fiscal. La factura oficial está pendiente de emitir salvo que conste su número.',
     head: ['Fecha', 'Referencia', 'Cliente', 'NIF del cliente', 'Dirección del cliente', 'Trabajo', 'Base imponible', 'IVA %', 'IVA', 'IRPF %', 'Retención IRPF', 'Total', 'Estado', 'Nº factura oficial', 'PDF'],
-    est: { por_facturar: 'Por facturar', gestoria: 'En la gestoría', facturada: 'Facturada' }, pdf: 'Ver PDF', total: 'TOTAL', nif: 'NIF', file: 'registro-trabajos',
+    est: { por_facturar: 'Por facturar', gestoria: 'En la gestoría', facturada: 'Facturada', anulado: 'Anulado' }, pdf: 'Ver PDF', total: 'TOTAL', nif: 'NIF', file: 'registro-trabajos',
   },
   ca: {
     sheet: 'Registre de feines', aviso: 'Factures proforma i pressupostos acceptats, sense validesa fiscal. La factura oficial està pendent d’emetre si no en consta el número.',
     head: ['Data', 'Referència', 'Client', 'NIF del client', 'Adreça del client', 'Feina', 'Base imposable', 'IVA %', 'IVA', 'IRPF %', 'Retenció IRPF', 'Total', 'Estat', 'Núm. factura oficial', 'PDF'],
-    est: { por_facturar: 'Per facturar', gestoria: 'A la gestoria', facturada: 'Facturada' }, pdf: 'Veure PDF', total: 'TOTAL', nif: 'NIF', file: 'registre-feines',
+    est: { por_facturar: 'Per facturar', gestoria: 'A la gestoria', facturada: 'Facturada', anulado: 'Anul·lat' }, pdf: 'Veure PDF', total: 'TOTAL', nif: 'NIF', file: 'registre-feines',
   },
 };
 

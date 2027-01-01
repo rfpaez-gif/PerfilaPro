@@ -1,0 +1,35 @@
+name: Dictado (30 frases)
+
+# Las 30 frases del protocolo contra la IA real. Necesita el secreto
+# ANTHROPIC_API_KEY (Settings → Secrets and variables → Actions), con una clave
+# solo para esto y tope de gasto. Sin el secreto, se salta y lo dice.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - netlify/functions/lib/quote-ai.js
+      - netlify/functions/lib/dictado.js
+      - scripts/frases-dictado.js
+      - scripts/probar-dictado.js
+
+permissions:
+  contents: read
+
+jobs:
+  frases:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: 30 frases, tres pasadas
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo '::warning::Sin ANTHROPIC_API_KEY: las 30 frases NO se han probado con la IA real.'; exit 0; fi
+          node scripts/probar-dictado.js

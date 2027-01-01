@@ -5,6 +5,8 @@
 // hace falta el Kit (kit_until en el futuro). Las tarjetas de prueba del
 // founder llevan kit_source='prueba' y no caducan.
 
+const { isProdUrl } = require('./entorno');
+
 const FREE_QUOTES = 5;
 const PRUEBA_UNTIL = '2099-12-31T23:59:59.000Z';
 const SOURCES = ['prueba', 'manual', 'stripe'];
@@ -28,7 +30,19 @@ const CONTACT_EMAIL = 'hola@perfilapro.es';
 
 const r2 = n => Math.round(n * 100) / 100;
 
+// En producción el pago online está apagado hasta que el founder pone
+// KIT_PAGO_ONLINE=1, y además exige la clave real de Stripe: con una de prueba,
+// la página de pago no admite tarjetas de verdad. Mientras, se ofrece el email.
+const canCharge = env => !isProdUrl(env.SUPABASE_URL)
+  || (env.KIT_PAGO_ONLINE === '1' && /^(sk|rk)_live_/.test(env.STRIPE_SECRET_KEY || ''));
+
+// Plan de un Price ya cobrado. No mira canCharge: apagar el pago online no
+// puede estropear las suscripciones que ya existan.
+const planFromPriceId = (priceId, env = process.env) =>
+  (priceId && PLAN_IDS.find(id => env[PLANS[id].env] === priceId)) || undefined;
+
 function priceIdFor(plan, env = process.env) {
+  if (!canCharge(env)) return null;
   const p = PLANS[plan];
   return p && env[p.env] ? env[p.env] : null;
 }
@@ -84,4 +98,4 @@ function kitPatch(card, { mode, months }, now = new Date()) {
   return null;
 }
 
-module.exports = { FREE_QUOTES, PRUEBA_UNTIL, SOURCES, PLANS, PLAN_IDS, KIND, PRICE, CONTACT_EMAIL, priceIdFor, planList, kitStatus, kitPatch };
+module.exports = { FREE_QUOTES, PRUEBA_UNTIL, SOURCES, PLANS, PLAN_IDS, KIND, PRICE, CONTACT_EMAIL, priceIdFor, planFromPriceId, planList, kitStatus, kitPatch };

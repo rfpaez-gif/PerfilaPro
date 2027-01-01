@@ -12,7 +12,7 @@ const TOKEN = 'a'.repeat(48);
 const QUOTE = {
   id: 'q1', card_slug: 'pepe', request_id: 'r1', numero: 'P-2026-0001', public_token: TOKEN, cliente_nombre: 'Rafa Páez', cliente_telefono: '34655963731',
   titulo: 'Grifo', partidas: [{ concepto: 'Grifo', tipo: 'material', cantidad: 1, unidad: 'ud', precio: 100, estimado: false }], iva: 21, estado: 'borrador',
-  idioma: 'es', validez_dias: 30, created_at: '2026-11-29T10:00:00Z',
+  idioma: 'es', validez_dias: 30, created_at: new Date().toISOString(),
 };
 const REQ = { data: { id: 'r1', nombre: 'Rafa Páez', telefono: '34655963731', direccion: 'Senda del Obispo 69', texto: 'Cambiar grifo', urgencia: 'urgente', fotos: ['pepe/r1/1.jpg'], idioma: 'es' }, error: null };
 
@@ -73,7 +73,7 @@ describe('quotes (autónomo)', () => {
     expect(res.statusCode).toBe(200);
     expect(JSON.parse(res.body).ai_result).toBe('ok');
     const arg = draft.mock.calls[0][0];
-    expect(arg).toMatchObject({ texto: 'Pintar el salón, 20 m²', direccion: 'C/ Mayor 1', oficio: 'Fontanero' });
+    expect(arg).toMatchObject({ origen: 'dictado', texto: 'Pintar el salón, 20 m²', oficio: 'Fontanero' });
     expect(arg.images[0]).toMatchObject({ type: 'image', source: { media_type: 'image/png' } });
     expect(db.storage.from).not.toHaveBeenCalled();
     const ins = log.find(q => q.table === 'quotes' && q.op === 'insert').row;
@@ -112,7 +112,7 @@ describe('quotes (autónomo)', () => {
   it('update no pisa un presupuesto que el cliente acaba de aceptar', async () => {
     const { db, log } = fakeDb({ 'cards.select.single': CARD, 'quotes.select.single': { data: Object.assign({}, QUOTE, { estado: 'visto' }), error: null } });
     expect((await makeHandler(db)(body({ action: 'update', id: 'q1', patch: { iva: 10 } }))).statusCode).toBe(409);
-    expect(log.find(q => q.op === 'update').filters).toContainEqual(['neq', 'estado', 'aceptado']);
+    expect(log.find(q => q.op === 'update').filters).toContainEqual(['in', 'estado', ['borrador', 'enviado', 'visto', 'rechazado']]);
   });
 
   it('sent: pasa a enviado y marca la petición como respondida', async () => {

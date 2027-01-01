@@ -76,7 +76,7 @@ function makeHandler(db) {
       const quoteByReq = {};
       if (list.length) {
         try {
-          const { data: qs } = await db.from('quotes').select('id, request_id, estado').eq('card_slug', slug).in('request_id', list.map(r => r.id));
+          const { data: qs } = await db.from('quotes').select('id, request_id, estado').eq('card_slug', slug).in('request_id', list.map(r => r.id)).neq('estado', 'anulado');
           (qs || []).forEach(x => { if (x.request_id && !quoteByReq[x.request_id]) quoteByReq[x.request_id] = x; });
         } catch (_) { /* sin presupuestos */ }
       }
