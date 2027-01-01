@@ -8,7 +8,7 @@
 
 Hace falta Rafa para:
 
-1. **Dar el visto bueno a abrir la PR** y probarlo en su enlace de prueba, en un móvil: un ejemplo y un perfil de prueba real.
+1. **Probarlo en el enlace de prueba de la PR**, en un móvil: un ejemplo y un perfil de prueba real. Después, dar el visto bueno para publicar.
 
 El fallo estaba solo en los perfiles de ejemplo, en español y catalán. Los reales ya abrían el formulario de cliente, y es el que se reutiliza.
 
@@ -18,6 +18,7 @@ El fallo estaba solo en los perfiles de ejemplo, en español y catalán. Los rea
 | El botón de WhatsApp también llevaba al alta: ahora muestra un aviso | Ejemplos |
 | Franja: «¿Eres profesional? Haz tu primer presupuesto →», ahora más fina y con los colores de la web, y etiqueta «Perfil de ejemplo» bajo el oficio | Ejemplos |
 | Primero se elige el servicio (los suyos u «Otra cosa»), y se pide la población, obligatoria, en vez de dirección o zona | Todos |
+| La franja del presupuesto de ejemplo lleva los mismos colores | Ejemplos |
 | El servicio elegido llega al principio del texto de la petición | Todos |
 
 Comprobado: 2.191 pruebas en verde, con 16 nuevas del recorrido del cliente; y en un navegador con tamaño de iPhone, ejemplo y perfil real, es y ca, con y sin fotos, con base y correo simulados. Sin migración. Falta probarlo en Netlify con la base de pruebas y un correo real.
