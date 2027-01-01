@@ -147,7 +147,7 @@ function renderQuote({ quote, card, lang, preview, example }) {
   const eur = n => QT.fmtEur(n, lang);
   const lines = QT.clientLines(quote).map((p) => {
     const unit = S.units[p.unidad] != null ? S.units[p.unidad] : p.unidad;
-    return `<div class="ln"><div><span class="c">${esc(p.concepto)}</span><span class="q">${fmtNum(p.cantidad, lang)}${unit ? ' ' + esc(unit) : ''} × ${eur(p.precio)}</span></div><div class="i">${eur(QT.lineTotal(p))}</div></div>`;
+    return `<div class="ln"><div><span class="c">${esc(p.concepto)}</span>${p.tipo === 'descuento' ? '' : `<span class="q">${fmtNum(p.cantidad, lang)}${unit ? ' ' + esc(unit) : ''} × ${eur(p.precio)}</span>`}</div><div class="i">${eur(QT.lineTotal(p))}</div></div>`;
   }).join('');
 
   const answered = quote.estado === 'aceptado' || quote.estado === 'rechazado';

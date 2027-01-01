@@ -95,8 +95,10 @@ function drawLines(doc, quote, S, lang, L, W, y, gap = 8) {
     if (y + h > doc.page.height - 170) { doc.addPage(); y = 50; }
     const unit = S.units[p.unidad] != null ? S.units[p.unidad] : p.unidad;
     doc.font('Texto').fontSize(10).fillColor(INK).text(p.concepto, cx.concepto, y, { width: cw.concepto });
-    doc.text(`${fmtNum(p.cantidad, lang)}${unit ? ' ' + unit : ''}`, cx.cant, y, { width: cw.cant, align: 'right' });
-    doc.text(fmtEur(p.precio, lang), cx.precio, y, { width: cw.precio, align: 'right' });
+    if (p.tipo !== 'descuento') {
+      doc.text(`${fmtNum(p.cantidad, lang)}${unit ? ' ' + unit : ''}`, cx.cant, y, { width: cw.cant, align: 'right' });
+      doc.text(fmtEur(p.precio, lang), cx.precio, y, { width: cw.precio, align: 'right' });
+    }
     doc.font('Texto-Bold').text(fmtEur(lineTotal(p), lang), cx.importe, y, { width: cw.importe, align: 'right' });
     y += h + gap;
   });

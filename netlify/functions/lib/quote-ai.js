@@ -140,12 +140,12 @@ function userText({ texto, urgencia, direccion, origen }) {
 
 const AVISOS = {
   es: {
-    descuento: 'Has dicho un descuento. Todavía no se pueden poner: baja el precio de una línea.',
+    descuento: 'Has dicho un descuento. Ponlo tú debajo del total, en «Ajustar el precio».',
     iva: n => `El IVA del ${String(n).replace('.', ',')} % no existe. Elige 21, 10 o 0 %.`,
     redondeo: (a, b) => `Con el IVA incluido dijiste ${a}, pero al repartirlo sale ${b}. Ajusta un precio si lo quieres exacto.`,
   },
   ca: {
-    descuento: 'Has dit un descompte. Encara no se’n poden posar: abaixa el preu d’una línia.',
+    descuento: 'Has dit un descompte. Posa’l tu sota el total, a «Ajustar el preu».',
     iva: n => `L’IVA del ${String(n).replace('.', ',')} % no existeix. Tria 21, 10 o 0 %.`,
     redondeo: (a, b) => `Amb l’IVA inclòs has dit ${a}, però en repartir-lo surt ${b}. Ajusta un preu si el vols exacte.`,
   },

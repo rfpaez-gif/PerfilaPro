@@ -44,6 +44,9 @@
     .ln .c{display:flex;gap:6px;align-items:center}
     .ln .c input{flex:1;border:0;border-bottom:1px dashed transparent;padding:6px 0;font-size:16px;font-weight:600;background:none}
     .ln .c input:focus{outline:0;border-bottom-color:#00C277}
+    .nl{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid #F0F1F3}
+    .nl label{flex:1;min-width:0}.nl b{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere}.nl small{color:var(--color-gris-500)}
+    .nl .in{width:104px;flex:none;text-align:right}
     .x{width:36px;height:36px;border:0;border-radius:50%;background:none;color:#9CA3AF;font-size:20px;cursor:pointer;flex:none}
     .x:hover{background:#FEF2F2;color:#B91C1C}
     .r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
@@ -184,7 +187,15 @@
       confBorrar: '¿Borrar este presupuesto?', confEst: function (n) { return 'Tienes ' + n + (n === 1 ? ' precio' : ' precios') + ' sin revisar. ¿Lo envías igualmente?'; },
       sinLineas: 'Añade al menos una línea antes de enviarlo.',
       guardando: 'Guardando…', guardado: 'Guardado ✓', errGuardar: 'No se ha guardado. Revisa la conexión.',
-      noEnviado: 'No se ha enviado: los últimos cambios no se han guardado. Revisa la conexión y vuelve a probar.', negativo: 'No se puede poner un importe negativo. Para hacer un descuento, baja el precio de una línea.', confCero: 'El total es 0 €. ¿Lo envías igualmente?',
+      dtoNom: 'Descuento acordado', nAbrir: '🤝 Ajustar el precio', nT: 'Ajustar el precio', nSolo: 'Tus costes y tu límite solo los ves tú. El cliente solo verá el descuento.',
+      nOferta: '¿Qué precio te ofrece el cliente?', nCon: 'Con IVA', nSin: 'Sin IVA', nLim: 'Mi límite: hasta dónde puedo bajar', nPct: '¿Cuánto quieres ganar como mínimo? (% de lo que cobras, sin IVA)',
+      nCuesta: 'Lo que te cuesta cada cosa, sin IVA', nPor: function (c, u) { return 'Cobras ' + c + (u ? ' por ' + u : ''); }, nCero: 'Pon 0 si algo no te cuesta nada.', nAlb: 'Según tus albaranes', nU: { ud: 'unidad', h: 'hora', m: 'metro', m2: 'm²' },
+      nFalta: function (n) { return n === 1 ? 'Para calcular tu límite falta lo que te cuesta 1 línea.' : 'Para calcular tu límite falta lo que te cuestan ' + n + ' líneas.'; }, nFaltaPct: 'Para calcular tu límite, di cuánto quieres ganar como mínimo.',
+      nSube: function (a) { return 'Tu presupuesto sin descuento es de ' + a + '. Esa cifra no lo baja.'; }, nBaja: function (d, p) { return 'Son ' + d + ' menos (' + p + ' %).'; },
+      nGanas: function (g, p) { return 'Con ese precio ganas ' + g + ' (' + p + ' %).'; }, nPierdes: function (g) { return 'Con ese precio pierdes ' + g + '.'; },
+      nBien: function (l) { return '✅ Está dentro de tu límite, que es ' + l + '.'; }, nMal: function (d, l) { return '⚠️ Está ' + d + ' por debajo de tu límite, que es ' + l + '.'; }, nYa: function (l) { return '⚠️ Tu presupuesto ya está por debajo de tu límite, que es ' + l + '.'; }, nEs: function (l) { return 'Tu límite es ' + l + '.'; },
+      nA: function (c) { return 'Ajustar a ' + c; }, nALim: function (c) { return 'Ajustar a mi límite: ' + c; }, nHecho: function (c) { return 'Ajustado a ' + c + '. Revísalo y envíaselo.'; }, nCent: function (c) { return 'Con el IVA no se puede clavar al céntimo: queda en ' + c + '.'; },
+      noEnviado: 'No se ha enviado: los últimos cambios no se han guardado. Revisa la conexión y vuelve a probar.', negativo: 'No se puede poner un importe negativo. Para hacer un descuento, usa «Ajustar el precio», debajo del total.', confCero: 'El total es 0 €. ¿Lo envías igualmente?',
       aceptado: function (d) { return '✅ El cliente lo aceptó el ' + d + '. Ya no se puede cambiar.'; },
       caducado: function (d, n) { return '⏳ Caducó el ' + d + ' y tu cliente ya no lo puede aceptar. Revisa los precios y vuelve a enviarlo: valdrá ' + n + ' días más.'; },
       rechazado: function (d) { return 'El cliente respondió «ahora no» el ' + d + '.'; },
@@ -279,7 +290,15 @@
       confBorrar: 'Esborrar aquest pressupost?', confEst: function (n) { return 'Tens ' + n + (n === 1 ? ' preu' : ' preus') + ' sense revisar. L’envies igualment?'; },
       sinLineas: 'Afegeix almenys una línia abans d’enviar-lo.',
       guardando: 'Desant…', guardado: 'Desat ✓', errGuardar: 'No s’ha desat. Revisa la connexió.',
-      noEnviado: 'No s’ha enviat: els últims canvis no s’han desat. Revisa la connexió i torna-ho a provar.', negativo: 'No es pot posar un import negatiu. Per fer un descompte, abaixa el preu d’una línia.', confCero: 'El total és 0 €. L’envies igualment?',
+      dtoNom: 'Descompte acordat', nAbrir: '🤝 Ajustar el preu', nT: 'Ajustar el preu', nSolo: 'Els teus costos i el teu límit només els veus tu. El client només veurà el descompte.',
+      nOferta: 'Quin preu t’ofereix el client?', nCon: 'Amb IVA', nSin: 'Sense IVA', nLim: 'El meu límit: fins on puc baixar', nPct: 'Quant vols guanyar com a mínim? (% del que cobres, sense IVA)',
+      nCuesta: 'El que et costa cada cosa, sense IVA', nPor: function (c, u) { return 'Cobres ' + c + (u ? ' per ' + u : ''); }, nCero: 'Posa 0 si alguna cosa no et costa res.', nAlb: 'Segons els teus albarans', nU: { ud: 'unitat', h: 'hora', m: 'metre', m2: 'm²' },
+      nFalta: function (n) { return n === 1 ? 'Per calcular el teu límit falta el que et costa 1 línia.' : 'Per calcular el teu límit falta el que et costen ' + n + ' línies.'; }, nFaltaPct: 'Per calcular el teu límit, digues quant vols guanyar com a mínim.',
+      nSube: function (a) { return 'El teu pressupost sense descompte és de ' + a + '. Aquesta xifra no l’abaixa.'; }, nBaja: function (d, p) { return 'Són ' + d + ' menys (' + p + ' %).'; },
+      nGanas: function (g, p) { return 'Amb aquest preu guanyes ' + g + ' (' + p + ' %).'; }, nPierdes: function (g) { return 'Amb aquest preu perds ' + g + '.'; },
+      nBien: function (l) { return '✅ És dins del teu límit, que és ' + l + '.'; }, nMal: function (d, l) { return '⚠️ És ' + d + ' per sota del teu límit, que és ' + l + '.'; }, nYa: function (l) { return '⚠️ El teu pressupost ja és per sota del teu límit, que és ' + l + '.'; }, nEs: function (l) { return 'El teu límit és ' + l + '.'; },
+      nA: function (c) { return 'Ajustar a ' + c; }, nALim: function (c) { return 'Ajustar al meu límit: ' + c; }, nHecho: function (c) { return 'Ajustat a ' + c + '. Revisa’l i envia-l’hi.'; }, nCent: function (c) { return 'Amb l’IVA no es pot clavar al cèntim: queda en ' + c + '.'; },
+      noEnviado: 'No s’ha enviat: els últims canvis no s’han desat. Revisa la connexió i torna-ho a provar.', negativo: 'No es pot posar un import negatiu. Per fer un descompte, fes servir «Ajustar el preu», sota el total.', confCero: 'El total és 0 €. L’envies igualment?',
       aceptado: function (d) { return '✅ El client el va acceptar el ' + d + '. Ja no es pot canviar.'; },
       caducado: function (d, n) { return '⏳ Va caducar el ' + d + ' i el teu client ja no el pot acceptar. Revisa els preus i torna’l a enviar: valdrà ' + n + ' dies més.'; },
       rechazado: function (d) { return 'El client va respondre «ara no» el ' + d + '.'; },
@@ -354,6 +373,17 @@
     else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, '');
     var n = Number(v); return isFinite(n) ? n : 0;
   }
+  function baseFor(cifra, iva, conIva) {
+    if (!conIva) return r2(cifra);
+    var b = r2(cifra / (1 + iva / 100) + 0.01);
+    while (b > 0 && r2(b + r2(b * iva / 100)) > cifra) b = r2(b - 0.01);
+    return b;
+  }
+  function minBase(coste, pct) {
+    var b = r2(coste / (1 - pct / 100));
+    return b * (1 - pct / 100) < coste - 1e-9 ? r2(b + 0.01) : b;
+  }
+  function esDto(p) { return p.tipo === 'descuento'; }
   function eur(n) { return new Intl.NumberFormat(L === 'ca' ? 'ca-ES' : 'es-ES', { style: 'currency', currency: 'EUR' }).format(n || 0); }
   function eurR(n) { return new Intl.NumberFormat(L === 'ca' ? 'ca-ES' : 'es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 }).format(n || 0); }
   function fmtN(n) { return new Intl.NumberFormat(L === 'ca' ? 'ca-ES' : 'es-ES', { maximumFractionDigits: 2, useGrouping: false }).format(n || 0); }
@@ -369,7 +399,7 @@
   }
 
   function totals(q) {
-    var base = sumLines(q.partidas);
+    var base = Math.max(0, sumLines(q.partidas));
     var iva = r2(base * num(q.iva) / 100);
     return { base: base, iva: iva, total: r2(base + iva) };
   }
@@ -633,7 +663,7 @@
   }
 
   function openQuote(q, aiResult, fiscal) {
-    S.q = q; S.aiResult = aiResult; S.nota = esNota(q); S.matMsg = ''; S.matOpen = false;
+    S.q = q; S.aiResult = aiResult; S.nota = esNota(q); S.matMsg = ''; S.matOpen = false; S.of = null;
     if (fiscal) S.fiscal = fiscal;
     S.irpf = q.factura && q.factura.irpf ? q.factura.irpf : 0;
     history.replaceState(null, '', selfHref(q.id));
@@ -643,6 +673,7 @@
   // ── Editor ──────────────────────────────────────────────────────
   function lineHtml(p, i, ro) {
     if (p.detalle) return matHtml(p, i, ro);
+    if (esDto(p)) return '<div class="ln" data-i="' + i + '"><div class="c"><b style="flex:1">' + esc(p.concepto) + '</b><span class="imp">' + eur(p.precio) + '</span>' + (ro ? '' : '<button class="x" type="button" data-del="' + i + '" aria-label="✕">✕</button>') + '</div></div>';
     var units = ['ud', 'h', 'm', 'm2', 'servicio'].map(function (u) { return '<option value="' + u + '"' + (p.unidad === u ? ' selected' : '') + '>' + esc(T.units[u]) + '</option>'; }).join('');
     return '<div class="ln" data-i="' + i + '">' +
       '<div class="c"><input data-f="concepto" value="' + esc(p.concepto) + '" maxlength="120" aria-label="' + esc(T.concepto) + '"' + (ro ? ' readonly' : '') + '>' +
@@ -782,6 +813,7 @@
 
   function render() {
     var q = S.q, ro = locked(q);
+    q.partidas = sinDto(q).concat((q.partidas || []).filter(esDto)); // el descuento, siempre al final
     var dudas = q.ia && Array.isArray(q.ia.dudas) ? q.ia.dudas : [];
     var aiBox = '';
     if (ro) aiBox = '';
@@ -817,7 +849,7 @@
         (ro ? '' : '<div class="adds">' + (S.ai && !matBlock(q) ? photoBtn(T.mFoto, 'border-color:#00A865;color:#00784A') : '') + '<button class="add" type="button" data-add="material">' + esc(T.addMat) + '</button><button class="add" type="button" data-add="mano_obra">' + esc(T.addMo) + '</button><button class="add" type="button" data-add="desplazamiento">' + esc(T.addDesp) + '</button><button class="add" type="button" data-add="otro">' + esc(T.addOtro) + '</button></div>') +
       '</div>' +
       '<div class="box' + (ro ? ' ro' : '') + '"><h2>' + esc(T.iva) + '</h2><div class="seg" id="iva">' + ivaBtns + '</div><p class="hint">' + esc(T.ivaHint) + '</p><div id="iva40"></div>' +
-        '<div class="tt" id="tt2" style="margin-top:12px"></div></div>' +
+        '<div class="tt" id="tt2" style="margin-top:12px"></div><div id="neg">' + negHtml(ro) + '</div></div>' +
       '<div class="box"><label class="lbl" for="nt" style="margin-top:0">' + esc(tx('notas')) + '</label><textarea class="in" id="nt" data-k="notas" maxlength="1000"' + (ro ? ' readonly' : '') + '>' + esc(q.notas || '') + '</textarea>' +
         (S.nota
           ? '<label class="lbl" for="vd">' + esc(T.fechaTrab) + '</label><input class="in" type="date" id="vd" data-k="fecha_trabajo" value="' + esc(q.fecha_trabajo || '') + '"' + (ro ? ' readonly' : '') + '></div>'
@@ -834,6 +866,95 @@
     sendBtn.textContent = q.estado === 'borrador' ? T.enviar : T.reenviar;
     sendBtn.hidden = ro && (!S.nota || q.estado === 'anulado'); // una nota cerrada se puede volver a mandar
     paintTotals();
+  }
+
+  // ── Ajustar el precio (negociación) ─────────────────────────────
+  // El descuento es una línea aparte: los precios no se tocan y se puede
+  // quitar. El límite es una cuenta (costes + lo mínimo que quiere ganar), no
+  // una opinión de la IA; si falta un dato, se pide.
+  function sinDto(q) { return (q.partidas || []).filter(function (p) { return !esDto(p); }); }
+  // Lo que cuesta una línea, o null si no se sabe. Con albaranes, sale de ellos.
+  function costeMat(p) {
+    if (!p.detalle || !p.detalle.length || p.detalle.some(function (d) { return num(d.cantidad) && (d.coste === null || d.coste === undefined); })) return null;
+    return r2(p.detalle.reduce(function (a, d) { return a + num(d.cantidad) * num(d.coste); }, 0));
+  }
+  function costeLinea(p) {
+    var m = costeMat(p); if (m !== null) return m;
+    return p.coste === null || p.coste === undefined ? null : r2(num(p.cantidad) * num(p.coste));
+  }
+  // conIva: en qué se habla la cifra. base y límite van siempre sin IVA.
+  function negociar(q, cifra, conIva, pct) {
+    var ls = sinDto(q), iva = num(q.iva), bruto = sumLines(ls);
+    var ver = function (b) { return conIva ? r2(b + r2(b * iva / 100)) : b; };
+    var faltan = ls.filter(function (p) { return costeLinea(p) === null; }).length;
+    var coste = faltan || !ls.length ? null : r2(ls.reduce(function (a, p) { return a + costeLinea(p); }, 0));
+    var r = { bruto: bruto, brutoVer: ver(bruto), faltan: faltan, coste: coste, base: null, limite: null };
+    if (coste !== null && pct !== null) { r.limite = minBase(coste, pct); r.limiteVer = ver(r.limite); r.contra = Math.min(Math.ceil(r.limiteVer), r.brutoVer); }
+    if (cifra > 0) {
+      r.base = baseFor(cifra, iva, conIva); r.ver = ver(r.base); r.baja = r.base < bruto;
+      if (coste !== null) { r.ganas = r2(r.base - coste); r.pct = r.base ? r.ganas / r.base * 100 : 0; }
+    }
+    return r;
+  }
+  function margenMin() { try { var v = localStorage.getItem('pp_margen_min'); return v === null || v === '' ? null : Math.min(90, Math.max(0, num(v))); } catch (_) { return S.margenMin === undefined ? null : S.margenMin; } }
+  function aplicar(cifra) {
+    var q = S.q, r = negociar(q, cifra, S.of.con, null);
+    if (r.base === null || !r.baja) return;
+    q.partidas = sinDto(q).concat([{ concepto: T.dtoNom, tipo: 'descuento', cantidad: 1, unidad: 'servicio', precio: -r2(r.bruto - r.base), estimado: false }]);
+    S.of.msg = T.nHecho(eur(r.ver)) + (r.ver !== r2(cifra) ? ' ' + T.nCent(eur(r.ver)) : ''); S.of.open = false;
+    ev('price_adjusted', { baja_pct: Math.round((1 - r.base / r.bruto) * 100) });
+    render(); schedule();
+  }
+  function negRes() {
+    var o = S.of, pct = margenMin(), r = negociar(S.q, num(o.val), o.con, pct), h = [], btn = '', malo = false;
+    if (r.base !== null && !r.baja) h.push(T.nSube(eur(r.brutoVer)));
+    else if (r.base !== null) {
+      h.push(T.nBaja(eur(r2(r.brutoVer - r.ver)), fmtN(Math.round((1 - r.base / r.bruto) * 1000) / 10)));
+      if (r.ganas !== undefined) h.push(r.ganas < 0 ? T.nPierdes(eur(-r.ganas)) : T.nGanas(eur(r.ganas), fmtN(Math.round(r.pct * 10) / 10)));
+    }
+    if (r.limite !== null) {
+      if (r.limite > r.bruto) { malo = true; h.push(T.nYa(eur(r.limiteVer))); }
+      else if (r.base === null || !r.baja) h.push(T.nEs(eur(r.limiteVer)));
+      else if (r.base < r.limite) { malo = true; h.push(T.nMal(eur(r2(r.limiteVer - r.ver)), eur(r.limiteVer))); if (r.contra < r.brutoVer) btn = '<button class="b g" type="button" data-nap="' + r.contra + '">' + esc(T.nALim(eur(r.contra))) + '</button>'; }
+      else h.push(T.nBien(eur(r.limiteVer)));
+    } else if (r.coste !== null) h.push(T.nFaltaPct);
+    else if (r.faltan && (pct !== null || r.faltan < sinDto(S.q).length)) h.push(T.nFalta(r.faltan));
+    if (r.base !== null && r.baja) btn += '<button class="b' + (btn ? '' : ' g') + '" type="button" data-nap="' + num(o.val) + '">' + esc(T.nA(eur(num(o.val)))) + '</button>';
+    return (h.length ? '<div class="' + (malo ? 'warn' : 'ai') + '" style="margin:12px 0 0" id="nTxt">' + h.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div>' : '') +
+      (btn ? '<div style="display:grid;gap:8px;margin-top:10px">' + btn + '</div>' : '');
+  }
+  function negHtml(ro) {
+    if (ro || !sumLines(sinDto(S.q))) return '';
+    var o = S.of = S.of || { open: false, val: '', con: true, lim: false, msg: '' }, pct = margenMin();
+    if (!o.open) return (o.msg ? '<div class="ai" style="margin:12px 0 0">' + esc(o.msg) + '</div>' : '') + '<button class="b" type="button" id="nOpen" style="width:100%;margin-top:12px">' + esc(T.nAbrir) + '</button>';
+    return '<div id="nBox" style="border-top:1px solid #E5E7EB;margin-top:14px;padding-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><b>' + esc(T.nT) + '</b><button class="x" type="button" id="nClose" aria-label="✕">✕</button></div>' +
+      '<label class="lbl" for="nOf">' + esc(T.nOferta) + '</label><input class="in" id="nOf" inputmode="decimal" autocomplete="off" value="' + esc(o.val) + '" placeholder="€">' +
+      '<div class="seg" style="margin-top:8px"><button type="button" data-ncon="1" class="' + (o.con ? 'on' : '') + '">' + esc(T.nCon) + '</button><button type="button" data-ncon="0" class="' + (o.con ? '' : 'on') + '">' + esc(T.nSin) + '</button></div>' +
+      '<details id="nLim" style="margin-top:14px"' + (o.lim ? ' open' : '') + '><summary style="cursor:pointer;font-weight:600">' + esc(T.nLim) + '</summary>' +
+        '<label class="lbl" for="nPct">' + esc(T.nPct) + '</label><input class="in" id="nPct" inputmode="decimal" autocomplete="off" value="' + (pct === null ? '' : esc(fmtN(pct))) + '" placeholder="%">' +
+        '<p class="lbl" style="margin-bottom:0">' + esc(T.nCuesta) + '</p>' + S.q.partidas.map(function (p, i) {
+          if (esDto(p)) return '';
+          var m = costeMat(p), u = p.detalle ? '' : T.nU[p.unidad] || '';
+          return '<div class="nl"><label for="nc' + i + '"><b>' + esc(p.concepto) + '</b><small>' + esc(m !== null ? T.nAlb : T.nPor(eur(p.precio), u)) + '</small></label>' +
+            (m !== null ? '<span>' + eur(m) + '</span>' : '<input class="in" id="nc' + i + '" data-nc="' + i + '" inputmode="decimal" autocomplete="off" placeholder="€" value="' + (p.coste === null || p.coste === undefined ? '' : esc(fmtN(p.coste))) + '">') + '</div>';
+        }).join('') + '<p class="hint">' + esc(T.nCero) + '</p></details>' +
+      '<div id="nRes">' + negRes() + '</div><p class="hint">🔒 ' + esc(T.nSolo) + '</p></div>';
+  }
+  function paintNeg() { var n = document.getElementById('nRes'); if (n) n.innerHTML = negRes(); }
+  function negInput(t) {
+    if (t.id === 'nOf') S.of.val = t.value;
+    else if (t.id === 'nPct') { S.margenMin = t.value.trim() === '' ? null : Math.min(90, Math.max(0, num(t.value))); try { localStorage.setItem('pp_margen_min', S.margenMin === null ? '' : String(S.margenMin)); } catch (_) {} }
+    else if (t.dataset.nc !== undefined) { var p = S.q.partidas[Number(t.dataset.nc)]; if (t.value.trim() === '') delete p.coste; else p.coste = Math.max(0, r2(num(t.value))); schedule(); }
+    else return false;
+    paintNeg(); return true;
+  }
+  function negClick(b) {
+    if (b.id === 'nOpen') { S.of.open = true; S.of.msg = ''; render(); document.getElementById('nOf').focus(); }
+    else if (b.id === 'nClose') { S.of.open = false; render(); }
+    else if (b.dataset.ncon) { S.of.con = b.dataset.ncon === '1'; app.querySelectorAll('[data-ncon]').forEach(function (x) { x.classList.toggle('on', x === b); }); paintNeg(); }
+    else if (b.dataset.nap) aplicar(Number(b.dataset.nap));
+    else return false;
+    return true;
   }
 
   // ── Factura proforma (Fase 2b) ──────────────────────────────
@@ -887,6 +1008,7 @@
     var box = document.getElementById('tt2');
     if (box) box.innerHTML = '<div><span>' + esc(T.base) + '</span><span>' + eur(t.base) + '</span></div><div><span>' + esc(T.iva) + ' ' + num(S.q.iva) + ' %</span><span>' + eur(t.iva) + '</span></div><div class="big"><span>' + esc(T.total) + '</span><span>' + eur(t.total) + '</span></div>';
     document.getElementById('barTot').textContent = eur(t.total);
+    paintNeg();
     var i40 = document.getElementById('iva40'); if (!i40) return;
     var mat = sumLines(S.q.partidas.filter(function (p) { return p.tipo === 'material'; }));
     var pct = t.base > 0 ? Math.round(mat / t.base * 1000) / 10 : 0;
@@ -931,7 +1053,7 @@
   app.addEventListener('input', function (e) {
     var t = e.target; if (!S.q) return;
     if (['precio', 'cantidad'].indexOf(t.dataset.f) >= 0 || ['cantidad', 'coste', 'pvp'].indexOf(t.dataset.mf) >= 0) S.neg = num(t.value) < 0;
-    if (matInput(t)) return;
+    if (negInput(t) || matInput(t)) return;
     if (t.dataset.k) { S.q[t.dataset.k] = t.value; schedule(); return; }
     var ln = t.closest('.ln'); if (!ln || !t.dataset.f) return;
     var p = S.q.partidas[Number(ln.dataset.i)];
@@ -951,6 +1073,8 @@
     var ln = t.closest('.ln');
     if (ln && t.dataset.f === 'unidad') { S.q.partidas[Number(ln.dataset.i)].unidad = t.value; schedule(); }
   });
+  // El desplegable del límite sigue como estaba al repintar.
+  app.addEventListener('toggle', function (e) { if (e.target.id === 'nLim' && S.of) S.of.lim = e.target.open; }, true);
   // Al salir de un número, se reescribe bonito (1,5 en vez de 1.50).
   app.addEventListener('focusout', function (e) {
     var t = e.target, ln = t.closest && t.closest('.ln');
@@ -968,7 +1092,7 @@
   app.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !S.q) return;
     var q = S.q;
-    if (matClick(b)) return;
+    if (negClick(b) || matClick(b)) return;
     if (b.dataset.step) {
       var ln = b.closest('.ln'), p = q.partidas[Number(ln.dataset.i)];
       var step = p.unidad === 'h' ? 0.5 : 1;
@@ -977,7 +1101,7 @@
       ln.querySelector('[data-imp]').textContent = eur(lineTotal(p));
       paintTotals(); schedule();
     } else if (b.dataset.del) {
-      q.partidas.splice(Number(b.dataset.del), 1); render(); schedule();
+      q.partidas.splice(Number(b.dataset.del), 1); if (S.of) S.of.msg = ''; render(); schedule();
     } else if (b.dataset.add) {
       var tipo = b.dataset.add;
       var lastMo = q.partidas.filter(function (x) { return x.tipo === 'mano_obra'; }).pop();

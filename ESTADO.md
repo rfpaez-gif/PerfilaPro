@@ -4,6 +4,24 @@
 
 > Se actualiza y se sube al cerrar cada punto. Lo que bloquea va arriba. Este repositorio es público: aquí no van claves, datos personales ni detalles de fallos de seguridad sin corregir.
 
+## En la rama, sin publicar: ajustar el precio y límite
+
+Hace falta Rafa para:
+
+1. **Probarlo** en un enlace de prueba y dar el visto bueno, después de Claude.
+
+Debajo del total hay un botón «Ajustar el precio». Se escribe la cifra que ofrece el cliente, con IVA o sin él, y el presupuesto se ajusta con una línea «Descuento acordado» que se puede quitar. Si se ponen los costes y lo mínimo que se quiere ganar, calcula el límite y avisa cuando la oferta queda por debajo. Es una cuenta, no usa la IA. Los costes y el límite no salen en nada de lo que ve el cliente.
+
+También cambia: un presupuesto al que el cliente dijo «ahora no» vuelve a quedar pendiente cuando se reenvía.
+
+Comprobado: 2.175 pruebas en verde, el editor en un navegador en español y catalán, y los dos PDF. Sin migración. Falta probarlo en Netlify y en un iPad.
+
+Dudas para Claude:
+
+- Al 10 % de IVA, el material se mide contra la base ya rebajada (lo más prudente). ¿Conviene repartir el descuento entre material y mano de obra?
+
+Después, si Rafa quiere: que la IA proponga cómo acercar posturas.
+
 ## Apagar lo que no es presupuestos: publicado el 1 de enero (PR #208)
 
 Publicado con el visto bueno de Rafa. No queda nada suyo pendiente en este punto. En la web real, 14 direcciones apagadas responden apagadas y 15 vivas abren.
