@@ -201,5 +201,5 @@ function makeHandler(db, emailClient = resend) {
   };
 }
 
-exports.handler = makeHandler(supabase, resend);
+exports.handler = require('./lib/carriles').apagado(makeHandler(supabase, resend));
 exports.makeHandler = makeHandler;

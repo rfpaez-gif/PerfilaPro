@@ -90,5 +90,5 @@ function makeHandler(db) {
 }
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
-exports.handler = makeHandler(supabase);
+exports.handler = require('./lib/carriles').apagado(makeHandler(supabase));
 exports.makeHandler = makeHandler;

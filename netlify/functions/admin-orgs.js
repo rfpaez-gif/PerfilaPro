@@ -1857,7 +1857,7 @@ function makeHandler(db, emailClient = defaultEmailClient, stripe = defaultStrip
   };
 }
 
-exports.handler = makeHandler(supabase, defaultEmailClient, defaultStripe);
+exports.handler = require('./lib/carriles').apagado(makeHandler(supabase, defaultEmailClient, defaultStripe));
 exports.makeHandler = makeHandler;
 exports.buildInviteEmail = buildInviteEmail;
 exports.buildOffboardEmail = buildOffboardEmail;

@@ -23,6 +23,16 @@ npx vitest@1.6.0 run tests/stripe-webhook.test.js
 
 > **CI / deploy split**: the test suite runs in GitHub Actions (`.github/workflows/ci.yml`) on every PR and push to `main` — that is the quality gate. Netlify's build command is a no-op (`echo …`); it only publishes `public/` + bundles the functions. Tests are deliberately NOT the Netlify build command anymore: running 1650 tests inside Netlify's build container made production deploys fragile (Node version / memory / native-dep drift broke deploys with healthy code).
 
+## Qué está encendido
+
+PerfilaPro se queda en **presupuestos, proformas y mini web**. Lo demás (clubes, equipos y su panel, agentes, directorio, planes de tarjeta con sus avisos, subastas y pruebas internas) está **apagado, no borrado**:
+
+- **Funciones**: su `exports.handler` pasa por `lib/carriles.apagado()`, que devuelve 410, lleva a la portada si es una página o no hace nada si es programada. `CARRILES_ANTIGUOS=1` las enciende.
+- **Páginas sueltas**: bloque «Carriles apagados» de `netlify.toml` (302 a la portada). Para encenderlas hay que quitarlo.
+- **Siguen vivos a propósito**: `stripe-webhook` (un cobro antiguo debe quedar apuntado), `export-data`, `delete-account`, las purgas, las copias, `/c/:slug` y `/p/:slug`.
+
+Lo que sigue describe también esos carriles. Una función nueva que no sea de presupuestos debe pasar por `apagado()`; `tests/carriles.test.js` vigila qué queda a cada lado.
+
 ## Architecture
 
 PerfilaPro is a **serverless digital business card platform** deployed on Netlify. It has no build step — `public/` is served as-is and Netlify Functions handle all backend logic.
@@ -798,6 +808,7 @@ POSTHOG_API_KEY       # PostHog project key — empty disables analytics
 POSTHOG_HOST          # default https://eu.i.posthog.com
 B2B_LEAD_INBOX        # email que recibe los leads del form /es/empresas y /ca/empresas
 LAUNCH_PROMO_ACTIVE   # "1" activa la promo de lanzamiento 100% bonificada
+CARRILES_ANTIGUOS     # "1" enciende lo apagado (ver «Qué está encendido»). Vacío en producción
 QUOTE_REQUESTS_ACTIVE # "1" activa «Pedir presupuesto con fotos» en /c/:slug (Kit · Fase 1) y los presupuestos (Fase 2a)
 ANTHROPIC_API_KEY     # Kit · Fase 2a · borrador de presupuesto con IA. Vacío = presupuestos a mano.
 BACKUP_PASSPHRASE     # frase de la copia diaria (20 caracteres o más). Sin ella no hay copia; si se pierde, no se abren

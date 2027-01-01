@@ -1893,5 +1893,5 @@ async function getTransfers(db, org) {
   });
 }
 
-exports.handler = makeHandler(defaultDb, defaultEmail);
+exports.handler = require('./lib/carriles').apagado(makeHandler(defaultDb, defaultEmail));
 exports.makeHandler = makeHandler;

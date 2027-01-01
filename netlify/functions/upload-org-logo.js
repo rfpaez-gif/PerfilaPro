@@ -119,5 +119,5 @@ function makeHandler(storage, db) {
   };
 }
 
-exports.handler = makeHandler(supabase.storage, supabase);
+exports.handler = require('./lib/carriles').apagado(makeHandler(supabase.storage, supabase));
 exports.makeHandler = makeHandler;

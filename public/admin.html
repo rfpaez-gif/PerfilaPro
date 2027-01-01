@@ -780,8 +780,8 @@
       </div>
     </div>
 
-    <!-- ── Agentes ── -->
-    <div class="pp-admin-section">
+    <!-- ── Agentes (oculto mientras el carril esté apagado) ── -->
+    <div class="pp-admin-section" id="agentsSection" hidden>
       <div class="pp-admin-controls" style="margin-bottom:.75rem">
         <div class="pp-admin-controls__title">Agentes colaboradores</div>
         <button class="pp-filter-btn pp-filter-btn--primary" onclick="openAgentModal()">+ Nuevo agente</button>
@@ -1416,6 +1416,7 @@
     if (!res.ok) return;
     const { agents } = await res.json();
     allAgents = agents || [];
+    document.getElementById('agentsSection').hidden = false;
     renderAgents();
   }
 

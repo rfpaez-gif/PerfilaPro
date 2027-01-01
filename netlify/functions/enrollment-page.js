@@ -409,7 +409,7 @@ function makeHandler(db) {
   };
 }
 
-exports.handler = makeHandler(defaultDb);
+exports.handler = require('./lib/carriles').apagado(makeHandler(defaultDb), { pagina: true });
 exports.makeHandler = makeHandler;
 exports.formPage = formPage;
 exports.closedPage = closedPage;

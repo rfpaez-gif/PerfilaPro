@@ -312,6 +312,6 @@ function makeHandler(db, emailClient = resend) {
   };
 }
 
-exports.handler = makeHandler(supabase);
+exports.handler = require('./lib/carriles').apagado(makeHandler(supabase));
 exports.makeHandler = makeHandler;
 exports.buildB2BWelcomeEmail = buildB2BWelcomeEmail;

@@ -127,9 +127,18 @@ describe('perfil-publico handler', () => {
   // ── Categoría y breadcrumbs ──
 
   it('incluye breadcrumbs con link a sector y especialidad cuando existe categoría', async () => {
+    process.env.CARRILES_ANTIGUOS = '1';
+    try {
+      const res = await handler(buildEvent('/p/ana-abogada'));
+      expect(res.body).toContain('/directorio/legal/abogado');
+      expect(res.body).toContain('Abogados');
+    } finally { delete process.env.CARRILES_ANTIGUOS; }
+  });
+
+  it('con el directorio apagado, el perfil abre y no enlaza al directorio', async () => {
     const res = await handler(buildEvent('/p/ana-abogada'));
-    expect(res.body).toContain('/directorio/legal/abogado');
-    expect(res.body).toContain('Abogados');
+    expect(res.statusCode).toBe(200);
+    expect(res.body).not.toContain('/directorio');
   });
 
   it('no incluye breadcrumbs de categoría cuando la tarjeta no tiene categoría', async () => {

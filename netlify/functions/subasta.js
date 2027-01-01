@@ -46,5 +46,5 @@ function makeHandler(db) {
   };
 }
 
-exports.handler = makeHandler(supabase);
+exports.handler = require('./lib/carriles').apagado(makeHandler(supabase), { pagina: true });
 exports.makeHandler = makeHandler;

@@ -148,5 +148,5 @@ async function filterCarnetReady(db, list) {
   });
 }
 
-exports.handler = makeHandler(defaultDb);
+exports.handler = require('./lib/carriles').apagado(makeHandler(defaultDb));
 exports.makeHandler = makeHandler;
