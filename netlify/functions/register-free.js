@@ -30,6 +30,7 @@ const WELCOME_EMAIL_STRINGS = {
   es: {
     intro1: 'Ya puedes hacer tus presupuestos desde el móvil: cuentas el trabajo, la IA te prepara el borrador, pones tus precios y lo mandas por WhatsApp.',
     intro2: 'Tienes 5 documentos gratis, entre presupuestos y facturas. Tu mini web ya está creada y va dentro de cada documento, con su enlace y su QR.',
+    intro3: 'También es gratis tu tarjeta para imprimir y tu código QR: están en «Completar mi mini web», al final de la página.',
     quoteCta: 'Hacer un presupuesto →',
     editCta: 'Completar mi mini web',
     yourLink: 'Tu mini web',
@@ -41,6 +42,7 @@ const WELCOME_EMAIL_STRINGS = {
   ca: {
     intro1: 'Ja pots fer els teus pressupostos des del mòbil: expliques la feina, la IA et prepara l’esborrany, hi poses els teus preus i l’envies per WhatsApp.',
     intro2: 'Tens 5 documents gratis, entre pressupostos i factures. La teva miniweb ja està creada i va dins de cada document, amb el seu enllaç i el seu QR.',
+    intro3: 'També són gratis la teva targeta per imprimir i el teu codi QR: són a «Completar la meva miniweb», al final de la pàgina.',
     quoteCta: 'Fer un pressupost →',
     editCta: 'Completar la meva miniweb',
     yourLink: 'La teva miniweb',
@@ -63,8 +65,11 @@ function buildWelcomeEmail({ nombre, slug, siteUrl, editToken, idioma = 'es' }) 
             <p style="margin:0 0 12px;font-size:15px;color:${COLORS.inkSoft};line-height:1.7">
               ${T.intro1}
             </p>
-            <p style="margin:0 0 28px;font-size:15px;color:${COLORS.inkSoft};line-height:1.7">
+            <p style="margin:0 0 12px;font-size:15px;color:${COLORS.inkSoft};line-height:1.7">
               ${T.intro2}
+            </p>
+            <p style="margin:0 0 28px;font-size:15px;color:${COLORS.inkSoft};line-height:1.7">
+              ${T.intro3}
             </p>
 
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 32px">

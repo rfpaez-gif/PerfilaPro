@@ -1527,7 +1527,7 @@
     const card = allCards.find(c => c.slug === slug) || {};
     const ans = prompt(
       `Kit del Autónomo · ${card.nombre || slug}\nAhora: ${kitLabel(card).replace('🧾 ', '')} (5 presupuestos gratis)\n\n` +
-      '  P  = ilimitado (tarjeta de prueba)\n  1–36 = activar ese número de meses\n  0  = quitar el Kit\n\nEscribe P, un número o 0:');
+      '  P  = ilimitado (tarjeta de prueba)\n  1–36 = activar ese número de meses (se le avisa por correo)\n  0  = quitar el Kit\n\nEscribe P, un número o 0:');
     if (ans == null) return;
     const v = ans.trim().toUpperCase();
     const body = v === 'P' ? { mode: 'prueba' } : v === '0' ? { mode: 'quitar' } : /^\d{1,2}$/.test(v) ? { mode: 'meses', months: Number(v) } : null;
@@ -1543,6 +1543,7 @@
       if (!res.ok) throw new Error(data.error || 'Error');
       card.kit_until = data.kit_until; card.kit_source = data.kit_source;
       renderTable();
+      if (body.mode === 'meses') alert(data.email_sent ? 'Kit activado. Se le ha avisado por correo.' : 'Kit activado, pero el correo no ha salido: avísale tú.');
     } catch (err) {
       btn.disabled = false;
       alert(`Error: ${err.message}`);

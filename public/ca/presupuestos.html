@@ -208,10 +208,11 @@
       kitOn: 'Kit del Autónomo activo: presupuestos y facturas sin límite.',
       pwT: function (t) { return 'Has usado tus ' + t + ' documentos gratis'; },
       pwP: function (p) { return 'Con el Kit del Autónomo sigues sin límite: borrador automático con las fotos del cliente, PDF y aceptación con un toque. Por ' + p + '.'; },
+      pwComo: 'Se abrirá un correo ya escrito: envíanoslo, acordamos el pago y te lo activamos. Te avisamos por email.',
       pwB: 'Quiero el Kit', pwVer: 'Ver mis presupuestos', pwSubj: 'Quiero el Kit del Autónomo',
       pwMail: function (n, s) { return 'Hola, soy ' + n + ' (perfilapro.es/c/' + s + ') y quiero activar el Kit del Autónomo.'; },
       pwNota: 'Tus peticiones siguen llegando gratis y puedes contestarlas por WhatsApp.',
-      pwTitulo: 'Kit del Autónomo', pwP2: 'Presupuestos y facturas sin límite, borrador automático con las fotos del cliente, PDF, aceptación con un toque y factura proforma.',
+      pwTitulo: 'Kit del Autónomo', pwP2: 'Presupuestos y facturas sin límite, y la ayuda de la IA hasta 100 usos al mes, 15 al día. Lo demás sigue igual.',
       pwIva: 'IVA incluido. Sin permanencia: cancelas cuando quieras y el Kit sigue activo hasta el final de lo pagado.',
       planNombre: { mensual: 'Mensual', trimestral: 'Trimestral', anual: 'Anual' },
       planCada: { mensual: 'al mes', trimestral: 'cada 3 meses', anual: 'al año' },
@@ -311,10 +312,11 @@
       kitOn: 'Kit de l’Autònom actiu: pressupostos i factures sense límit.',
       pwT: function (t) { return 'Has fet servir els teus ' + t + ' documents gratis'; },
       pwP: function (p) { return 'Amb el Kit de l’Autònom continues sense límit: esborrany automàtic amb les fotos del client, PDF i acceptació amb un toc. Per ' + p + '.'; },
+      pwComo: 'S’obrirà un correu ja escrit: envia’ns-el, acordem el pagament i te l’activem. T’avisem per correu.',
       pwB: 'Vull el Kit', pwVer: 'Veure els meus pressupostos', pwSubj: 'Vull el Kit de l’Autònom',
       pwMail: function (n, s) { return 'Hola, sóc ' + n + ' (perfilapro.es/c/' + s + ') i vull activar el Kit de l’Autònom.'; },
       pwNota: 'Les teves peticions continuen arribant gratis i les pots respondre per WhatsApp.',
-      pwTitulo: 'Kit de l’Autònom', pwP2: 'Pressupostos i factures sense límit, esborrany automàtic amb les fotos del client, PDF, acceptació amb un toc i factura proforma.',
+      pwTitulo: 'Kit de l’Autònom', pwP2: 'Pressupostos i factures sense límit, i l’ajuda de la IA fins a 100 usos al mes, 15 al dia. La resta continua igual.',
       pwIva: 'IVA inclòs. Sense permanència: cancel·les quan vulguis i el Kit continua actiu fins al final del que has pagat.',
       planNombre: { mensual: 'Mensual', trimestral: 'Trimestral', anual: 'Anual' },
       planCada: { mensual: 'al mes', trimestral: 'cada 3 mesos', anual: 'l’any' },
@@ -455,7 +457,7 @@
       (plans.length ? '<div class="plans">' + plans.map(planCard).join('') + '</div>' : '') +
       '<div class="err" id="pwErr" hidden style="margin:12px 0 0;text-align:left"></div>' +
       '<p class="hint" style="margin:12px 0 14px">' + esc(T.pwIva) + '</p>' +
-      (k.online ? '' : '<a class="b g" style="margin-bottom:8px" href="' + esc(mail) + '" id="pwMail">' + esc(T.pwB) + '</a>') +
+      (k.online ? '' : '<a class="b g" style="margin-bottom:8px" href="' + esc(mail) + '" id="pwMail">' + esc(T.pwB) + '</a><p class="hint" style="margin:0 0 12px">' + esc(T.pwComo) + '</p>') +
       '<a class="b" href="' + esc(selfHref()) + '">' + esc(T.pwVer) + '</a>' +
       (voluntary ? '' : '<p class="hint" style="margin-top:14px">' + esc(T.pwNota) + '</p>') + '</div>';
     var m = document.getElementById('pwMail'); if (m) m.addEventListener('click', function () { ev('kit_paywall_click', { via: 'email' }); });

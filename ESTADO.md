@@ -4,11 +4,28 @@
 
 > Se actualiza y se sube al cerrar cada punto. Lo que bloquea va arriba. Este repositorio es público: aquí no van claves, datos personales ni detalles de fallos de seguridad sin corregir.
 
-## En la rama, sin publicar: «Pedir presupuesto con fotos» en los ejemplos
+## Portada y lo que recibe quien contrata: publicado el 2 de enero (PR #211)
 
 Hace falta Rafa para:
 
-1. **Probarlo en el enlace de prueba de la PR**, en un móvil: un ejemplo y un perfil de prueba real. Después, dar el visto bueno para publicar.
+1. **Decidir los términos (apartado 6).** Dicen que se paga con tarjeta, que se renueva solo, que llega factura con cada cobro y que se cancela desde «Gestionar mi suscripción». Nada de eso funciona con el pago online apagado. No se han tocado.
+2. **Aclarar con la gestoría la factura de los Kits cobrados a mano.** La portada ya no promete factura, pero quien pague la puede pedir.
+
+Hecho, en español y catalán:
+
+- Al activar el Kit por meses desde el panel, el autónomo recibe un correo con la fecha de fin y lo que incluye. El panel dice si el correo ha salido. No se manda en las tarjetas de prueba, en los ejemplos ni al quitarlo.
+- La portada explica cómo se contrata hoy (por correo y a mano), separa lo gratis de lo que da el Kit, dice el tope de la IA y cuenta «Ajustar el precio», la tarjeta y el QR.
+- El correo de alta dice dónde están la tarjeta y el QR. En el editor, «Tu kit completo» pasa a «Para darte a conocer».
+
+Cuando se encienda el pago online hay que volver a cambiar la portada (pie de precios y las preguntas de contratar y cancelar).
+
+Comprobado: 2.177 pruebas en verde y las pantallas y correos en un navegador, con datos inventados. El correo nuevo no se ha enviado de verdad.
+
+## «Pedir presupuesto con fotos» en los ejemplos: publicado el 1 de enero (PR #210)
+
+Hace falta Rafa para:
+
+1. **Probarlo en un móvil de verdad**, si no lo ha hecho ya.
 
 El fallo estaba solo en los perfiles de ejemplo, en español y catalán. Los reales ya abrían el formulario de cliente, y es el que se reutiliza.
 
@@ -23,17 +40,17 @@ El fallo estaba solo en los perfiles de ejemplo, en español y catalán. Los rea
 
 Comprobado: 2.191 pruebas en verde en GitHub, 16 de ellas nuevas. En el enlace de prueba de la PR #210, con tamaño de iPhone: los ejemplos en es y ca no envían nada, y cuatro peticiones a dos perfiles de prueba (es y ca, con y sin foto) se guardan en el profesional correcto. Sin migración. Falta un móvil de verdad y ver llegar un correo: los perfiles de prueba usan direcciones ficticias.
 
-## En la rama, sin publicar: ajustar el precio y límite
+## Ajustar el precio y límite: publicado el 1 de enero (PR #209)
 
-Hace falta Rafa para:
+Publicado por orden de Rafa, sin probarlo antes en un enlace de prueba ni revisión de Claude.
 
-1. **Probarlo** en un enlace de prueba y dar el visto bueno, después de Claude.
+Rafa lo ha probado en la web real el 1 de enero y dice que funciona perfectamente. No queda nada suyo pendiente en este punto.
 
 Debajo del total hay un botón «Ajustar el precio». Se escribe la cifra que ofrece el cliente, con IVA o sin él, y el presupuesto se ajusta con una línea «Descuento acordado» que se puede quitar. Si se ponen los costes y lo mínimo que se quiere ganar, calcula el límite y avisa cuando la oferta queda por debajo. Es una cuenta, no usa la IA. Los costes y el límite no salen en nada de lo que ve el cliente.
 
 También cambia: un presupuesto al que el cliente dijo «ahora no» vuelve a quedar pendiente cuando se reenvía.
 
-Comprobado: 2.175 pruebas en verde, el editor en un navegador en español y catalán, y los dos PDF. Sin migración. Falta probarlo en Netlify y en un iPad.
+Comprobado: 2.175 pruebas en verde, el editor en un navegador en español y catalán, y los dos PDF. Sin migración. En la web real, el editor es el del repositorio y los ejemplos abren. La prueba en la web real la ha hecho Rafa; no consta si llegó a enviarlo y aceptarlo como cliente.
 
 Dudas para Claude:
 

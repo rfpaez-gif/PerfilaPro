@@ -206,6 +206,31 @@ describe('admin-actions handler', () => {
       expect(mockUpdate.mock.calls[1][0]).toEqual({ kit_until: null, kit_source: null });
     });
 
+    it('al dar meses avisa por correo; con prueba, al quitar o en un ejemplo, no', async () => {
+      const send = vi.fn().mockResolvedValue({ data: { id: '1' } });
+      const h = makeHandler(mockStripe, mockDb, { emails: { send } });
+      mockSingle.mockResolvedValue({ data: { ...baseCard, email: 'ana@ejemplo.es', idioma: 'ca', edit_token: 'tok', edit_token_expires_at: null }, error: null });
+      const res = await h(buildEvent({ body: { action: 'set_kit', slug: 'ana-electricista', mode: 'meses', months: 1 } }));
+      expect(JSON.parse(res.body).email_sent).toBe(true);
+      const mail = send.mock.calls[0][0];
+      expect(mail.to).toBe('ana@ejemplo.es');
+      expect(mail.subject).toContain('Kit de l’Autònom');
+      expect(mail.html).toContain('/ca/presupuestos?slug=');
+      expect(mail.html).toContain('100 usos');
+      await h(buildEvent({ body: { action: 'set_kit', slug: 'ana-electricista', mode: 'prueba' } }));
+      await h(buildEvent({ body: { action: 'set_kit', slug: 'ana-electricista', mode: 'quitar' } }));
+      await h(buildEvent({ body: { action: 'set_kit', slug: 'demo-pintor', mode: 'meses', months: 1 } }));
+      expect(send).toHaveBeenCalledTimes(1);
+    });
+
+    it('si el correo falla, el Kit queda activado y se dice', async () => {
+      const h = makeHandler(mockStripe, mockDb, { emails: { send: vi.fn().mockResolvedValue({ error: { message: 'cuota' } }) } });
+      mockSingle.mockResolvedValue({ data: { ...baseCard, email: 'ana@ejemplo.es' }, error: null });
+      const res = await h(buildEvent({ body: { action: 'set_kit', slug: 'ana-electricista', mode: 'meses', months: 1 } }));
+      expect(res.statusCode).toBe(200);
+      expect(JSON.parse(res.body).email_sent).toBe(false);
+    });
+
     it('modo no válido → 400 sin tocar la tarjeta', async () => {
       const res = await handler(buildEvent({ body: { action: 'set_kit', slug: 'ana-electricista', mode: 'meses', months: 500 } }));
       expect(res.statusCode).toBe(400);
