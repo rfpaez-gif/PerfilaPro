@@ -15,7 +15,7 @@
 //   update   {id, patch}          → guarda cambios (no en aceptados ni en
 //                                    notas con factura proforma)
 //   sent     {id}                 → lo marca enviado y la petición, respondida
-//   delete   {id}
+//   delete   {id}                 → nunca un presupuesto aceptado
 //   invoice  {id, fiscal, factura} → factura proforma de un presupuesto
 //                                    aceptado o una nota enviada (Fase 2b, migración 054): guarda
 //                                    los datos fiscales y el PDF sale de
@@ -64,6 +64,8 @@ function shapeAt(siteUrl, q, card) {
     partidas: Array.isArray(q.partidas) ? q.partidas : [],
     totales: QT.totals(q),
     public_url: url,
+    caducado: QT.isExpired(q),
+    valido_hasta: QT.validUntil(q),
     wa_text: QT.waSendText({ card, quote: q, url }),
   });
 }
@@ -154,7 +156,8 @@ function makeHandler(db, deps = {}) {
   }
 
   async function insertQuote(row, slug) {
-    for (let i = 0; i < 2; i++) {
+    // Si otro se crea a la vez y se lleva el número, se pide el siguiente.
+    for (let i = 0; i < 8; i++) {
       row.numero = await QT.nextNumero(db, slug, new Date(), row.tipo);
       // Un presupuesto nuevo no tiene factura proforma: se pide sin ella.
       const { data, error } = await db.from('quotes').insert(row).select(row.tipo === 'nota' ? QUOTE_FIELDS_052 + ', tipo, fecha_trabajo' : QUOTE_FIELDS_052).single();
@@ -162,6 +165,23 @@ function makeHandler(db, deps = {}) {
       if (!/duplicate|unique/i.test(error.message || '')) return { error };
     }
     return { error: { message: 'numero' } };
+  }
+
+  // Suma o resta 1 a los gratis usados solo si nadie los ha tocado entretanto:
+  // así dos altas a la vez no pueden gastar el mismo hueco.
+  async function addFreeUsed(card, n) {
+    for (let i = 0; i < 8; i++) {
+      const used = Number(card.kit_free_used) || 0;
+      if (n > 0 && used >= KIT.FREE_QUOTES) return 'full';
+      const { data, error } = await db.from('cards').update({ kit_free_used: Math.max(0, used + n) })
+        .eq('slug', card.slug).eq('kit_free_used', used).select('kit_free_used').maybeSingle();
+      if (error) return 'error';
+      if (data) { card.kit_free_used = data.kit_free_used; return 'ok'; }
+      const { data: now } = await db.from('cards').select('kit_free_used').eq('slug', card.slug).maybeSingle();
+      if (!now) return 'error';
+      card.kit_free_used = now.kit_free_used;
+    }
+    return 'error';
   }
 
   return async (event) => {
@@ -182,7 +202,7 @@ function makeHandler(db, deps = {}) {
 
     switch (body.action) {
       case 'list': {
-        const cols = 'id, request_id, numero, cliente_nombre, titulo, partidas, iva, estado, created_at, sent_at, responded_at';
+        const cols = 'id, request_id, numero, cliente_nombre, titulo, partidas, iva, validez_dias, estado, created_at, sent_at, responded_at';
         const run = (f) => db.from('quotes').select(f)
           .eq('card_slug', slug).order('created_at', { ascending: false }).limit(100);
         let { data, error } = await run(cols + ', tipo, factura');
@@ -194,7 +214,7 @@ function makeHandler(db, deps = {}) {
           quotes: (data || []).map(q => ({
             id: q.id, tipo: QT.esNota(q) ? 'nota' : 'presupuesto', request_id: q.request_id, numero: q.numero, cliente_nombre: q.cliente_nombre, titulo: q.titulo,
             registro: QT.registroEstado(q),
-            estado: q.estado, created_at: q.created_at, sent_at: q.sent_at, responded_at: q.responded_at,
+            estado: q.estado, caducado: QT.isExpired(q), created_at: q.created_at, sent_at: q.sent_at, responded_at: q.responded_at,
             total: QT.totals(q).total, lineas: Array.isArray(q.partidas) ? q.partidas.length : 0,
           })),
         });
@@ -276,14 +296,18 @@ function makeHandler(db, deps = {}) {
             }
           }
         }
+        // Sin Kit, se reserva uno de los gratis antes de guardar; si no se llega
+        // a guardar, se devuelve. Borrar después un presupuesto no lo devuelve.
+        const counts = !kit.active && card.kit_free_used !== undefined;
+        if (counts) {
+          const r = await addFreeUsed(card, 1);
+          if (r === 'full') return RQ.json(402, { error: 'kit_required', kit: kitInfo(card, lang) });
+          if (r !== 'ok') return RQ.json(500, { error: 'No se ha podido crear el presupuesto' });
+        }
         const { data, error } = await insertQuote(row, slug);
+        if (error && counts) await addFreeUsed(card, -1);
         if (error && nota && NO_056.test(error.message || '')) return RQ.json(503, { error: lang === 'ca' ? 'La factura encara no està disponible.' : 'La factura aún no está disponible.' });
         if (error) return RQ.json(500, { error: 'No se ha podido crear el presupuesto' });
-        // Sin Kit, gasta uno de los gratis. Solo sube: borrar no lo devuelve.
-        if (!kit.active) {
-          card.kit_free_used = (Number(card.kit_free_used) || 0) + 1;
-          await db.from('cards').update({ kit_free_used: card.kit_free_used }).eq('slug', slug);
-        }
         return RQ.json(200, { ai: AI.isAiConfigured(), ai_result: ai.ok ? 'ok' : ai.reason, kit: kitInfo(card, lang), quote: shape(data, card) });
       }
 
@@ -307,7 +331,8 @@ function makeHandler(db, deps = {}) {
         if (!q) return RQ.json(404, { error: 'Presupuesto no encontrado' });
         if (!(q.partidas || []).length) return RQ.json(400, { error: 'Añade al menos una línea antes de enviarlo.' });
         const now = new Date().toISOString();
-        const patch = { sent_at: q.sent_at || now, updated_at: now };
+        // Al reenviar uno caducado, la validez vuelve a contar desde hoy.
+        const patch = { sent_at: q.sent_at && !QT.isExpired(q) ? q.sent_at : now, updated_at: now };
         if (q.estado === 'borrador') patch.estado = 'enviado';
         const { data, error } = await withQF(f => db.from('quotes').update(patch).eq('id', q.id).eq('card_slug', slug).select(f).single());
         if (error || !data) return RQ.json(500, { error: 'No se ha podido marcar como enviado' });
@@ -354,8 +379,11 @@ function makeHandler(db, deps = {}) {
         if (!q) return RQ.json(404, { error: 'Presupuesto no encontrado' });
         // Lo que ya está en la gestoría o facturado no se borra.
         if (['gestoria', 'facturada'].includes(QT.registroEstado(q))) return RQ.json(409, { error: lang === 'ca' ? 'Aquesta feina ja és a la gestoria i no es pot esborrar.' : 'Este trabajo ya está en la gestoría y no se puede borrar.' });
-        const { error } = await db.from('quotes').delete().eq('id', q.id).eq('card_slug', slug);
+        const aceptado = () => RQ.json(409, { error: lang === 'ca' ? 'El client ja ha acceptat aquest pressupost i no es pot esborrar.' : 'El cliente ya ha aceptado este presupuesto y no se puede borrar.' });
+        if (q.estado === 'aceptado') return aceptado();
+        const { data: gone, error } = await db.from('quotes').delete().eq('id', q.id).eq('card_slug', slug).neq('estado', 'aceptado').select('id');
         if (error) return RQ.json(500, { error: 'No se ha podido borrar' });
+        if (!(gone || []).length) return aceptado();
         return RQ.json(200, { ok: true });
       }
 

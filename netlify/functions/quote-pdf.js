@@ -8,6 +8,7 @@
 //
 // private, no-store: lleva datos del cliente final.
 
+const path = require('path');
 const { createClient } = require('@supabase/supabase-js');
 const { checkRateLimit, rateLimitResponse } = require('./lib/rate-limit');
 const RQ = require('./lib/quote-requests');
@@ -18,6 +19,7 @@ const { buildQuotePDF, buildInvoiceProposalPDF } = require('./lib/quote-pdf');
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 
 const CARD_FIELDS = 'slug, nombre, tagline, specialty_custom, zona, whatsapp, idioma, status, deleted_at, edit_token, edit_token_expires_at, public_card';
+const FONTS_DIR = path.join(__dirname, 'lib/fonts');
 const TOKEN_RE = /^[a-f0-9]{48}$/;
 
 function makeHandler(db, deps = {}) {
@@ -55,7 +57,7 @@ function makeHandler(db, deps = {}) {
 
     if (isInvoice) {
       if (!QT.canInvoice(quote) || !quote.factura || !quote.factura.emisor) return RQ.json(404, { error: 'No encontrado' });
-      const pdf = await buildInvoice({ quote, card, fiscal: quote.factura.emisor, factura: quote.factura });
+      const pdf = await buildInvoice({ quote, card, fiscal: quote.factura.emisor, factura: quote.factura, fontsDir: FONTS_DIR });
       return {
         statusCode: 200,
         headers: {
@@ -69,7 +71,7 @@ function makeHandler(db, deps = {}) {
       };
     }
 
-    const pdf = await build({ quote, card, siteUrl: siteUrlFor(event) });
+    const pdf = await build({ quote: QT.freshExample(quote), card, siteUrl: siteUrlFor(event), fontsDir: FONTS_DIR });
     return {
       statusCode: 200,
       headers: {

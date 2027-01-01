@@ -125,6 +125,18 @@ function validDate(v) {
 // Hoy en España, no en UTC: de madrugada no coinciden.
 const todayMadrid = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 
+// Último día en que vale un presupuesto ('AAAA-MM-DD', hora de España): los
+// días de validez desde que se envió. Ese día, entero, todavía se puede aceptar.
+function validUntil(q) {
+  const d = new Date(`${todayMadrid(new Date(q.sent_at || q.created_at || Date.now()))}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + (Number(q.validez_dias) || 30));
+  return d.toISOString().slice(0, 10);
+}
+// Solo caduca lo enviado y sin aceptar. Una factura proforma no caduca.
+const isExpired = (q, now = new Date()) => !esNota(q) && ['enviado', 'visto', 'rechazado'].includes(q.estado) && todayMadrid(now) > validUntil(q);
+// Los presupuestos de los perfiles de ejemplo llevan siempre la fecha de hoy.
+const freshExample = q => (String(q.card_slug || '').startsWith('demo-') ? Object.assign({}, q, { sent_at: new Date().toISOString() }) : q);
+
 // Huella de lo que el cliente ve y acepta. La página la manda al aceptar: si
 // el autónomo ha cambiado algo mientras tanto, no se acepta a ciegas.
 function clientVersion(q) {
@@ -227,7 +239,7 @@ function buildResponseEmail({ card, quote, accepted, nota, editUrl }) {
 
 module.exports = {
   TIPOS, TIPOS_DOC, UNIDADES, IVAS, ESTADOS, MAX_PARTIDAS, RETENTION_DAYS, WORK_RETENTION_YEARS, STR,
-  esNota, canInvoice, isLocked, REGISTRO, registroEstado, setRegistroEstado, validDate, todayMadrid,
+  esNota, canInvoice, isLocked, REGISTRO, registroEstado, setRegistroEstado, validDate, todayMadrid, validUntil, isExpired, freshExample,
   sanitizePartidas, sanitizePatch, totals, lineTotal, clientVersion, clientLines: MAT.clientLines, newPublicToken, nextNumero, publicUrl,
   retentionCutoff, workCutoff, waSendText, buildResponseEmail, fmtEur, r2, escHtml,
 };

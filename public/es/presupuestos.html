@@ -158,7 +158,7 @@
       stGo: '✨ Preparar el borrador', stBlank: 'Empezar en blanco', stPrep: 'Preparando el borrador…', stBadImg: 'Alguna foto no se ha podido leer.', stTooMany: 'Como máximo 4 fotos.', stQuitar: 'Quitar',
       aiOkOwn: '✨ Borrador preparado con lo que has contado. Los precios en naranja son orientativos: tócalos y pon los tuyos.',
       volver: 'Volver', presu: 'Presupuesto', sinCliente: 'Sin cliente',
-      est: { borrador: 'Borrador', enviado: 'Enviado', visto: 'Visto', aceptado: 'Aceptado', rechazado: 'Ahora no' },
+      est: { borrador: 'Borrador', enviado: 'Enviado', visto: 'Visto', aceptado: 'Aceptado', rechazado: 'Ahora no', caducado: 'Caducado' },
       preparando: function (n) { return 'Preparando el borrador con lo que te ha mandado ' + (n || 'tu cliente') + '…'; },
       tarda: 'Tarda unos segundos.',
       aiOk: function (n) { return '✨ Borrador preparado con las fotos y el texto de ' + (n || 'tu cliente') + '. Los precios en naranja son orientativos: tócalos y pon los tuyos.'; },
@@ -179,6 +179,7 @@
       guardando: 'Guardando…', guardado: 'Guardado ✓', errGuardar: 'No se ha guardado. Revisa la conexión.',
       noEnviado: 'No se ha enviado: los últimos cambios no se han guardado. Revisa la conexión y vuelve a probar.', negativo: 'No se puede poner un importe negativo. Para hacer un descuento, baja el precio de una línea.', confCero: 'El total es 0 €. ¿Lo envías igualmente?',
       aceptado: function (d) { return '✅ El cliente lo aceptó el ' + d + '. Ya no se puede cambiar.'; },
+      caducado: function (d, n) { return '⏳ Caducó el ' + d + ' y tu cliente ya no lo puede aceptar. Revisa los precios y vuelve a enviarlo: valdrá ' + n + ' días más.'; },
       rechazado: function (d) { return 'El cliente respondió «ahora no» el ' + d + '.'; },
       suNota: 'Su mensaje:',
       visto: function (d) { return '👀 El cliente lo abrió el ' + d + '.'; },
@@ -248,7 +249,7 @@
       stGo: '✨ Preparar l’esborrany', stBlank: 'Començar en blanc', stPrep: 'Preparant l’esborrany…', stBadImg: 'Alguna foto no s’ha pogut llegir.', stTooMany: 'Com a màxim 4 fotos.', stQuitar: 'Treure',
       aiOkOwn: '✨ Esborrany preparat amb el que has explicat. Els preus en taronja són orientatius: toca’ls i posa-hi els teus.',
       volver: 'Tornar', presu: 'Pressupost', sinCliente: 'Sense client',
-      est: { borrador: 'Esborrany', enviado: 'Enviat', visto: 'Vist', aceptado: 'Acceptat', rechazado: 'Ara no' },
+      est: { borrador: 'Esborrany', enviado: 'Enviat', visto: 'Vist', aceptado: 'Acceptat', rechazado: 'Ara no', caducado: 'Caducat' },
       preparando: function (n) { return 'Preparant l’esborrany amb el que t’ha enviat ' + (n || 'el teu client') + '…'; },
       tarda: 'Triga uns segons.',
       aiOk: function (n) { return '✨ Esborrany preparat amb les fotos i el text de ' + (n || 'el teu client') + '. Els preus en taronja són orientatius: toca’ls i posa els teus.'; },
@@ -269,6 +270,7 @@
       guardando: 'Desant…', guardado: 'Desat ✓', errGuardar: 'No s’ha desat. Revisa la connexió.',
       noEnviado: 'No s’ha enviat: els últims canvis no s’han desat. Revisa la connexió i torna-ho a provar.', negativo: 'No es pot posar un import negatiu. Per fer un descompte, abaixa el preu d’una línia.', confCero: 'El total és 0 €. L’envies igualment?',
       aceptado: function (d) { return '✅ El client el va acceptar el ' + d + '. Ja no es pot canviar.'; },
+      caducado: function (d, n) { return '⏳ Va caducar el ' + d + ' i el teu client ja no el pot acceptar. Revisa els preus i torna’l a enviar: valdrà ' + n + ' dies més.'; },
       rechazado: function (d) { return 'El client va respondre «ara no» el ' + d + '.'; },
       suNota: 'El seu missatge:',
       visto: function (d) { return '👀 El client el va obrir el ' + d + '.'; },
@@ -441,7 +443,7 @@
       if (j._status !== 200) return fail(j._status);
       var items = (j.quotes || []).map(function (q) {
         return '<a href="' + esc(selfHref(q.id)) + '"><span class="l1"><b>' + esc(q.cliente_nombre || T.sinCliente) + '</b><span>' + esc(esNota(q) ? T.notaCorta : T.tipoP) + ' ' + esc(q.numero) + ' · ' + esc(q.titulo || T.lineasN(q.lineas)) + '</span></span>' +
-          '<span class="chip ' + esc(q.estado) + '">' + esc(T.est[q.estado] || q.estado) + '</span><span class="t">' + eur(q.total) + '</span></a>';
+          '<span class="chip ' + esc(q.caducado ? 'rechazado' : q.estado) + '">' + esc(T.est[q.caducado ? 'caducado' : q.estado] || q.estado) + '</span><span class="t">' + eur(q.total) + '</span></a>';
       }).join('');
       app.innerHTML = '<div class="top"><a class="back" href="' + esc(editorHref()) + '" aria-label="' + esc(T.volver) + '">←</a><h1>' + esc(T.mis) + '</h1></div>' +
         '<div class="acts news"><button class="b g" type="button" id="new"><span>' + esc(T.nuevo) + '<small>' + esc(T.nuevoSub) + '</small></span></button>' +
@@ -777,13 +779,14 @@
     else if (q.estado === 'rechazado') status = '<div class="warn">' + esc(T.rechazado(fmtD(q.responded_at))) + (q.respuesta_nota ? '<br><b>' + esc(T.suNota) + '</b> ' + esc(q.respuesta_nota) : '') + '</div>';
     else if (q.estado === 'visto' && q.viewed_at) status = '<div class="ai" style="background:#FFFBEB;border-color:#FDE68A">' + esc(tx('visto')(fmtD(q.viewed_at))) + '</div>';
 
+    if (q.caducado) status += '<div class="warn">' + esc(T.caducado(fmtD(q.valido_hasta), q.validez_dias || 30)) + '</div>';
     if (S.nota && ro) status = '<div class="ai">' + esc(T.notaCerrada) + '</div>';
 
     var ivaBtns = [21, 10, 0].map(function (v) { return '<button type="button" data-iva="' + v + '" class="' + (Number(q.iva) === v ? 'on' : '') + '">' + v + ' %</button>'; }).join('');
     var validez = [15, 30, 60, 90].map(function (v) { return '<option value="' + v + '"' + (Number(q.validez_dias) === v ? ' selected' : '') + '>' + v + ' ' + esc(T.dias) + '</option>'; }).join('');
 
     app.innerHTML =
-      '<div class="top"><a class="back" href="' + esc(selfHref()) + '" aria-label="' + esc(T.volver) + '">←</a><h1>' + esc(tx('presu')) + ' <small>' + esc(q.numero) + '</small></h1><span class="chip ' + esc(q.estado) + '">' + esc(T.est[q.estado] || q.estado) + '</span></div>' +
+      '<div class="top"><a class="back" href="' + esc(selfHref()) + '" aria-label="' + esc(T.volver) + '">←</a><h1>' + esc(tx('presu')) + ' <small>' + esc(q.numero) + '</small></h1><span class="chip ' + esc(q.caducado ? 'rechazado' : q.estado) + '">' + esc(T.est[q.caducado ? 'caducado' : q.estado] || q.estado) + '</span></div>' +
       status + (canInvoice(q) ? facturaBox(q) : '') + aiBox +
       '<div class="box' + (ro ? ' ro' : '') + '" id="form">' +
         '<details class="cli"' + (q.cliente_nombre ? '' : ' open') + '><summary>' + esc(T.cliente) + ' <span>' + esc(q.cliente_nombre || '') + '</span></summary>' +
@@ -901,7 +904,7 @@
     S.dirty = false;
     S.saving = api('update', { id: S.q.id, patch: patchOf(S.q) }).then(function (r) {
       if (r._status !== 200) { S.dirty = true; setSave(r.error || T.errGuardar); return false; }
-      S.q.public_url = r.quote.public_url; S.q.wa_text = r.quote.wa_text; S.q.numero = r.quote.numero;
+      S.q.public_url = r.quote.public_url; S.q.wa_text = r.quote.wa_text; S.q.numero = r.quote.numero; S.q.caducado = r.quote.caducado; S.q.valido_hasta = r.quote.valido_hasta;
       if (!S.dirty) setSave(S.neg ? T.negativo : T.guardado); return true;
     }).catch(function () { S.dirty = true; setSave(T.errGuardar); return false; })
       .then(function (ok) { S.saving = null; return ok; });
@@ -981,7 +984,7 @@
         var url = q.public_url;
         var done = function () { b.textContent = T.copiado; setTimeout(function () { b.textContent = T.copiar; }, 1800); };
         (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(done, function () { window.prompt('', url); });
-        if (q.estado === 'borrador' && q.partidas.length) api('sent', { id: q.id }).then(function (r) { if (r._status === 200) { S.q = Object.assign(S.q, { estado: r.quote.estado, sent_at: r.quote.sent_at }); render(); } });
+        if ((q.estado === 'borrador' || q.caducado) && q.partidas.length) api('sent', { id: q.id }).then(function (r) { if (r._status === 200) { S.q = Object.assign(S.q, { estado: r.quote.estado, sent_at: r.quote.sent_at, caducado: r.quote.caducado }); render(); } });
       });
     } else if (b.id === 'del') {
       if (!window.confirm(tx('confBorrar'))) return;
@@ -1004,7 +1007,7 @@
     save().then(function (ok) { return ok ? api('sent', { id: q.id }) : { _status: 0, error: T.noEnviado }; }).then(function (r) {
       btn.disabled = false;
       if (r._status !== 200) { if (win) win.close(); setSave(r.error || T.errGen); return; }
-      S.q = Object.assign(S.q, { estado: r.quote.estado, sent_at: r.quote.sent_at, wa_text: r.quote.wa_text, public_url: r.quote.public_url });
+      S.q = Object.assign(S.q, { estado: r.quote.estado, sent_at: r.quote.sent_at, caducado: r.quote.caducado, wa_text: r.quote.wa_text, public_url: r.quote.public_url });
       setSave(T.guardado);
       var tel = String(q.cliente_telefono || '').replace(/\D/g, '');
       if (tel.length === 9) tel = '34' + tel;

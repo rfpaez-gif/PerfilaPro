@@ -24,6 +24,8 @@ export function fakeDb(cfg = {}) {
     if (typeof v === 'function') return v(q);
     if (v) return v;
     if (q.op === 'insert' && mode) return { data: Object.assign({ id: 'new-id', created_at: '2026-11-29T10:00:00Z' }, q.row), error: null };
+    // La reserva de un presupuesto gratis devuelve la fila actualizada.
+    if (key === 'cards.update.single' && 'kit_free_used' in q.patch) return { data: q.patch, error: null };
     return { data: mode ? null : [], error: null };
   }
   const bucket = {

@@ -191,6 +191,11 @@ Segunda pieza del Kit: el autónomo **responde** a una petición (Fase 1) con un
 - **Sin guardar no se envía**: «Enviar» y «Copiar enlace» esperan al guardado y paran si falla. Total 0 € pide confirmación.
 - **El cliente acepta lo que ha visto**: `/q/:token` lleva `QT.clientVersion(quote)` y `quote-respond` devuelve 409 `{changed:true}` si ya no coincide. El UPDATE exige además el mismo `updated_at`, y `quotes` `update` no toca un presupuesto recién aceptado.
 
+- **Caducidad** (`QT.validUntil`/`isExpired`): `validez_dias` desde `sent_at`, hasta el final de ese día en España. Caducado no se acepta (409 `{expired:true}`); al reenviarlo o copiar el enlace, `sent` pone `sent_at` a hoy y la validez vuelve a contar. Los `demo-*` llevan siempre la fecha de hoy (`freshExample`).
+- **Un presupuesto aceptado no se borra** (409). Sí se borra al eliminar la cuenta o al acabar el plazo de conservación.
+- **Cuota y número, a prueba de altas simultáneas**: el hueco gratis se reserva antes de insertar, con un UPDATE condicionado a `kit_free_used`, y se devuelve si no se llega a guardar; si otro presupuesto se lleva el número, se pide el siguiente.
+- **Texto en los PDF** (`lib/pdf-text.js`): los emojis se quitan y, si hay letras que Helvetica no tiene (Ł, ș, cirílico), el documento usa Inter. Cualquier PDF nuevo del Kit debe pasar sus datos por `cleanForPdf`.
+
 ### «Factura» del trabajo ya hecho (Kit del Autónomo · migración 056)
 
 La web enseña dos cosas: **Presupuesto** y **Factura** (decisión del 30/12). «Factura» es solo el nombre del botón: el documento se titula siempre «Factura proforma», porque PerfilaPro no emite facturas. En código y BD se llama `nota` (nombre anterior, «nota de trabajo»). Es hermana del presupuesto para trabajos **ya hechos**: mismas líneas, IVA, total, editor, PDF y enlace `/q/:token`, pero sin validez ni aceptación. **No es una factura** y lo dice en la página y en el PDF. Vive en `quotes` con `tipo='nota'` (default `'presupuesto'`) y `fecha_trabajo` (hoy en España al crearla, editable). Numeración propia `PF-AAAA-NNNN` (nunca `F-`: parecería una serie fiscal).

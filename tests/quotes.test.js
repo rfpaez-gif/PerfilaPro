@@ -12,7 +12,7 @@ const TOKEN = 'a'.repeat(48);
 const QUOTE = {
   id: 'q1', card_slug: 'pepe', request_id: 'r1', numero: 'P-2026-0001', public_token: TOKEN, cliente_nombre: 'Rafa Páez', cliente_telefono: '34655963731',
   titulo: 'Grifo', partidas: [{ concepto: 'Grifo', tipo: 'material', cantidad: 1, unidad: 'ud', precio: 100, estimado: false }], iva: 21, estado: 'borrador',
-  idioma: 'es', validez_dias: 30, created_at: '2026-11-29T10:00:00Z',
+  idioma: 'es', validez_dias: 30, created_at: new Date().toISOString(),
 };
 const REQ = { data: { id: 'r1', nombre: 'Rafa Páez', telefono: '34655963731', direccion: 'Senda del Obispo 69', texto: 'Cambiar grifo', urgencia: 'urgente', fotos: ['pepe/r1/1.jpg'], idioma: 'es' }, error: null };
 

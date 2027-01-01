@@ -5,6 +5,7 @@
 //              `v` es la huella de lo que vio (QT.clientVersion): si el
 //              autónomo lo ha cambiado, 409 {changed:true} y no se acepta
 //   rechazar → desde enviado / visto («ahora no», con nota opcional)
+//   Un presupuesto caducado no se acepta: 409 {expired:true}
 // Avisa al autónomo por email (best-effort) con enlace a su editor.
 
 const { siteUrlFor } = require('./lib/site-url');
@@ -45,6 +46,7 @@ function makeHandler(db, emailClient) {
     if (QT.esNota(quote)) return RQ.json(409, { error: 'Una factura proforma no se acepta ni se rechaza' });
     if (!FROM[action].includes(quote.estado)) return RQ.json(409, { error: 'Este presupuesto ya no admite esa respuesta', estado: quote.estado });
 
+    if (action === 'aceptar' && QT.isExpired(quote)) return RQ.json(409, { error: 'Este presupuesto ha caducado', expired: true });
     const changed = () => RQ.json(409, { error: 'El presupuesto ha cambiado desde que lo abriste', changed: true });
     if (action === 'aceptar' && body.v !== QT.clientVersion(quote)) return changed();
 
