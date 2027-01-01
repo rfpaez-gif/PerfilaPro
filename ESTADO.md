@@ -7,7 +7,7 @@
 ## Bloqueado: hace falta Rafa
 
 1. **Visto bueno para publicar.** Rafa ha probado en el enlace de prueba, con su iPad: crear, enviar, aceptar, anular, reenviar uno caducado y pasar a la gestoría. Funciona. Ha empezado una factura. La IA no se ha probado: ahí está apagada.
-2. **Las 30 frases con la IA real.** Falta el secreto `ANTHROPIC_API_KEY` en GitHub, con un tope de gasto puesto en Anthropic.
+2. **Encender la IA por pasos** (decisión de Rafa): primero en el enlace de prueba, luego las 30 frases y, si salen bien, en producción. Falta la clave de Anthropic, con tope de gasto: en Netlify solo en «Deploy Previews» y en GitHub como secreto `ANTHROPIC_API_KEY`.
 3. **Copia diaria.** Falta `BACKUP_PASSPHRASE` en Netlify, guardada también fuera. Empieza cuando se publique.
 
 ## Fases
