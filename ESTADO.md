@@ -6,7 +6,7 @@
 
 ## Bloqueado: hace falta Rafa
 
-1. **Visto bueno para publicar.** Rafa ha probado en el enlace de prueba, con su iPad: crear, enviar, aceptar, anular, reenviar uno caducado y pasar a la gestoría. Funciona. No ha probado «+ Factura» ni la IA, que ahí está apagada.
+1. **Visto bueno para publicar.** Rafa ha probado en el enlace de prueba, con su iPad: crear, enviar, aceptar, anular, reenviar uno caducado y pasar a la gestoría. Funciona. Ha empezado una factura. La IA no se ha probado: ahí está apagada.
 2. **Las 30 frases con la IA real.** Falta el secreto `ANTHROPIC_API_KEY` en GitHub, con un tope de gasto puesto en Anthropic.
 3. **Copia diaria.** Falta `BACKUP_PASSPHRASE` en Netlify, guardada también fuera. Empieza cuando se publique.
 
@@ -65,6 +65,8 @@ Suite completa: 2.118 pruebas en verde.
 - En la fase 1 fallaron cinco pruebas que ya existían. Dos usaban una base simulada que no devolvía la fila guardada y las demás, un presupuesto con fecha de noviembre, ya caducado. Se actualizaron esos datos de prueba, no lo que las pruebas exigen.
 - El primer enlace de prueba no se publicó: faltaban las variables de la base de pruebas en Netlify. Rafa las puso y el segundo intento también falló. El propio enlace explica ahora el motivo: las dos de Supabase siguen siendo las de producción.
 - Rafa encontró en el enlace de prueba que, en la vista previa de un borrador, «Descargar PDF» daba error. Corregido, y la vista previa avisa ahora de que lo es y de dónde saldrá el botón «Aceptar».
+- Nada decía que se puede dictar, ni Rafa lo veía. Ahora lo explica una frase bajo la casilla del trabajo, en español y catalán.
+- La fecha del trabajo se salía de la caja en el iPad. Corregido; falta verlo en Safari.
 - Con una pestaña antigua abierta se podía anular un trabajo que el cliente acababa de aceptar, sin saberlo. Corregido: pide recargar.
 - Seis pruebas que ya existían fallaron con los cambios. Una era un error de verdad (compatibilidad si falta la migración 056) y está corregido. Las otras cinco comprobaban reglas que han cambiado: borrar, los textos de la IA y las consultas.
 
@@ -73,6 +75,7 @@ Suite completa: 2.118 pruebas en verde.
 - Prueba de Rafa en el móvil y, después, publicar: primero las migraciones 059 y 060 y luego el código.
 - Las 30 frases con la IA real: `scripts/probar-dictado.js`, o solas en GitHub en cuanto haya clave. A las frases que no nombraban un trabajo (7, 8, 12, 13, 15 a 18 y 26 a 28) se les ha añadido uno.
 - Primera copia real y prueba de restaurarla. La copia no incluye las fotos.
+- En el iPad quedan pestañas vacías, parece que al abrir WhatsApp. Mirarlo después de publicar.
 - Webhook de Stripe en modo test para el entorno de pruebas.
 - Bajas y traspasos de Cantera, sin probar en producción.
 - Numeración de las facturas del Kit cuando coinciden dos cobros.

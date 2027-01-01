@@ -141,6 +141,7 @@
       // Textos que cambian cuando es una factura (factura proforma; en la BD, tipo 'nota').
       n: {
         presu: 'Factura proforma', stT: 'Nueva factura', stFirst: 'Prepara tu primera factura', stSub: 'Cuéntanos qué has hecho y te preparamos la factura proforma, con el precio y el IVA. Se la mandas al cliente por WhatsApp. La factura oficial la emites tú o tu gestoría.',
+        stVoz: '🎤 Pulsa el micrófono del teclado y cuéntalo como se lo dirías a un compañero: qué has hecho, cuántas horas y a qué precio.',
         stTrab: '¿Qué has hecho?', stTrabPh: 'Ej. Cambiado el grifo de la cocina, 1 hora, grifo 45 €', tituloPh: 'Ej. Cambio del grifo de la cocina', notas: 'Observaciones',
         aiOkOwn: '✨ Proforma preparada con lo que has contado. Tus precios van tal cual; los que salen en naranja no los has dicho: ponlos tú.',
         confBorrar: '¿Borrar esta factura proforma?', visto: function (d) { return '👀 El cliente la abrió el ' + d + '.'; },
@@ -156,6 +157,7 @@
       rAviso: 'La factura oficial la emites tú o tu gestoría. A un particular, al terminar el trabajo; a una empresa o a otro autónomo, antes del día 16 del mes siguiente. Guardamos cada trabajo hasta el final del quinto año siguiente; si das de baja tu cuenta se borra, así que descarga antes la hoja y los PDF.',
       fechaTrab: 'Fecha del trabajo', notaCerrada: '🔒 Ya está preparada para la gestoría, así que los importes no se pueden cambiar.',
       stT: 'Nuevo presupuesto', stFirst: 'Haz tu primer presupuesto', stSub: 'Cuéntanos el trabajo y te preparamos un borrador con precios orientativos. Lo revisas, pones tus precios y se lo mandas por WhatsApp.',
+      stVoz: '🎤 Pulsa el micrófono del teclado y cuéntalo como se lo dirías a un compañero: qué hay que hacer, cuántas horas y a qué precio.',
       stCli: '¿Para quién es?', stCliHint: 'Puedes rellenarlo después.', stTrab: '¿Qué trabajo es?', stTrabPh: 'Ej. Cambiar 3 enchufes y poner un punto de luz en el salón',
       stFotos: 'Fotos del trabajo (opcional)', stFotosHint: 'Hasta 4. Ayudan a afinar el borrador; no se guardan.', stAddFoto: '📷 Añadir fotos',
       stGo: '✨ Preparar el borrador', stBlank: 'Empezar en blanco', stPrep: 'Preparando el borrador…', stBadImg: 'Alguna foto no se ha podido leer.', stTooMany: 'Como máximo 4 fotos.', stQuitar: 'Quitar',
@@ -235,6 +237,7 @@
       tipoQ: 'Què necessites?', tipoP: 'Pressupost', tipoN: 'Factura', notaCorta: 'Factura',
       n: {
         presu: 'Factura proforma', stT: 'Nova factura', stFirst: 'Prepara la teva primera factura', stSub: 'Explica’ns què has fet i et preparem la factura proforma, amb el preu i l’IVA. L’envies al client per WhatsApp. La factura oficial l’emets tu o la teva gestoria.',
+        stVoz: '🎤 Prem el micròfon del teclat i explica-ho com ho diries a un company: què has fet, quantes hores i a quin preu.',
         stTrab: 'Què has fet?', stTrabPh: 'Ex. Canviada l’aixeta de la cuina, 1 hora, aixeta 45 €', tituloPh: 'Ex. Canvi de l’aixeta de la cuina', notas: 'Observacions',
         aiOkOwn: '✨ Proforma preparada amb el que has explicat. Els teus preus van tal qual; els que surten en taronja no els has dit: posa’ls tu.',
         confBorrar: 'Esborrar aquesta factura proforma?', visto: function (d) { return '👀 El client la va obrir el ' + d + '.'; },
@@ -250,6 +253,7 @@
       rAviso: 'La factura oficial l’emets tu o la teva gestoria. A un particular, en acabar la feina; a una empresa o a un altre autònom, abans del dia 16 del mes següent. Guardem cada feina fins al final del cinquè any següent; si dones de baixa el compte s’esborra, així que descarrega abans el full i els PDF.',
       fechaTrab: 'Data de la feina', notaCerrada: '🔒 Ja està preparada per a la gestoria, així que els imports no es poden canviar.',
       stT: 'Nou pressupost', stFirst: 'Fes el teu primer pressupost', stSub: 'Explica’ns la feina i et preparem un esborrany amb preus orientatius. El revises, hi poses els teus preus i l’envies per WhatsApp.',
+      stVoz: '🎤 Prem el micròfon del teclat i explica-ho com ho diries a un company: què cal fer, quantes hores i a quin preu.',
       stCli: 'Per a qui és?', stCliHint: 'Ho pots omplir després.', stTrab: 'Quina feina és?', stTrabPh: 'Ex. Canviar 3 endolls i posar un punt de llum al menjador',
       stFotos: 'Fotos de la feina (opcional)', stFotosHint: 'Fins a 4. Ajuden a afinar l’esborrany; no es desen.', stAddFoto: '📷 Afegir fotos',
       stGo: '✨ Preparar l’esborrany', stBlank: 'Començar en blanc', stPrep: 'Preparant l’esborrany…', stBadImg: 'Alguna foto no s’ha pogut llegir.', stTooMany: 'Com a màxim 4 fotos.', stQuitar: 'Treure',
@@ -571,6 +575,8 @@
           [[false, T.tipoP], [true, T.tipoN]].map(function (o) { return '<button type="button" data-tipo="' + (o[0] ? 'nota' : 'presupuesto') + '" aria-pressed="' + (S.nota === o[0]) + '" class="' + (S.nota === o[0] ? 'on' : '') + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>' +
         '<p class="hint" style="margin:0 0 14px;font-size:14.5px">' + esc(tx('stSub')) + '</p>' +
         '<div class="box"><label class="lbl" for="sw" style="margin-top:0">' + esc(tx('stTrab')) + '</label><textarea class="in" id="sw" maxlength="3000" placeholder="' + esc(tx('stTrabPh')) + '">' + esc(keep.w) + '</textarea>' +
+          // Sin IA no sirve. Al entrar directo aún no se sabe: se enseña.
+          (S.ai === false ? '' : '<p class="hint" id="voz">' + esc(tx('stVoz')) + '</p>') +
           '<label class="lbl">' + esc(T.stFotos) + '</label><div class="adds" style="margin-top:0">' +
             st.fotos.map(function (f, i) { return '<span style="position:relative"><img src="' + f.url + '" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px;display:block"><button type="button" class="x" data-rm="' + i + '" aria-label="' + esc(T.stQuitar) + '" style="position:absolute;top:-10px;right:-10px;background:#fff;width:28px;height:28px;font-size:14px">✕</button></span>'; }).join('') +
             (st.fotos.length < MAX_FOTOS ? '<label class="add" style="display:inline-flex;align-items:center">' + esc(T.stAddFoto) + '<input type="file" id="sf" accept="image/*" multiple hidden></label>' : '') +
