@@ -6,7 +6,7 @@
 
 ## Bloqueado: hace falta Rafa
 
-1. **Enlace de prueba.** Rafa ha puesto en Netlify las variables de «PerfilaPro pruebas». Falta su prueba en el móvil antes de publicar.
+1. **Prueba en el móvil.** El enlace de prueba ya funciona con la base de pruebas. Con el visto bueno de Rafa se publica. La IA está apagada en ese enlace porque no tiene clave.
 2. **Las 30 frases con la IA real.** Falta el secreto `ANTHROPIC_API_KEY` en GitHub, con un tope de gasto puesto en Anthropic.
 3. **Copia diaria.** Falta `BACKUP_PASSPHRASE` en Netlify, guardada también fuera. Empieza cuando se publique.
 
@@ -54,6 +54,8 @@
 | Base de pruebas separada, con datos inventados y sin las tablas de clubes | Creada en Supabase |
 | Un enlace de prueba no se publica si usa la base o el Stripe reales; las pruebas automáticas no pueden llamar a la base real | Pruebas automáticas |
 | GitHub lleva a la rama `produccion` solo lo que pasa las pruebas | Se verá funcionar en la primera publicación |
+
+En el enlace de prueba, con base de datos real y datos inventados: dos aperturas a la vez de una petición dan un solo presupuesto; guardar, enviar, página del cliente, PDF y anular funcionan, y lo enviado no se puede borrar.
 
 Suite completa: 2.115 pruebas en verde.
 
