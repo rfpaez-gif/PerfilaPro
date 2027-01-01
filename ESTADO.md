@@ -53,7 +53,7 @@ Suite completa: 2.115 pruebas en verde.
 
 - Al probar la fase previa en el móvil simulado, el aviso «No se ha enviado» quedaba fuera de la pantalla. Corregido: sale junto al botón.
 - En la fase 1 fallaron cinco pruebas que ya existían. Dos usaban una base simulada que no devolvía la fila guardada y las demás, un presupuesto con fecha de noviembre, ya caducado. Se actualizaron esos datos de prueba, no lo que las pruebas exigen.
-- El primer enlace de prueba no se publicó: faltaban las variables de la base de pruebas en Netlify. Rafa ya las ha puesto.
+- El primer enlace de prueba no se publicó: faltaban las variables de la base de pruebas en Netlify. Rafa las puso y el segundo intento también falló. El seguro muestra ahora el motivo en el propio enlace.
 - Con una pestaña antigua abierta se podía anular un trabajo que el cliente acababa de aceptar, sin saberlo. Corregido: pide recargar.
 - Seis pruebas que ya existían fallaron con los cambios. Una era un error de verdad (compatibilidad si falta la migración 056) y está corregido. Las otras cinco comprobaban reglas que han cambiado: borrar, los textos de la IA y las consultas.
 
