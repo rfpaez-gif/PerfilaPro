@@ -89,6 +89,7 @@ describe('recorrido del cliente', () => {
       expect(html).toMatch(new RegExp(`href="/${lang}/presupuesto\\?c=${slug}"[^>]*data-pp-quote`));
       const alta = [...html.matchAll(/<a [^>]*href="[^"]*#alta"[^>]*>/g)].map(m => m[0]);
       expect(alta).toHaveLength(slug.startsWith('demo-') ? 1 : 0);
+      expect(/>Perfil (de ejemplo|d’exemple)</.test(html)).toBe(slug.startsWith('demo-'));
       alta.forEach(a => expect(a).toContain('class="pp-demo-strip"'));
     });
   });

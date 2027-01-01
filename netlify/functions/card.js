@@ -60,6 +60,7 @@ const CARD_T = {
     canvasServices: 'SERVICIOS',
     canvasFooter: 'Creado con PerfilaPro',
     backToStudio: '← Volver al panel B2B Studio',
+    demoLabel: 'Perfil de ejemplo',
     demoStripLede: '¿Eres profesional?',
     demoStripCta: 'Haz tu primer presupuesto →',
     demoWa: 'Esto es un ejemplo. En un perfil real, aquí se abre el WhatsApp del profesional.',
@@ -97,6 +98,7 @@ const CARD_T = {
     canvasServices: 'SERVEIS',
     canvasFooter: 'Creat amb PerfilaPro',
     backToStudio: '← Tornar al panell B2B Studio',
+    demoLabel: 'Perfil d’exemple',
     demoStripLede: 'Ets professional?',
     demoStripCta: 'Fes el teu primer pressupost →',
     demoWa: 'Això és un exemple. En un perfil real, aquí s’obre el WhatsApp del professional.',
@@ -178,7 +180,7 @@ const makeHandler = (supabase) => async (event) => {
   const isDemo = DEMO_SLUGS.includes(data.slug);
 
   // Cards de marketing/test cuyo slug empieza por `demo-` (ej. demo-mariola-peluquera).
-  // Renderiza una franja sticky amber arriba del viewport ("Esta tarjeta es
+  // Renderiza una franja fija arriba del viewport ("Esta tarjeta es
   // solo un ejemplo · Crea la tuya gratis →") y emite robots noindex.
   // Distinto de `isDemo` (landing iframe embed): aquí WhatsApp, visit
   // logging y el resto del flujo siguen activos — son cards reales con
@@ -355,7 +357,7 @@ const makeHandler = (supabase) => async (event) => {
     .pp-cta--wa:hover{background:var(--pp-wa-deep)}
     .pp-cta--call{background:var(--color-crema);color:var(--color-tinta);border:1.5px solid var(--color-gris-200);font-size:.875rem;padding:.9375rem 1.125rem}
     .pp-cta--call:hover{background:var(--color-verde-light)}
-    .pp-demo-note{margin:0 0 .75rem;padding:.75rem .875rem;border-radius:10px;background:#FEF3C7;color:#78350F;font-size:.9375rem;line-height:1.4}
+    .pp-demo-note{margin:0 0 .75rem;padding:.75rem .875rem;border-radius:10px;background:var(--color-verde-light);color:var(--color-tinta);font-size:.9375rem;line-height:1.4}
     .pp-demo-note[hidden]{display:none}
     .pp-cta--quote{display:flex;width:100%;background:var(--color-tinta);color:#fff;font-size:1rem;flex-direction:column;gap:.1rem;margin-bottom:.625rem;line-height:1.2}
     .pp-cta--quote .pp-cta__row{display:inline-flex;align-items:center;gap:.5rem}
@@ -403,16 +405,17 @@ const makeHandler = (supabase) => async (event) => {
     .pp-card__org-hero__tagline{font-size:.75rem;opacity:.9;margin-top:.25rem;line-height:1.4}
     .pp-card__org-hero:hover .pp-card__org-hero__logo{transform:translateY(-1px)}
     /* Franja de atención para cards demo (slug 'demo-*'). Sticky-fixed
-       arriba del viewport, full-width, amber. Marketing-grade: el
-       visitante entiende en el primer pixel que la card es un ejemplo
-       y tiene un CTA inmediato para crear la suya. */
-    body.pp-has-demo-strip{padding-top:calc(1.5rem + 76px)}
-    .pp-demo-strip{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35rem 1rem;padding:1rem 1.25rem;background:#FBBF24;color:#78350F;border-bottom:2px solid #B45309;font-size:1.25rem;line-height:1.3;text-align:center;text-decoration:none;letter-spacing:.005em;box-shadow:0 2px 8px rgba(120,53,15,.18);transition:background .15s;-webkit-tap-highlight-color:transparent}
-    .pp-demo-strip:hover{background:#F59E0B}
-    .pp-demo-strip:active{background:#D97706}
+       arriba del viewport, a todo el ancho, con los colores de la web: invita al
+       profesional a hacer su primer presupuesto. */
+    body.pp-has-demo-strip{padding-top:calc(1.5rem + 54px)}
+    .pp-demo-strip{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.375rem .75rem;padding:.625rem .75rem;background:var(--color-tinta);color:#fff;font-size:.875rem;line-height:1.3;text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent}
     .pp-demo-strip__lede{font-weight:500}
-    .pp-demo-strip__cta{font-weight:800;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
-    @media (max-width:380px){.pp-demo-strip{font-size:1.0625rem;padding:.875rem .75rem;gap:.25rem .5rem}body.pp-has-demo-strip{padding-top:calc(1.5rem + 88px)}}
+    .pp-demo-strip__cta{padding:.5rem .875rem;border-radius:var(--pp-r-pill);background:var(--color-verde-match);color:var(--color-tinta);font-weight:700;white-space:nowrap;transition:opacity .15s}
+    .pp-demo-strip:hover .pp-demo-strip__cta{opacity:.9}
+    .pp-demo-strip:focus-visible{outline:2px solid var(--color-verde-match);outline-offset:-4px}
+    .pp-chip--demo{margin-top:.625rem;background:var(--color-verde-light);color:var(--color-tinta);font-size:.75rem}
+    @media (max-width:389px){.pp-demo-strip{font-size:.8125rem;gap:.375rem .5rem;padding:.625rem .5rem}.pp-demo-strip__cta{padding:.5rem .75rem}}
+    @media (max-width:355px){body.pp-has-demo-strip{padding-top:calc(1.5rem + 80px)}}
   </style>
   <script src="/js/posthog-init.js" defer></script>
   <script src="/js/privacy-banner.js" defer></script>
@@ -439,6 +442,7 @@ const makeHandler = (supabase) => async (event) => {
       <div>
         <h1 class="pp-card__name">${esc(data.nombre)}</h1>
         ${data.tagline ? `<p class="pp-card__role">${esc(data.tagline)}</p>` : ''}
+        ${isExampleCard ? `<span class="pp-chip pp-chip--demo">${T.demoLabel}</span>` : ''}
       </div>
     </div>
     <div class="pp-card__body">

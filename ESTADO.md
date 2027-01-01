@@ -9,7 +9,6 @@
 Hace falta Rafa para:
 
 1. **Dar el visto bueno a abrir la PR** y probarlo en su enlace de prueba, en un móvil: un ejemplo y un perfil de prueba real.
-2. **Confirmar la franja.** Con el texto nuevo, la mini web ya no dice «Perfil de ejemplo» arriba. El aviso sale al pulsar WhatsApp y al abrir el formulario.
 
 El fallo estaba solo en los perfiles de ejemplo, en español y catalán. Los reales ya abrían el formulario de cliente, y es el que se reutiliza.
 
@@ -17,7 +16,7 @@ El fallo estaba solo en los perfiles de ejemplo, en español y catalán. Los rea
 |---|---|
 | El botón abre el formulario de cliente. Avisa de que es un ejemplo, no envía ni guarda nada, y al final enseña cómo llegaría la petición y el botón al alta | Ejemplos |
 | El botón de WhatsApp también llevaba al alta: ahora muestra un aviso | Ejemplos |
-| Franja: «¿Eres profesional? Haz tu primer presupuesto →» | Ejemplos |
+| Franja: «¿Eres profesional? Haz tu primer presupuesto →», ahora más fina y con los colores de la web, y etiqueta «Perfil de ejemplo» bajo el oficio | Ejemplos |
 | Primero se elige el servicio (los suyos u «Otra cosa»), y se pide la población, obligatoria, en vez de dirección o zona | Todos |
 | El servicio elegido llega al principio del texto de la petición | Todos |
 
