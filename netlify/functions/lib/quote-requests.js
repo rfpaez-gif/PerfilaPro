@@ -45,6 +45,29 @@ function cardAcceptsQuotes(card) {
   return true;
 }
 
+// Perfil de ejemplo (demo-*): enseña el mismo formulario, pero no recibe nada.
+// El POST lo rechaza igual que siempre, porque cardAcceptsQuotes sigue en false.
+function isExampleCard(card) {
+  return !!card && typeof card.slug === 'string' && card.slug.startsWith('demo-')
+    && cardAcceptsQuotes(Object.assign({}, card, { slug: 'x', email: 'x@x' }));
+}
+
+// «Grifos · 30€» → «Grifos»: el cliente elige el servicio, no el precio.
+function serviceNames(card) {
+  const out = (Array.isArray(card && card.servicios) ? card.servicios : [])
+    .map(s => stripTags(s).replace(/^(.+?)[\s·\-–]+\d[\d.,€\s/h]*$/, '$1').slice(0, 80).trim())
+    .filter(Boolean);
+  return [...new Set(out)];
+}
+
+// El servicio elegido va delante del texto (sin columna nueva): así sale en el
+// correo, en el editor y en el borrador con IA. Solo vale uno de los suyos.
+function textWithService(card, servicio, texto) {
+  const s = serviceNames(card).find(x => x === servicio);
+  if (!s) return texto;
+  return `${card.idioma === 'ca' ? 'Servei' : 'Servicio'}: ${s}.${texto ? ' ' + texto : ''}`.slice(0, 1500);
+}
+
 // Comprueba la firma real del archivo, no solo el content-type declarado.
 function sniffImage(buf) {
   if (!buf || buf.length < 12) return null;
@@ -58,6 +81,7 @@ const ERR = {
   es: {
     nombre: 'Pon tu nombre.',
     telefono: 'Pon un teléfono válido para que te puedan contestar.',
+    poblacion: 'Pon tu población.',
     contenido: 'Cuenta qué necesitas o añade alguna foto.',
     ack: 'Marca la casilla de información para poder enviar.',
     fotos: `Puedes enviar como máximo ${MAX_FOTOS} fotos.`,
@@ -66,6 +90,7 @@ const ERR = {
   ca: {
     nombre: 'Posa el teu nom.',
     telefono: 'Posa un telèfon vàlid perquè et puguin respondre.',
+    poblacion: 'Posa la teva població.',
     contenido: 'Explica què necessites o afegeix alguna foto.',
     ack: 'Marca la casella d’informació per poder enviar.',
     fotos: `Pots enviar com a màxim ${MAX_FOTOS} fotos.`,
@@ -87,7 +112,9 @@ function validateQuoteRequest(body) {
   const tel = normalizeSpanishPhone(String(b.telefono || ''));
   if (!tel.ok) return { error: E.telefono, idioma };
 
-  const direccion = stripTags(b.direccion).slice(0, 160) || null;
+  const direccion = stripTags(b.direccion).slice(0, 160);
+  if (!direccion) return { error: E.poblacion, idioma };
+  const servicio = stripTags(b.servicio).slice(0, 80) || null;
   const texto = String(b.texto == null ? '' : b.texto).replace(/<[^>]*>/g, '').trim().slice(0, 1500) || null;
   const urgencia = URGENCIAS.includes(b.urgencia) ? b.urgencia : 'semana';
 
@@ -106,7 +133,7 @@ function validateQuoteRequest(body) {
   if (!texto && !fotos.length) return { error: E.contenido, idioma };
   if (b.info_ack !== true) return { error: E.ack, idioma };
 
-  return { value: { nombre, telefono: tel.e164, direccion, texto, urgencia, fotos, idioma } };
+  return { value: { nombre, telefono: tel.e164, direccion, servicio, texto, urgencia, fotos, idioma } };
 }
 
 function fotoPath(slug, id, n, ext) {
@@ -234,6 +261,6 @@ const json = (statusCode, obj, headers = {}) => ({
 
 module.exports = {
   BUCKET, RETENTION_DAYS, MAX_FOTOS, MAX_FOTO_BYTES, URGENCIAS, ESTADOS,
-  isQuoteActive, cardAcceptsQuotes, validateQuoteRequest, sniffImage, fotoPath,
+  isQuoteActive, cardAcceptsQuotes, isExampleCard, serviceNames, textWithService, validateQuoteRequest, sniffImage, fotoPath,
   buildQuoteNotifyEmail, waReplyText, editUrlFor, ensureEditToken, retentionCutoff, json, URG_LABEL,
 };

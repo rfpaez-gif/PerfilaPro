@@ -55,6 +55,8 @@
     .qr-ok{background:var(--color-verde-light);border-radius:16px;padding:24px 18px;text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
     .qr-ok .tick{width:56px;height:56px;border-radius:50%;background:var(--color-verde-match);display:grid;place-items:center}
     .qr-ok h2{margin:0;font-family:var(--font-serif);font-size:22px}
+    .qr-demo{background:var(--color-verde-light);color:var(--color-tinta);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.4}
+    .qr-prev{white-space:pre-line;overflow-wrap:anywhere}
     .qr-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
     .qr-made{text-align:center;font-size:12px;color:var(--color-gris-500)}
     [hidden]{display:none!important}
@@ -78,20 +80,22 @@
         title: function (n) { return 'Pide presupuesto a ' + n; },
         notFound: 'Este profesional no recibe peticiones por aquí. Escríbele por WhatsApp desde su perfil.',
         back: 'Volver al perfil',
-        s1: 'Haz unas fotos', s1o: 'opcional', camera: 'Hacer foto', gallery: 'Galería',
+        s1: 'Qué necesitas', otra: 'Otra cosa', fo: 'Fotos (opcional)', camera: 'Hacer foto', gallery: 'Galería',
         s1h: function (n) { return 'Una foto de la avería o del sitio ayuda a ' + n + ' a darte un precio más ajustado.'; },
-        s2: 'Cuenta qué necesitas', s2ph: 'Ej.: el termo pierde agua por abajo y no calienta bien.',
+        s2: 'Explícalo y añade fotos', s2ph: 'Ej.: el termo pierde agua por abajo y no calienta bien.',
         s2h: 'Puedes dictarlo con el micrófono del teclado.',
         urg: ['Urgente', 'Esta semana', 'Cuando se pueda'],
-        s3: 'Tus datos', nombre: 'Nombre', telefono: 'Teléfono', direccion: 'Dirección o zona', dirPh: 'Calle y pueblo',
+        s3: 'Tus datos', nombre: 'Nombre', telefono: 'Teléfono', direccion: 'Población', dirPh: 'Ej.: Orihuela',
         info: function (n) { return '<p><b>Quién usa tus datos:</b> ' + n + ', el profesional al que pides presupuesto, para prepararlo y contestarte. Lo hace a petición tuya.</p><p>PerfilaPro solo guarda la petición para hacérsela llegar y la borra, con las fotos, a los 60 días.</p><p>Puedes pedir que se borre antes o ejercer tus derechos escribiendo a hola@perfilapro.es. <a href="/es/privacidad" target="_blank" rel="noopener">Política de privacidad</a>.</p>'; },
         ack: 'He leído cómo se usarán mis datos.',
         send: function (n) { return 'Enviar a ' + n; }, sending: 'Enviando…',
         okTitle: 'Petición enviada',
-        okBody: function (n) { return n + ' la ha recibido con tus fotos y te contestará por WhatsApp o por teléfono.'; },
+        okBody: function (n) { return n + ' la ha recibido y te contestará por WhatsApp o por teléfono.'; },
+        demoTop: 'Esto es un perfil de ejemplo. Puedes probar el formulario: no se envía ni se guarda nada.',
+        demoEnd: 'Esto es un ejemplo. Así recibirías tú la petición.', demoCta: 'Haz tu primer presupuesto →', demoReq: function (n) { return n + ' te pide presupuesto'; },
         okBack: 'Volver al perfil',
         tooMany: 'Puedes enviar como máximo 4 fotos.', badImg: 'Esa imagen no se ha podido abrir.',
-        vNombre: 'Pon tu nombre.', vTel: 'Pon un teléfono para que te puedan contestar.', vCont: 'Cuenta qué necesitas o añade alguna foto.', vAck: 'Marca la casilla de información para poder enviar.',
+        vServ: 'Elige qué necesitas.', vNombre: 'Pon tu nombre.', vTel: 'Pon un teléfono para que te puedan contestar.', vPob: 'Pon tu población.', vCont: 'Cuenta qué necesitas o añade alguna foto.', vAck: 'Marca la casilla de información para poder enviar.',
         errGeneric: 'No se ha podido enviar. Revisa la conexión y vuelve a probar.',
         made: 'Hecho con PerfilaPro'
       },
@@ -99,20 +103,22 @@
         title: function (n) { return 'Demana pressupost a ' + n; },
         notFound: 'Aquest professional no rep peticions per aquí. Escriu-li per WhatsApp des del seu perfil.',
         back: 'Tornar al perfil',
-        s1: 'Fes unes fotos', s1o: 'opcional', camera: 'Fer foto', gallery: 'Galeria',
+        s1: 'Què necessites', otra: 'Una altra cosa', fo: 'Fotos (opcional)', camera: 'Fer foto', gallery: 'Galeria',
         s1h: function (n) { return 'Una foto de l’avaria o del lloc ajuda ' + n + ' a donar-te un preu més ajustat.'; },
-        s2: 'Explica què necessites', s2ph: 'Ex.: el termo perd aigua per sota i no escalfa bé.',
+        s2: 'Explica-ho i afegeix fotos', s2ph: 'Ex.: el termo perd aigua per sota i no escalfa bé.',
         s2h: 'Pots dictar-ho amb el micròfon del teclat.',
         urg: ['Urgent', 'Aquesta setmana', 'Quan es pugui'],
-        s3: 'Les teves dades', nombre: 'Nom', telefono: 'Telèfon', direccion: 'Adreça o zona', dirPh: 'Carrer i poble',
+        s3: 'Les teves dades', nombre: 'Nom', telefono: 'Telèfon', direccion: 'Població', dirPh: 'Ex.: Girona',
         info: function (n) { return '<p><b>Qui fa servir les teves dades:</b> ' + n + ', el professional a qui demanes pressupost, per preparar-lo i respondre’t. Ho fa a petició teva.</p><p>PerfilaPro només guarda la petició per fer-la-hi arribar i l’esborra, amb les fotos, als 60 dies.</p><p>Pots demanar que s’esborri abans o exercir els teus drets escrivint a hola@perfilapro.es. <a href="/ca/privacidad" target="_blank" rel="noopener">Política de privacitat</a>.</p>'; },
         ack: 'He llegit com es faran servir les meves dades.',
         send: function (n) { return 'Enviar a ' + n; }, sending: 'Enviant…',
         okTitle: 'Petició enviada',
-        okBody: function (n) { return n + ' l’ha rebuda amb les teves fotos i et respondrà per WhatsApp o per telèfon.'; },
+        okBody: function (n) { return n + ' l’ha rebuda i et respondrà per WhatsApp o per telèfon.'; },
+        demoTop: 'Això és un perfil d’exemple. Pots provar el formulari: no s’envia ni es guarda res.',
+        demoEnd: 'Això és un exemple. Així rebries tu la petició.', demoCta: 'Fes el teu primer pressupost →', demoReq: function (n) { return n + ' et demana pressupost'; },
         okBack: 'Tornar al perfil',
         tooMany: 'Pots enviar com a màxim 4 fotos.', badImg: 'Aquesta imatge no s’ha pogut obrir.',
-        vNombre: 'Posa el teu nom.', vTel: 'Posa un telèfon perquè et puguin respondre.', vCont: 'Explica què necessites o afegeix alguna foto.', vAck: 'Marca la casella d’informació per poder enviar.',
+        vServ: 'Tria què necessites.', vNombre: 'Posa el teu nom.', vTel: 'Posa un telèfon perquè et puguin respondre.', vPob: 'Posa la teva població.', vCont: 'Explica què necessites o afegeix alguna foto.', vAck: 'Marca la casella d’informació per poder enviar.',
         errGeneric: 'No s’ha pogut enviar. Revisa la connexió i torna-ho a provar.',
         made: 'Fet amb PerfilaPro'
       }
@@ -122,7 +128,7 @@
     var slug = (new URLSearchParams(location.search).get('c') || '').toLowerCase();
     var app = document.getElementById('app');
     var pro = null;
-    var st = { fotos: [], texto: '', urgencia: 'semana', nombre: '', telefono: '', direccion: '', ack: false, sending: false, err: '' };
+    var st = { servicio: null, fotos: [], texto: '', urgencia: 'semana', nombre: '', telefono: '', direccion: '', ack: false, sending: false, err: '' };
 
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function first(n) { return String(n || '').trim().split(/\s+/)[0] || ''; }
@@ -134,11 +140,25 @@
     function head() {
       var av = pro.foto_url ? '<img src="' + esc(pro.foto_url) + '" alt="">' : esc((pro.nombre || '?').slice(0, 1).toUpperCase());
       return '<div class="qr-head"><a class="qr-back" href="/c/' + esc(pro.slug) + '" aria-label="' + esc(T.back) + '">' + BACK + '</a><div class="qr-av" aria-hidden="true">' + av + '</div>' +
-        '<div><h1>' + esc(T.title(first(pro.nombre))) + '</h1><p>' + esc([pro.oficio, pro.zona].filter(Boolean).join(' · ')) + '</p></div></div>';
+        '<div><h1>' + esc(T.title(first(pro.nombre))) + '</h1><p>' + esc([pro.oficio, pro.zona].filter(Boolean).join(' · ')) + '</p></div></div>' +
+        (pro.ejemplo && !st.done ? '<div class="qr-demo" role="note">' + esc(T.demoTop) + '</div>' : '');
     }
+
+    function services() { return (pro.servicios || []).filter(function (s) { return s !== T.otra; }).concat(T.otra); }
 
     function render() {
       if (!pro) return;
+      if (st.done && pro.ejemplo) {
+        // Así le llegaría al profesional: se pinta aquí y no sale del navegador.
+        app.innerHTML = head() + '<div class="qr-ok" role="status"><h2>' + esc(T.demoEnd) + '</h2></div>' +
+          '<section class="qr-card ph-no-capture"><div class="qr-step"><span>' + esc(T.demoReq(st.nombre.trim())) + '</span></div>' +
+          '<div class="qr-prev">' + esc([st.servicio, st.texto.trim()].filter(Boolean).join('\n')) + '</div>' +
+          (st.fotos.length ? '<div class="qr-photos">' + st.fotos.map(function (f, i) { return '<div class="qr-ph"><img src="' + f.url + '" alt="Foto ' + (i + 1) + '"></div>'; }).join('') + '</div>' : '') +
+          '<div class="qr-prev">' + esc([st.telefono.trim(), st.direccion.trim(), T.urg[URG.indexOf(st.urgencia)]].join(' · ')) + '</div></section>' +
+          '<a class="qr-btn" style="text-decoration:none" href="/' + LANG + '/?via=demo-quote#alta">' + esc(T.demoCta) + '</a>' +
+          '<a class="qr-btn" href="/c/' + esc(pro.slug) + '" style="background:#fff;border:1px solid var(--color-gris-200);text-decoration:none">' + esc(T.okBack) + '</a>';
+        return;
+      }
       if (st.done) {
         app.innerHTML = head() + '<div class="qr-ok" role="status"><div class="tick"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0A1F44" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></div><h2>' + esc(T.okTitle) + '</h2><div>' + esc(T.okBody(first(pro.nombre))) + '</div></div>' +
           '<a class="qr-btn" href="/c/' + esc(pro.slug) + '" style="background:#fff;border:1px solid var(--color-gris-200);text-decoration:none">' + esc(T.okBack) + '</a><p class="qr-made">' + esc(T.made) + '</p>';
@@ -149,16 +169,17 @@
       var adders = st.fotos.length < MAX ? '<button type="button" class="qr-add" data-src="cam">' + CAM + esc(T.camera) + '</button><button type="button" class="qr-add" data-src="gal">' + IMG + esc(T.gallery) + '</button>' : '';
       app.innerHTML = head() +
         '<form id="f" novalidate>' +
-        '<section class="qr-card"><div class="qr-step"><b>1</b><span>' + esc(T.s1) + '<small>' + esc(T.s1o) + '</small></span></div>' +
-          '<div class="qr-photos">' + photos + adders + '</div><div class="qr-hint">' + esc(T.s1h(n)) + '</div></section>' +
+        '<section class="qr-card"><div class="qr-step"><b>1</b><span>' + esc(T.s1) + '</span></div>' +
+          '<div class="qr-chips" role="group" aria-label="' + esc(T.s1) + '">' + services().map(function (s, i) { return '<button type="button" class="qr-chip" data-serv="' + i + '" aria-pressed="' + (st.servicio === s) + '">' + esc(s) + '</button>'; }).join('') + '</div></section>' +
         '<section class="qr-card" style="margin-top:16px"><div class="qr-step"><b>2</b><span>' + esc(T.s2) + '</span></div>' +
-          '<label class="qr-f"><textarea id="texto" aria-label="' + esc(T.s2) + '" maxlength="1500" placeholder="' + esc(T.s2ph) + '">' + esc(st.texto) + '</textarea></label>' +
+          '<label class="qr-f"><textarea id="texto" aria-label="' + esc(T.s2) + '" maxlength="1400" placeholder="' + esc(T.s2ph) + '">' + esc(st.texto) + '</textarea></label>' +
           '<div class="qr-hint">' + esc(T.s2h) + '</div>' +
+          '<div class="qr-hint"><b>' + esc(T.fo) + '.</b> ' + esc(T.s1h(n)) + '</div><div class="qr-photos">' + photos + adders + '</div>' +
           '<div class="qr-chips" role="group">' + T.urg.map(function (u, i) { return '<button type="button" class="qr-chip" data-urg="' + URG[i] + '" aria-pressed="' + (st.urgencia === URG[i]) + '">' + esc(u) + '</button>'; }).join('') + '</div></section>' +
         '<section class="qr-card" style="margin-top:16px"><div class="qr-step"><b>3</b><span>' + esc(T.s3) + '</span></div>' +
           '<div class="qr-grid"><label class="qr-f">' + esc(T.nombre) + '<input id="nombre" type="text" autocomplete="name" maxlength="80" value="' + esc(st.nombre) + '"></label>' +
           '<label class="qr-f">' + esc(T.telefono) + '<input id="telefono" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" value="' + esc(st.telefono) + '"></label>' +
-          '<label class="qr-f full">' + esc(T.direccion) + '<input id="direccion" type="text" maxlength="160" autocomplete="street-address" placeholder="' + esc(T.dirPh) + '" value="' + esc(st.direccion) + '"></label></div>' +
+          '<label class="qr-f full">' + esc(T.direccion) + '<input id="direccion" type="text" maxlength="80" autocomplete="address-level2" placeholder="' + esc(T.dirPh) + '" value="' + esc(st.direccion) + '"></label></div>' +
           '<label class="qr-hp" aria-hidden="true">Web<input id="website" type="text" tabindex="-1" autocomplete="off"></label>' +
           '<div class="qr-info">' + T.info(esc(pro.nombre)) + '</div>' +
           '<label class="qr-check"><input id="ack" type="checkbox"' + (st.ack ? ' checked' : '') + '><span>' + esc(T.ack) + '</span></label>' +
@@ -203,6 +224,7 @@
       var b = e.target.closest('button'); if (!b) return;
       if (b.dataset.src) { (b.dataset.src === 'cam' ? document.getElementById('fCam') : document.getElementById('fGal')).click(); }
       else if (b.dataset.del != null) { st.fotos.splice(+b.dataset.del, 1); render(); }
+      else if (b.dataset.serv) { st.servicio = services()[+b.dataset.serv]; render(); }
       else if (b.dataset.urg) { st.urgencia = b.dataset.urg; render(); }
     });
     app.addEventListener('input', function (e) {
@@ -214,14 +236,19 @@
     app.addEventListener('submit', function (e) {
       e.preventDefault();
       if (st.sending) return;
-      var v = !st.nombre.trim() ? T.vNombre
-        : String(st.telefono).replace(/\D/g, '').length < 9 ? T.vTel
+      var v = !st.servicio ? T.vServ
         : (!st.texto.trim() && !st.fotos.length) ? T.vCont
+        : !st.nombre.trim() ? T.vNombre
+        : String(st.telefono).replace(/\D/g, '').length < 9 ? T.vTel
+        : !st.direccion.trim() ? T.vPob
         : !st.ack ? T.vAck : '';
       if (v) { st.err = v; render(); var er = app.querySelector('.qr-err'); if (er) er.scrollIntoView({ block: 'center' }); return; }
-      st.err = ''; st.sending = true; render();
+      st.err = '';
+      // Ejemplo: termina aquí, sin llamar al servidor.
+      if (pro.ejemplo) { st.done = true; ev('quote_example_done', { fotos: st.fotos.length }); render(); window.scrollTo(0, 0); return; }
+      st.sending = true; render();
       var body = {
-        slug: slug, idioma: LANG, nombre: st.nombre, telefono: st.telefono, direccion: st.direccion, texto: st.texto,
+        slug: slug, idioma: LANG, nombre: st.nombre, telefono: st.telefono, direccion: st.direccion, servicio: st.servicio, texto: st.texto,
         urgencia: st.urgencia, info_ack: st.ack, website: (document.getElementById('website') || {}).value || '',
         fotos: st.fotos.map(function (f) { return { base64: f.base64, contentType: 'image/jpeg' }; })
       };
@@ -241,7 +268,7 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j) { app.innerHTML = '<p class="qr-err">' + esc(T.notFound) + '</p><a class="qr-btn" style="background:#fff;border:1px solid var(--color-gris-200);text-decoration:none" href="/c/' + esc(slug) + '">' + esc(T.back) + '</a>'; return; }
-        pro = j; document.title = T.title(first(pro.nombre)) + ' · PerfilaPro'; render(); ev('quote_form_view', {});
+        pro = j; document.title = T.title(first(pro.nombre)) + ' · PerfilaPro'; render(); ev('quote_form_view', { ejemplo: !!pro.ejemplo });
       })
       .catch(function () { app.innerHTML = '<p class="qr-err">' + esc(T.errGeneric) + '</p>'; });
   })();

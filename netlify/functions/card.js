@@ -2,7 +2,7 @@ const { createClient } = require('@supabase/supabase-js');
 const { encendidos } = require('./lib/carriles');
 const { buildQrSvg } = require('./lib/qr-svg.js');
 const { isValidHex, isSafeLogoUrl, getOrgById } = require('./lib/org-utils');
-const { isQuoteActive, cardAcceptsQuotes } = require('./lib/quote-requests');
+const { isQuoteActive, cardAcceptsQuotes, isExampleCard: isQuoteExample } = require('./lib/quote-requests');
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -60,8 +60,10 @@ const CARD_T = {
     canvasServices: 'SERVICIOS',
     canvasFooter: 'Creado con PerfilaPro',
     backToStudio: '← Volver al panel B2B Studio',
-    demoStripLede: 'Perfil de ejemplo',
+    demoLabel: 'Perfil de ejemplo',
+    demoStripLede: '¿Eres profesional?',
     demoStripCta: 'Haz tu primer presupuesto →',
+    demoWa: 'Esto es un ejemplo. En un perfil real, aquí se abre el WhatsApp del profesional.',
     addPhotoCta: 'Añadir tu foto',
   },
   ca: {
@@ -96,13 +98,15 @@ const CARD_T = {
     canvasServices: 'SERVEIS',
     canvasFooter: 'Creat amb PerfilaPro',
     backToStudio: '← Tornar al panell B2B Studio',
-    demoStripLede: 'Perfil d’exemple',
+    demoLabel: 'Perfil d’exemple',
+    demoStripLede: 'Ets professional?',
     demoStripCta: 'Fes el teu primer pressupost →',
+    demoWa: 'Això és un exemple. En un perfil real, aquí s’obre el WhatsApp del professional.',
     addPhotoCta: 'Afegir la teva foto',
   },
 };
 
-exports.handler = async (event) => {
+const makeHandler = (supabase) => async (event) => {
   // 1) Intentar leer slug de la query (?slug=...)
   const slugFromQuery = event.queryStringParameters?.slug;
 
@@ -176,7 +180,7 @@ exports.handler = async (event) => {
   const isDemo = DEMO_SLUGS.includes(data.slug);
 
   // Cards de marketing/test cuyo slug empieza por `demo-` (ej. demo-mariola-peluquera).
-  // Renderiza una franja sticky amber arriba del viewport ("Esta tarjeta es
+  // Renderiza una franja fija arriba del viewport ("Esta tarjeta es
   // solo un ejemplo · Crea la tuya gratis →") y emite robots noindex.
   // Distinto de `isDemo` (landing iframe embed): aquí WhatsApp, visit
   // logging y el resto del flujo siguen activos — son cards reales con
@@ -199,23 +203,18 @@ exports.handler = async (event) => {
     });
   }
 
-  // Cards demo (slug 'demo-*'): visualmente idéntico a una card real, pero
-  // el botón de WhatsApp canaliza al alta en vez de a wa.me. La pequeña
-  // sorpresa al click es el teaching moment ('aquí estaría tu WhatsApp si
-  // tuvieras tu card'). El query param via=demo-wa permite medir qué CTA
-  // convierte más (vs via=demo-pill).
+  // Perfiles de ejemplo (demo-*): los botones de cliente se comportan como
+  // los de un cliente y nunca llevan al alta; eso es solo para la franja de
+  // arriba. El de WhatsApp muestra un aviso, porque detrás no hay nadie.
   // «Pedir presupuesto con fotos» (Fase 1 del Kit · migración 051). Solo
-  // autónomos propios con email donde avisar; nunca en cards demo-*, de
+  // autónomos propios con email donde avisar; nunca en cards de
   // organizaciones ni en el embed de la landing. Gate QUOTE_REQUESTS_ACTIVE.
-  const showQuote = isQuoteActive() && !isDemo && !isIframeEmbed && cardAcceptsQuotes(data);
-  // En los perfiles de ejemplo el botón se enseña igual (es lo que vendemos),
-  // pero lleva al alta, como el de WhatsApp.
-  const quoteUrl = isExampleCard
-    ? `/${idioma}/?via=demo-quote#alta`
-    : (showQuote ? `/${idioma}/presupuesto?c=${encodeURIComponent(data.slug)}` : null);
+  // En los ejemplos abre el mismo formulario, que avisa y no envía nada.
+  const showQuote = isQuoteActive() && !isDemo && !isIframeEmbed && (cardAcceptsQuotes(data) || isQuoteExample(data));
+  const quoteUrl = showQuote ? `/${idioma}/presupuesto?c=${encodeURIComponent(data.slug)}` : null;
 
   const waUrl = isExampleCard
-    ? `/${idioma}/?via=demo-wa#alta`
+    ? '#ejemplo-wa'
     : (!isDemo && data.whatsapp
         ? `https://wa.me/${data.whatsapp}?text=${encodeURIComponent(T.waMessage)}`
         : null);
@@ -358,6 +357,8 @@ exports.handler = async (event) => {
     .pp-cta--wa:hover{background:var(--pp-wa-deep)}
     .pp-cta--call{background:var(--color-crema);color:var(--color-tinta);border:1.5px solid var(--color-gris-200);font-size:.875rem;padding:.9375rem 1.125rem}
     .pp-cta--call:hover{background:var(--color-verde-light)}
+    .pp-demo-note{margin:0 0 .75rem;padding:.75rem .875rem;border-radius:10px;background:var(--color-verde-light);color:var(--color-tinta);font-size:.9375rem;line-height:1.4}
+    .pp-demo-note[hidden]{display:none}
     .pp-cta--quote{display:flex;width:100%;background:var(--color-tinta);color:#fff;font-size:1rem;flex-direction:column;gap:.1rem;margin-bottom:.625rem;line-height:1.2}
     .pp-cta--quote .pp-cta__row{display:inline-flex;align-items:center;gap:.5rem}
     .pp-cta--quote small{font-weight:500;font-size:.75rem;opacity:.8}
@@ -404,16 +405,17 @@ exports.handler = async (event) => {
     .pp-card__org-hero__tagline{font-size:.75rem;opacity:.9;margin-top:.25rem;line-height:1.4}
     .pp-card__org-hero:hover .pp-card__org-hero__logo{transform:translateY(-1px)}
     /* Franja de atención para cards demo (slug 'demo-*'). Sticky-fixed
-       arriba del viewport, full-width, amber. Marketing-grade: el
-       visitante entiende en el primer pixel que la card es un ejemplo
-       y tiene un CTA inmediato para crear la suya. */
-    body.pp-has-demo-strip{padding-top:calc(1.5rem + 76px)}
-    .pp-demo-strip{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35rem 1rem;padding:1rem 1.25rem;background:#FBBF24;color:#78350F;border-bottom:2px solid #B45309;font-size:1.25rem;line-height:1.3;text-align:center;text-decoration:none;letter-spacing:.005em;box-shadow:0 2px 8px rgba(120,53,15,.18);transition:background .15s;-webkit-tap-highlight-color:transparent}
-    .pp-demo-strip:hover{background:#F59E0B}
-    .pp-demo-strip:active{background:#D97706}
+       arriba del viewport, a todo el ancho, con los colores de la web: invita al
+       profesional a hacer su primer presupuesto. */
+    body.pp-has-demo-strip{padding-top:calc(1.5rem + 54px)}
+    .pp-demo-strip{position:fixed;top:0;left:0;right:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.375rem .75rem;padding:.625rem .75rem;background:var(--color-tinta);color:#fff;font-size:.875rem;line-height:1.3;text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent}
     .pp-demo-strip__lede{font-weight:500}
-    .pp-demo-strip__cta{font-weight:800;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
-    @media (max-width:380px){.pp-demo-strip{font-size:1.0625rem;padding:.875rem .75rem;gap:.25rem .5rem}body.pp-has-demo-strip{padding-top:calc(1.5rem + 88px)}}
+    .pp-demo-strip__cta{padding:.5rem .875rem;border-radius:var(--pp-r-pill);background:var(--color-verde-match);color:var(--color-tinta);font-weight:700;white-space:nowrap;transition:opacity .15s}
+    .pp-demo-strip:hover .pp-demo-strip__cta{opacity:.9}
+    .pp-demo-strip:focus-visible{outline:2px solid var(--color-verde-match);outline-offset:-4px}
+    .pp-chip--demo{margin-top:.625rem;background:var(--color-verde-light);color:var(--color-tinta);font-size:.75rem}
+    @media (max-width:389px){.pp-demo-strip{font-size:.8125rem;gap:.375rem .5rem;padding:.625rem .5rem}.pp-demo-strip__cta{padding:.5rem .75rem}}
+    @media (max-width:355px){body.pp-has-demo-strip{padding-top:calc(1.5rem + 80px)}}
   </style>
   <script src="/js/posthog-init.js" defer></script>
   <script src="/js/privacy-banner.js" defer></script>
@@ -440,6 +442,7 @@ exports.handler = async (event) => {
       <div>
         <h1 class="pp-card__name">${esc(data.nombre)}</h1>
         ${data.tagline ? `<p class="pp-card__role">${esc(data.tagline)}</p>` : ''}
+        ${isExampleCard ? `<span class="pp-chip pp-chip--demo">${T.demoLabel}</span>` : ''}
       </div>
     </div>
     <div class="pp-card__body">
@@ -462,7 +465,8 @@ exports.handler = async (event) => {
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72 12.05 12.05 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.84a16 16 0 0 0 6 6l.91-.91a2 2 0 0 1 2.11-.45 12.05 12.05 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           ${T.callLabel}
         </a>` : ''}
-      </div>` : ''}
+      </div>
+      ${isExampleCard ? `<p class="pp-demo-note" id="ejemplo-wa" role="status" data-text="${esc(T.demoWa)}" hidden></p>` : ''}` : ''}
       <div class="pp-utils">
         <button class="pp-icon-btn" id="shareBtn" onclick="shareProfile()" title="${T.share}" aria-label="${T.sharePerfil}">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
@@ -651,6 +655,8 @@ exports.handler = async (event) => {
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a.pp-cta--wa');
       if (!a) return;
+      var nota = document.getElementById('ejemplo-wa');
+      if (nota) { e.preventDefault(); nota.hidden = false; nota.textContent = nota.dataset.text; }
       if (typeof window.ppEvent === 'function') {
         window.ppEvent('whatsapp_click', { slug: CARD.slug });
       }
@@ -688,3 +694,6 @@ exports.handler = async (event) => {
     body: html
   };
 };
+
+exports.handler = makeHandler(supabase);
+exports.makeHandler = makeHandler;
