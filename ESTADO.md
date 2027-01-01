@@ -9,8 +9,7 @@
 Límites de IA, dictado, petición pública y anulados. Hace falta Rafa para:
 
 1. **Medir el coste de las fotos.** No puedo lanzarlo yo: GitHub no me da permiso. En GitHub: Actions → «Dictado (30 frases)» → Run workflow → rama `claude/focused-archimedes-oytjf3` → «fotos». Son 9 llamadas, calculo que menos de 0,02 $.
-2. **Autorizar la migración 061 en la base de pruebas** antes de abrir un enlace de prueba.
-3. **Al publicar, la migración 061 va antes que el código** en la base real. Sin ella, la IA no funciona y todo sigue a mano.
+2. **Al publicar, la migración 061 va antes que el código** en la base real. Sin ella, la IA no funciona y todo sigue a mano.
 
 | Cambio | Comprobación |
 |---|---|
@@ -25,6 +24,8 @@ Límites de IA, dictado, petición pública y anulados. Hace falta Rafa para:
 | Anular no devuelve el gratis | Prueba automática |
 
 Suite completa en la rama: 2.156 pruebas en verde.
+
+La migración 061 está aplicada en la base de pruebas: de 17 usos gratis pasan 15, y la clave pública no tiene acceso. En la real, todavía no.
 
 Cómo se cuenta:
 
