@@ -252,6 +252,7 @@ Planes en `lib/kit.PLANS`, **IVA incluido** (lo que se cobra es exactamente eso)
 - **Migración 055**: `cards.kit_stripe_customer_id`, `kit_stripe_subscription_id` (índice único parcial), `kit_plan` (CHECK mensual|trimestral|anual). `quotes` reintenta sin `kit_stripe_customer_id` si no está aplicada.
 - **Términos** (`/{es,ca}/terminos`, apartado 6): renovación automática, cancelación sin permanencia (activo hasta el final de lo pagado), reembolsos según el apartado 4, aviso de 30 días ante cambios de precio, y que la factura proforma no es una factura.
 - **Para operar**: crear los tres Prices recurrentes en Stripe (live) y poner sus ids en Netlify; activar el portal de clientes en Stripe (Settings → Billing → Customer portal: cancelar y cambiar entre los tres Prices); el endpoint de webhook ya existente debe recibir `checkout.session.completed`, `customer.subscription.created/updated/deleted` e `invoice.paid`.
+- **Sin la clave real de Stripe no se cobra** (`lib/kit.canCharge`): en producción, con una clave de prueba, los planes salen sin pago online y queda «Quiero el Kit» por email; el founder lo activa con 🧾.
 - **Pendiente**: comisión de agentes sobre el Kit; las facturas `FAC-` siguen sin enviarse a la AEAT (ver «Invoice generation»).
 
 ### Legal pages

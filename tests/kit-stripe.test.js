@@ -26,6 +26,19 @@ describe('lib/kit · planes', () => {
     expect(KIT.priceIdFor('anual', PRICES)).toBe('price_a');
     expect(KIT.priceIdFor('semanal', PRICES)).toBe(null);
   });
+
+  it('en producción solo se cobra con la clave real de Stripe', () => {
+    const { PROD_REF } = require('../netlify/functions/lib/entorno.js');
+    const prod = Object.assign({ SUPABASE_URL: `https://${PROD_REF}.supabase.co` }, PRICES);
+    const online = key => KIT.planList(Object.assign({ STRIPE_SECRET_KEY: key }, prod)).some(p => p.online);
+    expect(online(undefined)).toBe(false);
+    expect(online('sk_test_x')).toBe(false);
+    expect(online('rk_test_x')).toBe(false);
+    expect(online('sk_live_x')).toBe(true);
+    expect(online('rk_live_x')).toBe(true);
+    // En el entorno de pruebas, la clave de prueba sirve.
+    expect(KIT.planList(Object.assign({}, PRICES, { SUPABASE_URL: 'https://otra.supabase.co', STRIPE_SECRET_KEY: 'sk_test_x' })).every(p => p.online)).toBe(true);
+  });
 });
 
 describe('kit-checkout', () => {

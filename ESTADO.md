@@ -6,9 +6,10 @@
 
 ## Bloqueado: hace falta Rafa
 
-1. **Visto bueno para publicar.** Rafa lo ha probado en su iPad, también con la IA encendida, y funciona. Antes: clave de Anthropic y `BACKUP_PASSPHRASE` en «Production», y comprobar que `STRIPE_SECRET_KEY` sigue siendo la real.
-2. **Encender la IA por pasos** (decisión de Rafa). En el enlace de prueba ya está encendida y las 30 frases están superadas: 30 de 30 en las tres pasadas. Rafa la ha probado y funciona. Falta la clave propia de producción, con tope de gasto.
-3. **Copia diaria.** Falta `BACKUP_PASSPHRASE` en Netlify, guardada también fuera. Empieza cuando se publique.
+1. **Visto bueno para publicar.** Rafa lo ha probado en su iPad, también con la IA, y funciona. Antes: clave de Anthropic y `BACKUP_PASSPHRASE` en «Production».
+2. **Cobros.** Stripe nunca ha cobrado en real. No impide publicar: los 5 gratis funcionan y el Kit se pide por email. Para cobrar: cuenta de Stripe activada, clave real, los tres precios, el webhook y las facturas resueltas con la gestoría.
+3. **Encender la IA por pasos** (decisión de Rafa). En el enlace de prueba ya está encendida y las 30 frases están superadas: 30 de 30 en las tres pasadas. Rafa la ha probado y funciona. Falta la clave propia de producción, con tope de gasto.
+4. **Copia diaria.** Falta `BACKUP_PASSPHRASE` en Netlify, guardada también fuera. Empieza cuando se publique.
 
 ## Fases
 
@@ -67,6 +68,7 @@ Suite completa: 2.118 pruebas en verde.
 - Rafa encontró en el enlace de prueba que, en la vista previa de un borrador, «Descargar PDF» daba error. Corregido, y la vista previa avisa ahora de que lo es y de dónde saldrá el botón «Aceptar».
 - Nada decía que se puede dictar, ni Rafa lo veía. Ahora lo explica una frase bajo la casilla del trabajo, en español y catalán.
 - La fecha del trabajo se salía de la caja en el iPad. Corregido; falta verlo en Safari.
+- Con una clave de prueba de Stripe, la web ofrecía un pago que no admite tarjetas reales. Ahora ofrece pedir el Kit por email.
 - Con una pestaña antigua abierta se podía anular un trabajo que el cliente acababa de aceptar, sin saberlo. Corregido: pide recargar.
 - Seis pruebas que ya existían fallaron con los cambios. Una era un error de verdad (compatibilidad si falta la migración 056) y está corregido. Las otras cinco comprobaban reglas que han cambiado: borrar, los textos de la IA y las consultas.
 
