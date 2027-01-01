@@ -6,8 +6,8 @@
 
 ## Bloqueado: hace falta Rafa
 
-1. **Visto bueno para publicar.** Rafa ha probado en el enlace de prueba, con su iPad: crear, enviar, aceptar, anular, reenviar uno caducado y pasar a la gestoría. Funciona. Ha empezado una factura. La IA no se ha probado: ahí está apagada.
-2. **Encender la IA por pasos** (decisión de Rafa). En el enlace de prueba ya está encendida y las 30 frases están superadas: 30 de 30 en las tres pasadas. Falta que Rafa dicte en el iPad. Después, clave propia para producción, con tope de gasto.
+1. **Visto bueno para publicar.** Rafa lo ha probado en su iPad, también con la IA encendida, y funciona. Antes: clave de Anthropic y `BACKUP_PASSPHRASE` en «Production», y comprobar que `STRIPE_SECRET_KEY` sigue siendo la real.
+2. **Encender la IA por pasos** (decisión de Rafa). En el enlace de prueba ya está encendida y las 30 frases están superadas: 30 de 30 en las tres pasadas. Rafa la ha probado y funciona. Falta la clave propia de producción, con tope de gasto.
 3. **Copia diaria.** Falta `BACKUP_PASSPHRASE` en Netlify, guardada también fuera. Empieza cuando se publique.
 
 ## Fases
