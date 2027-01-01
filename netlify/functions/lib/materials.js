@@ -21,8 +21,7 @@ const UNIDADES_MAT = ['ud', 'm', 'm2', 'kg', 'l'];
 const MAX_DETALLE = 80;
 const TIMEOUT_MS = 25000; // Netlify deja 60 s a las funciones síncronas.
 
-const round = (n, d) => { const k = 10 ** d; return Math.round((n + Number.EPSILON) * k) / k; };
-const r2 = n => round(n, 2);
+const { round, r2, sumLines } = require('./money');
 const strip = s => String(s == null ? '' : s).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 function numOr(v, max, dec, fallback) {
   if (v === null || v === undefined || v === '') return fallback;
@@ -71,7 +70,7 @@ function clientLines(q) {
   if (!blocks.length) return ps.map(clean);
   if (blocks.some(b => b.vista === 'todo')) {
     const ca = q.idioma === 'ca';
-    const base = r2(ps.reduce((a, p) => a + Number(p.cantidad) * Number(p.precio), 0));
+    const base = sumLines(ps);
     return [{ concepto: `${q.titulo || (ca ? 'Feina' : 'Trabajo')} (${ca ? 'material inclòs' : 'material incluido'})`, tipo: 'otro', cantidad: 1, unidad: 'servicio', precio: base }];
   }
   return ps.flatMap(p => (isBlock(p) && p.vista === 'detallado' && p.detalle.length
@@ -82,10 +81,9 @@ function clientLines(q) {
 // Parte del material en la base, para el límite del 40 % que exige el IVA
 // del 10 % en reparaciones de vivienda (art. 91.Uno.2.10.º LIVA).
 function materialShare(q) {
-  const val = p => Number(p.cantidad) * Number(p.precio);
   const ps = q.partidas || [];
-  const base = r2(ps.reduce((a, p) => a + val(p), 0));
-  const material = r2(ps.filter(p => p.tipo === 'material').reduce((a, p) => a + val(p), 0));
+  const base = sumLines(ps);
+  const material = sumLines(ps.filter(p => p.tipo === 'material'));
   return { material, base, pct: base > 0 ? round(material / base * 100, 1) : 0 };
 }
 

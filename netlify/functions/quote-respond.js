@@ -1,7 +1,9 @@
 // Kit · Fase 2a · respuesta del CLIENTE a un presupuesto.
 //
-// POST /api/quote-respond {t: public_token, action: 'aceptar'|'rechazar', nota?}
+// POST /api/quote-respond {t: public_token, action: 'aceptar'|'rechazar', v?, nota?}
 //   aceptar  → desde enviado / visto / rechazado (puede cambiar de idea)
+//              `v` es la huella de lo que vio (QT.clientVersion): si el
+//              autónomo lo ha cambiado, 409 {changed:true} y no se acepta
 //   rechazar → desde enviado / visto («ahora no», con nota opcional)
 // Avisa al autónomo por email (best-effort) con enlace a su editor.
 
@@ -43,14 +45,18 @@ function makeHandler(db, emailClient) {
     if (QT.esNota(quote)) return RQ.json(409, { error: 'Una factura proforma no se acepta ni se rechaza' });
     if (!FROM[action].includes(quote.estado)) return RQ.json(409, { error: 'Este presupuesto ya no admite esa respuesta', estado: quote.estado });
 
+    const changed = () => RQ.json(409, { error: 'El presupuesto ha cambiado desde que lo abriste', changed: true });
+    if (action === 'aceptar' && body.v !== QT.clientVersion(quote)) return changed();
+
     const now = new Date().toISOString();
     const nota = action === 'rechazar' ? (String(body.nota || '').replace(/<[^>]*>/g, '').trim().slice(0, 500) || null) : null;
     const estado = action === 'aceptar' ? 'aceptado' : 'rechazado';
+    // `updated_at`: si el autónomo guarda entre la lectura y este UPDATE, no cuadra.
     const { data: updated, error } = await db.from('quotes')
       .update({ estado, responded_at: now, respuesta_nota: nota, updated_at: now, viewed_at: quote.viewed_at || now })
-      .eq('id', quote.id).in('estado', FROM[action]).select('*').maybeSingle();
+      .eq('id', quote.id).eq('updated_at', quote.updated_at).in('estado', FROM[action]).select('*').maybeSingle();
     if (error) return RQ.json(500, { error: 'No se ha podido guardar' });
-    if (!updated) return RQ.json(409, { error: 'Este presupuesto ya no admite esa respuesta' });
+    if (!updated) return changed();
 
     if (emailClient) {
       try {
