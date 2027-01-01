@@ -8,15 +8,13 @@
 
 Publicado por orden de Rafa, sin probarlo antes en un enlace de prueba ni revisión de Claude.
 
-Hace falta Rafa para:
-
-1. **Probarlo en el iPad** con un presupuesto propio: ajustar, enviárselo a sí mismo y aceptarlo.
+Rafa lo ha probado en la web real el 1 de enero y dice que funciona perfectamente. No queda nada suyo pendiente en este punto.
 
 Debajo del total hay un botón «Ajustar el precio». Se escribe la cifra que ofrece el cliente, con IVA o sin él, y el presupuesto se ajusta con una línea «Descuento acordado» que se puede quitar. Si se ponen los costes y lo mínimo que se quiere ganar, calcula el límite y avisa cuando la oferta queda por debajo. Es una cuenta, no usa la IA. Los costes y el límite no salen en nada de lo que ve el cliente.
 
 También cambia: un presupuesto al que el cliente dijo «ahora no» vuelve a quedar pendiente cuando se reenvía.
 
-Comprobado: 2.175 pruebas en verde, el editor en un navegador en español y catalán, y los dos PDF. Sin migración. En la web real, el editor es el del repositorio y los ejemplos abren. Falta un ajuste completo con la base de datos real y en un iPad.
+Comprobado: 2.175 pruebas en verde, el editor en un navegador en español y catalán, y los dos PDF. Sin migración. En la web real, el editor es el del repositorio y los ejemplos abren. La prueba en la web real la ha hecho Rafa; no consta si llegó a enviarlo y aceptarlo como cliente.
 
 Dudas para Claude:
 
