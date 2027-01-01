@@ -8,7 +8,7 @@
 const crypto = require('crypto');
 const { buildEmailLayout, COLORS } = require('./email-layout');
 const MAT = require('./materials');
-const { r2, lineTotal, sumLines } = require('./money');
+const { r2, lineTotal, sumLines, esDescuento } = require('./money');
 
 const TIPOS = ['material', 'mano_obra', 'desplazamiento', 'otro'];
 const UNIDADES = ['ud', 'h', 'm', 'm2', 'servicio'];
@@ -40,24 +40,29 @@ function num(v, min, max) {
 // descarta lo que no tiene concepto y acota cantidades y precios.
 function sanitizePartidas(arr) {
   if (!Array.isArray(arr)) return [];
-  return arr.slice(0, MAX_PARTIDAS).map((p) => {
+  const lineas = arr.filter(p => !esDescuento(p)).slice(0, MAX_PARTIDAS).map((p) => {
     if (!p || typeof p !== 'object') return null;
     if (MAT.isBlock(p)) return MAT.sanitizeBlock(p);
     const concepto = stripTags(p.concepto).slice(0, 120);
     if (!concepto) return null;
-    return {
+    return Object.assign({
       concepto,
       tipo: TIPOS.includes(p.tipo) ? p.tipo : 'otro',
       cantidad: num(p.cantidad, 0, 100000),
       unidad: UNIDADES.includes(p.unidad) ? p.unidad : 'ud',
       precio: num(p.precio, 0, 1000000),
       estimado: p.estimado === true,
-    };
+    }, MAT.costeDe(p));
   }).filter(Boolean);
+  // Nunca baja de 0 €: si se quitan líneas, el descuento se recorta.
+  const d = arr.find(esDescuento);
+  const dto = d ? r2(Math.min(Math.abs(Number(d.precio)) || 0, sumLines(lineas))) : 0;
+  if (dto > 0) lineas.push({ concepto: stripTags(d.concepto).slice(0, 120) || 'Descuento acordado', tipo: 'descuento', cantidad: 1, unidad: 'servicio', precio: -dto, estimado: false });
+  return lineas;
 }
 
 function totals(q) {
-  const base = sumLines((q.partidas || []).map(p => ({ cantidad: num(p.cantidad, 0, 1e5), precio: num(p.precio, 0, 1e6) })));
+  const base = Math.max(0, sumLines((q.partidas || []).map(p => ({ cantidad: num(p.cantidad, 0, 1e5), precio: num(p.precio, esDescuento(p) ? -1e12 : 0, 1e6) }))));
   const ivaPct = IVAS.includes(Number(q.iva)) ? Number(q.iva) : 21;
   const iva = r2(base * ivaPct / 100);
   return { base, iva_pct: ivaPct, iva, total: r2(base + iva) };
@@ -186,6 +191,7 @@ const fmtEur = (n, lang) => new Intl.NumberFormat(lang === 'ca' ? 'ca-ES' : 'es-
 const STR = {
   es: {
     wa: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, soy ${nom}. Te paso el presupuesto: ${total} con IVA. Lo puedes ver y aceptar aquí: ${url}`,
+    waAcordado: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, soy ${nom}. Te paso el presupuesto con el nuevo precio: ${total} con IVA. Lo puedes ver y aceptar aquí: ${url}`,
     waNota: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, soy ${nom}. Te paso la factura proforma del trabajo: ${total} con IVA. La puedes ver aquí: ${url}`,
     notaDefecto: 'Precios de cada línea sin IVA; el total lo incluye. Validez de 30 días. Material y mano de obra según se detalla.',
     accSubject: (c) => `${c || 'Tu cliente'} ha aceptado el presupuesto`,
@@ -201,6 +207,7 @@ const STR = {
   },
   ca: {
     wa: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, sóc ${nom}. Et passo el pressupost: ${total} amb IVA. El pots veure i acceptar aquí: ${url}`,
+    waAcordado: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, sóc ${nom}. Et passo el pressupost amb el nou preu: ${total} amb IVA. El pots veure i acceptar aquí: ${url}`,
     waNota: (cli, nom, total, url) => `Hola${cli ? ' ' + cli : ''}, sóc ${nom}. Et passo la factura proforma de la feina: ${total} amb IVA. La pots veure aquí: ${url}`,
     notaDefecto: 'Preus de cada línia sense IVA; el total l’inclou. Validesa de 30 dies. Material i mà d’obra segons es detalla.',
     accSubject: (c) => `${c || 'El teu client'} ha acceptat el pressupost`,
@@ -220,7 +227,7 @@ function waSendText({ card, quote, url }) {
   const lang = card.idioma === 'ca' ? 'ca' : 'es';
   const first = String(quote.cliente_nombre || '').split(' ')[0];
   const nom = String(card.nombre || '').split(' ')[0] || card.nombre || '';
-  return STR[lang][esNota(quote) ? 'waNota' : 'wa'](first, nom, fmtEur(totals(quote).total, lang), url);
+  return STR[lang][esNota(quote) ? 'waNota' : (quote.partidas || []).some(esDescuento) ? 'waAcordado' : 'wa'](first, nom, fmtEur(totals(quote).total, lang), url);
 }
 
 const escHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

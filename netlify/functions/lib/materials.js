@@ -21,7 +21,7 @@ const UNIDADES_MAT = ['ud', 'm', 'm2', 'kg', 'l'];
 const MAX_DETALLE = 80;
 const TIMEOUT_MS = 25000; // Netlify deja 60 s a las funciones síncronas.
 
-const { round, r2, sumLines } = require('./money');
+const { round, r2, sumLines, esDescuento } = require('./money');
 const { usoDe, rechazada } = require('./ai-limit');
 const strip = s => String(s == null ? '' : s).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 function numOr(v, max, dec, fallback) {
@@ -32,6 +32,10 @@ function numOr(v, max, dec, fallback) {
 
 const importe = it => r2(it.cantidad * it.pvp);
 const suma = detalle => r2((detalle || []).reduce((a, it) => a + importe(it), 0));
+
+// Lo que le cuesta cada unidad al autónomo. Opcional y solo para él: sirve
+// para calcular hasta dónde puede bajar. clientLines() no lo deja salir.
+const costeDe = (p) => { const c = numOr(p.coste, 1e6, 2, null); return c === null ? {} : { coste: c }; };
 
 // Partida con detalle, venga de donde venga: acota y recalcula el precio
 // (nunca se fía del que manda el navegador).
@@ -52,13 +56,13 @@ function sanitizeBlock(p) {
     };
   }).filter(Boolean);
   const m = p.margen || {};
-  return {
+  return Object.assign({
     concepto: strip(p.concepto).slice(0, 120) || 'Materiales',
     tipo: 'material', cantidad: 1, unidad: 'servicio', precio: suma(detalle), estimado: false,
     detalle,
     margen: { modo: m.modo === 'pct' ? 'pct' : 'tarifa', pct: numOr(m.pct, 500, 2, 0) },
     vista: VISTAS.includes(p.vista) ? p.vista : 'agrupado',
-  };
+  }, costeDe(p));
 }
 
 const isBlock = p => !!p && Array.isArray(p.detalle);
@@ -71,8 +75,8 @@ function clientLines(q) {
   if (!blocks.length) return ps.map(clean);
   if (blocks.some(b => b.vista === 'todo')) {
     const ca = q.idioma === 'ca';
-    const base = sumLines(ps);
-    return [{ concepto: `${q.titulo || (ca ? 'Feina' : 'Trabajo')} (${ca ? 'material inclòs' : 'material incluido'})`, tipo: 'otro', cantidad: 1, unidad: 'servicio', precio: base }];
+    const base = sumLines(ps.filter(p => !esDescuento(p)));
+    return [{ concepto: `${q.titulo || (ca ? 'Feina' : 'Trabajo')} (${ca ? 'material inclòs' : 'material incluido'})`, tipo: 'otro', cantidad: 1, unidad: 'servicio', precio: base }].concat(ps.filter(esDescuento).map(clean));
   }
   return ps.flatMap(p => (isBlock(p) && p.vista === 'detallado' && p.detalle.length
     ? p.detalle.filter(d => d.cantidad > 0).map(d => ({ concepto: d.concepto, tipo: 'material', cantidad: d.cantidad, unidad: d.unidad, precio: d.pvp }))
@@ -206,4 +210,4 @@ async function readDelivery({ client, image, idioma }) {
   }
 }
 
-module.exports = { VISTAS, UNIDADES_MAT, SCHEMA, PROMPT, isBlock, sanitizeBlock, clientLines, materialShare, factorDto, lineToItem, parseReading, readDelivery };
+module.exports = { VISTAS, UNIDADES_MAT, SCHEMA, PROMPT, isBlock, sanitizeBlock, costeDe, clientLines, materialShare, factorDto, lineToItem, parseReading, readDelivery };

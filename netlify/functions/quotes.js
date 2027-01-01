@@ -359,8 +359,12 @@ function makeHandler(db, deps = {}) {
         const now = new Date().toISOString();
         // Al reenviar uno caducado, la validez vuelve a contar desde hoy.
         const patch = { sent_at: q.sent_at && !QT.isExpired(q) ? q.sent_at : now, updated_at: now };
-        if (q.estado === 'borrador') patch.estado = 'enviado';
-        const { data, error } = await withQF(f => db.from('quotes').update(patch).eq('id', q.id).eq('card_slug', slug).select(f).single());
+        // Si dijo «ahora no» y se le manda otra vez (con otro precio, por
+        // ejemplo), vuelve a estar pendiente de respuesta.
+        if (['borrador', 'rechazado'].includes(q.estado)) patch.estado = 'enviado';
+        // Mismo estado que se ha leído: si el cliente acepta a la vez, no se pisa.
+        const { data, error } = await withQF(f => db.from('quotes').update(patch).eq('id', q.id).eq('card_slug', slug).eq('estado', q.estado).select(f).maybeSingle());
+        if (!error && !data) return RQ.json(409, { error: lang === 'ca' ? 'El client acaba de respondre. Recarrega la pàgina.' : 'El cliente acaba de responder. Recarga la página.' });
         if (error || !data) return RQ.json(500, { error: 'No se ha podido marcar como enviado' });
         if (q.request_id) {
           await db.from('quote_requests').update({ estado: 'respondida', updated_at: now })
