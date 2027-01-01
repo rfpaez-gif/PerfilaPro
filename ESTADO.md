@@ -8,17 +8,28 @@
 
 Límites de IA, dictado, petición pública y anulados. Hace falta Rafa para:
 
-1. **Medir el coste de las fotos.** No puedo lanzarlo yo: GitHub no me da permiso. En GitHub: Actions → «Dictado (30 frases)» → Run workflow → rama `claude/focused-archimedes-oytjf3` → «fotos». Son 9 llamadas, calculo que menos de 0,02 $.
+1. **Probarlo en el enlace de prueba** de la PR #207, si quiere, y dar el visto bueno después de Claude.
 2. **Al publicar, la migración 061 va antes que el código** en la base real. Sin ella, la IA no funciona y todo sigue a mano.
+
+Coste medido con la IA real el 1 de enero, con albaranes inventados: 7 llamadas, 0,0091 $ en total.
+
+| Uso | Coste | Tiempo |
+|---|---|---|
+| Dictado sin fotos | 0,0003 $ | 5 a 7 s |
+| Albarán de 6 líneas | 0,0007 a 0,0009 $ | 4 a 6 s |
+| Albarán de 40 líneas | 0,0025 a 0,0027 $ | 16 s (se corta a los 25) |
+| Dictado con 4 fotos | 0,0017 $ | 6 s |
+
+Los 4 albaranes se leyeron con todas sus líneas y la suma cuadraba. Son imágenes limpias: falta probar fotos reales. Los 100 usos al mes de una cuenta de pago costarían como mucho unos 0,27 $ con estos albaranes.
 
 | Cambio | Comprobación |
 |---|---|
 | Con Kit, 15 usos al día y 100 al mes; gratis, 15 en total. Dictados y fotos en la misma cuenta | Postgres local: 40 llamadas a la vez, pasan 15 |
 | Topes de 1 €/día, 20 €/mes y 5 €/mes para las gratis | Postgres local: con tope de 1 €, 30 llamadas a la vez de 0,10 € gastan 1,00 €. Si se acaban los 5 €, las de pago siguen |
-| El coste de cada llamada queda guardado. Antes de llamar se reserva el máximo posible | Pruebas automáticas. Con la IA real, sin medir |
+| El coste de cada llamada queda guardado. Antes de llamar se reserva el máximo posible | Pruebas automáticas y 7 llamadas con la IA real en el enlace de prueba |
 | Aviso a Rafa al 70 % y al cortar, una vez por periodo | Pruebas automáticas; correo real, sin enviar |
 | Interruptor y gasto en el panel de administración | Navegador, con respuestas simuladas |
-| «plaza Nueva, 60 euros»: 60 sale como dicho. «Cambiar tres enchufes»: 3 no | Las dos añadidas como pruebas, con 12 variantes. Las 30 frases, sin repetir con la IA real |
+| «plaza Nueva, 60 euros»: 60 sale como dicho. «Cambiar tres enchufes»: 3 no | Las dos añadidas como pruebas, con 12 variantes, y probadas con la IA real. Las 30 frases, sin repetir |
 | 20 peticiones al día por profesional y 50 correos al día en total | Postgres local: 60 a la vez, entran 20. Sin correo, la petición se guarda y se ve en el editor |
 | El anulado muestra su importe tachado y no suma, en pantalla y en Excel | Navegador en español y catalán; el Excel, con pruebas automáticas |
 | Anular no devuelve el gratis | Prueba automática |
