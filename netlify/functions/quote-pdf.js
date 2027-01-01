@@ -1,6 +1,6 @@
 // Kit · Fase 2a · PDF «Propuesta de presupuesto».
 //
-// GET /api/quote-pdf?t=<public_token>            → el cliente (enlace /q/:token)
+// GET /api/quote-pdf?t=<public_token>            → el cliente (enlace /q/:token; con &p=1, vista previa de un borrador)
 // GET /api/quote-pdf?slug=&token=&id=            → el autónomo, desde el editor
 // GET /api/quote-pdf?slug=&token=&id=&doc=factura → factura proforma
 //      (Fase 2b, migración 054): solo el autónomo, solo de un presupuesto
@@ -40,7 +40,8 @@ function makeHandler(db, deps = {}) {
     if (p.t) {
       if (!TOKEN_RE.test(p.t)) return RQ.json(404, { error: 'No encontrado' });
       const { data } = await db.from('quotes').select('*').eq('public_token', p.t).maybeSingle();
-      if (!data || data.estado === 'borrador') return RQ.json(404, { error: 'No encontrado' });
+      // Borrador: solo desde la vista previa del autónomo (p=1), igual que /q/:token.
+      if (!data || (data.estado === 'borrador' && p.p !== '1')) return RQ.json(404, { error: 'No encontrado' });
       quote = data;
       const { data: c } = await db.from('cards').select(CARD_FIELDS).eq('slug', quote.card_slug).maybeSingle();
       if (!c || c.deleted_at) return RQ.json(404, { error: 'No encontrado' });

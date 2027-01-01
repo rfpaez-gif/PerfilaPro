@@ -3,6 +3,7 @@ import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { makeHandler } from '../netlify/functions/quotes.js';
 import { makeHandler as makeRespond } from '../netlify/functions/quote-respond.js';
 import { makeHandler as makePage } from '../netlify/functions/quote-page.js';
+import { makeHandler as makePdf } from '../netlify/functions/quote-pdf.js';
 import { memDb } from './helpers/mem-db.js';
 import { post, get } from './helpers/fake-db.js';
 const QT = require('../netlify/functions/lib/quotes.js');
@@ -91,5 +92,23 @@ describe('límite diario de IA por tarjeta', () => {
     db.rpc = async () => ({ data: null, error: { message: 'boom' } });
     expect((await call({ action: 'materials', foto })).ok).toBe(false);
     expect(readDelivery).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('vista previa de un borrador', () => {
+  it.each(['presupuesto', 'nota'])('%s: el enlace al PDF que enseña la página abre', async (tipo) => {
+    const { db } = setup([quote({ estado: 'borrador', tipo, sent_at: null })]);
+    const page = (await makePage(db)({ ...get({ p: '1' }), path: `/q/${TK}` })).body;
+    expect(page).toContain('Vista previa');
+    expect(page.includes('tendrá el botón')).toBe(tipo === 'presupuesto');
+    const href = page.match(/href="(\/api\/quote-pdf[^"]+)"/)[1].replace(/&amp;/g, '&');
+    const r = await makePdf(db)(get(Object.fromEntries(new URL(href, 'https://x.es').searchParams)));
+    expect(r.statusCode).toBe(200);
+    expect(r.headers['Content-Type']).toBe('application/pdf');
+    expect((await makePdf(db)(get({ t: TK }))).statusCode).toBe(404); // sin vista previa, el borrador no sale
+  });
+  it('enviado: el cliente no ve el aviso', async () => {
+    const { db } = setup([quote()]);
+    expect((await makePage(db)({ ...get({}), path: `/q/${TK}` })).body).not.toContain('Vista previa');
   });
 });

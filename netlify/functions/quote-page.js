@@ -36,6 +36,7 @@ const T = {
     pensado: '¿Lo has pensado mejor? Puedes aceptarlo igualmente.',
     escribir: n => `Escribir a ${n}`,
     mini: n => `Ver la mini web de ${n} →`,
+    previa: 'Vista previa. Así lo verá tu cliente.', previaAcc: 'Cuando se lo envíes, aquí tendrá el botón «Aceptar presupuesto».',
     ejemplo: 'Presupuesto de ejemplo', ejemploCta: 'Haz el tuyo →',
     waDuda: (n, num) => `Hola ${n}, tengo una duda sobre el presupuesto ${num}: `,
     err: 'No se ha podido enviar. Vuelve a probar.',
@@ -59,6 +60,7 @@ const T = {
     pensado: 'Ho has pensat millor? Encara el pots acceptar.',
     escribir: n => `Escriure a ${n}`,
     mini: n => `Veure la miniweb de ${n} →`,
+    previa: 'Vista prèvia. Així ho veurà el teu client.', previaAcc: 'Quan l’hi enviïs, aquí tindrà el botó «Acceptar el pressupost».',
     ejemplo: 'Pressupost d’exemple', ejemploCta: 'Fes el teu →',
     waDuda: (n, num) => `Hola ${n}, tinc un dubte sobre el pressupost ${num}: `,
     err: 'No s’ha pogut enviar. Torna-ho a provar.',
@@ -151,6 +153,8 @@ function renderQuote({ quote, card, lang, preview, example }) {
   const answered = quote.estado === 'aceptado' || quote.estado === 'rechazado';
   const canAccept = !nota && ['enviado', 'visto', 'rechazado'].includes(quote.estado) && !preview && !expired;
   const canReject = !nota && ['enviado', 'visto'].includes(quote.estado) && !preview && !expired;
+  const aviso = preview && !example && ['borrador', 'enviado', 'visto'].includes(quote.estado)
+    ? `<div class="ok" style="background:#F6F8FA;color:#374151">👁 ${esc(S.previa)}${nota ? '' : ' ' + esc(S.previaAcc)}</div>` : '';
   const state = quote.estado === 'anulado' ? `<div class="warn" style="margin-top:16px">${esc(S.anulado(first))}</div>`
     : quote.estado === 'aceptado'
     ? `<div class="ok">✅ ${esc(S.yaAcc(fmtDate(quote.responded_at || quote.updated_at, lang)))}</div>`
@@ -166,7 +170,7 @@ function renderQuote({ quote, card, lang, preview, example }) {
   <div>${lines}</div>
   <div class="tt"><div><span>${S.base}</span><span>${eur(t.base)}</span></div><div><span>${S.iva(t.iva_pct)}</span><span>${eur(t.iva)}</span></div><div class="big"><span>${S.total}</span><span>${eur(t.total)}</span></div></div>
   ${quote.notas ? `<div class="nt"><b>${S.notas}</b>${esc(quote.notas)}</div>` : ''}
-  ${state}
+  ${aviso}${state}
   <div id="done" class="ok" hidden></div>
   <div class="act" id="act">
     ${canAccept ? `<button class="b g" type="button" data-a="ask">${S.aceptar}</button>` : ''}
@@ -177,7 +181,7 @@ function renderQuote({ quote, card, lang, preview, example }) {
   <div class="act" id="reject" hidden><textarea id="nota" maxlength="500" placeholder="${esc(S.notaPh)}"></textarea><button class="b" type="button" data-a="rechazar">${S.enviarNo}</button><button class="b s" type="button" data-a="back">${S.cancelar}</button></div>
   <div id="err" class="warn" hidden>${S.err}</div>
   <div class="act" id="changed" hidden><div class="warn">${S.cambio}</div><button class="b g" type="button" data-a="reload">${S.recargar}</button></div>
-  <a class="pdf" href="/api/quote-pdf?t=${esc(quote.public_token)}" target="_blank" rel="noopener">📄 ${S.pdf}</a>
+  <a class="pdf" href="/api/quote-pdf?t=${esc(quote.public_token)}${preview ? '&amp;p=1' : ''}" target="_blank" rel="noopener">📄 ${S.pdf}</a>
   ${miniHref ? `<a class="mini" href="${esc(miniHref)}" target="_blank" rel="noopener">${esc(S.mini(first))}</a>` : ''}
 </div><p class="pie">${S.pie}</p></div>
 <script>
