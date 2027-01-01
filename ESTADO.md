@@ -8,8 +8,9 @@
 
 Hace falta Rafa para:
 
-1. **Confirmar que ningún club ni empresa cuenta con entrar.** Siguen en la base 6 clubes y 5 empresas. Al publicar, su panel lleva a la portada.
-2. **Dar el visto bueno para publicar**, después de Claude.
+1. **Dar el visto bueno para publicar**, después de Claude.
+
+Rafa confirmó el 1 de enero que ningún club cuenta con entrar.
 
 Apagado: clubes, equipos y su panel, agentes, directorio, planes de tarjeta con sus correos semanales y de renovación, subastas y pruebas internas. Son 47 funciones y 14 páginas. No se borra código ni datos.
 
@@ -22,7 +23,7 @@ Sigue igual: presupuestos, proformas, registro, Kit, mini web, alta, panel del f
 | Páginas vivas | Ninguna enlaza a lo apagado |
 | Perfiles de autónomos | Siguen abriendo aunque caduquen; no dependen del aviso de renovación |
 
-Falta comprobar las redirecciones en un enlace de prueba.
+Comprobado en el enlace de prueba de la PR #208: 39 direcciones apagadas llevan a la portada o responden «no disponible», 21 vivas abren, y un presupuesto se crea, se guarda, sale en PDF y se borra.
 
 ## Límites de IA y dictado: publicados el 1 de enero (PR #207)
 
