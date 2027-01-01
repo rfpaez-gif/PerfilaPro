@@ -88,6 +88,6 @@ function makeHandler(stripe, db) {
   };
 }
 
-exports.handler = makeHandler(defaultStripe, defaultDb);
+exports.handler = require('./lib/carriles').apagado(makeHandler(defaultStripe, defaultDb), { cron: true });
 exports.makeHandler = makeHandler;
 exports.processDueCharges = processDueCharges;

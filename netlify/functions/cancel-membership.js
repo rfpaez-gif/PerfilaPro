@@ -130,6 +130,6 @@ function makeHandler(db, stripe = defaultStripe) {
   };
 }
 
-exports.handler = makeHandler(defaultDb, defaultStripe);
+exports.handler = require('./lib/carriles').apagado(makeHandler(defaultDb, defaultStripe));
 exports.makeHandler = makeHandler;
 exports.EXIT_REASONS = EXIT_REASONS;

@@ -441,7 +441,7 @@ function makeHandler(deps) {
 const defaultDb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 const defaultEmail = new Resend(process.env.RESEND_API_KEY);
 
-exports.handler = makeHandler({ db: defaultDb, emailClient: defaultEmail });
+exports.handler = require('./lib/carriles').apagado(makeHandler({ db: defaultDb, emailClient: defaultEmail }));
 exports.makeHandler = makeHandler;
 exports.buildLeadEmail = buildLeadEmail;
 exports.buildLeadAckEmail = buildLeadAckEmail;

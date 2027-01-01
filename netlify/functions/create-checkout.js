@@ -136,5 +136,5 @@ function makeHandler(stripe) {
   };
 }
 
-exports.handler = makeHandler(defaultStripe);
+exports.handler = require('./lib/carriles').apagado(makeHandler(defaultStripe));
 exports.makeHandler = makeHandler;

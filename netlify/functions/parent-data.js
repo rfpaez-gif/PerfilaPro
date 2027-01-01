@@ -340,6 +340,6 @@ function makeHandler(db) {
   };
 }
 
-exports.handler = makeHandler(defaultDb);
+exports.handler = require('./lib/carriles').apagado(makeHandler(defaultDb));
 exports.makeHandler = makeHandler;
 exports.PARENT_ROLES = PARENT_ROLES;

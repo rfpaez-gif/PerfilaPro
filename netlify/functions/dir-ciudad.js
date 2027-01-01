@@ -98,5 +98,5 @@ ${buildShowcaseCta(siteUrl)}`;
   };
 }
 
-exports.handler = makeHandler({ getDb, getSpecialtyMeta, getCityBySlug, listProfiles, PAGE_SIZE });
+exports.handler = require('./lib/carriles').apagado(makeHandler({ getDb, getSpecialtyMeta, getCityBySlug, listProfiles, PAGE_SIZE }), { pagina: true });
 exports.makeHandler = makeHandler;

@@ -1,8 +1,28 @@
 # Estado de la revisión previa al lanzamiento
 
-Última actualización: 1 de enero de 2027, límites de IA publicados.
+Última actualización: 1 de enero de 2027, límites de IA publicados; apagado de lo que no es presupuestos, en la rama y sin publicar.
 
 > Se actualiza y se sube al cerrar cada punto. Lo que bloquea va arriba. Este repositorio es público: aquí no van claves, datos personales ni detalles de fallos de seguridad sin corregir.
+
+## En la rama, sin publicar: apagar lo que no es presupuestos
+
+Hace falta Rafa para:
+
+1. **Confirmar que ningún club ni empresa cuenta con entrar.** Siguen en la base 6 clubes y 5 empresas. Al publicar, su panel lleva a la portada.
+2. **Dar el visto bueno para publicar**, después de Claude.
+
+Apagado: clubes, equipos y su panel, agentes, directorio, planes de tarjeta con sus correos semanales y de renovación, subastas y pruebas internas. Son 47 funciones y 14 páginas. No se borra código ni datos.
+
+Sigue igual: presupuestos, proformas, registro, Kit, mini web, alta, panel del founder, avisos de Stripe, derechos sobre los datos, copias y purgas.
+
+| Comprobación | Resultado |
+|---|---|
+| Uso real (solo recuentos) | Ninguna suscripción de empresa; la única cuota de un padre, cancelada. Ninguna visita a fichas de clubes o equipos en 90 días. Último acceso a un panel: 9 de septiembre |
+| Las 47 funciones, llamadas una a una | Todas responden apagadas |
+| Páginas vivas | Ninguna enlaza a lo apagado |
+| Perfiles de autónomos | Siguen abriendo aunque caduquen; no dependen del aviso de renovación |
+
+Falta comprobar las redirecciones en un enlace de prueba.
 
 ## Límites de IA y dictado: publicados el 1 de enero (PR #207)
 

@@ -74,6 +74,180 @@
     Strict-Transport-Security = "max-age=31536000; includeSubDomains; preload"
     Permissions-Policy        = "geolocation=(), microphone=(), camera=(), payment=(self)"
 
+# ── Carriles apagados (clubes, equipos, agentes, directorio, experimentos) ──
+# Van los primeros para ganar a las reglas de abajo. 302 y no 301: el
+# navegador no lo recuerda y se puede volver atrás. Para encenderlos: quitar
+# este bloque y poner CARRILES_ANTIGUOS=1 (ver lib/carriles.js).
+[[redirects]]
+  from   = "/panel"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/panel.html"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/agente"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/agente.html"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/agente-login"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/agente-login.html"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/admin-orgs"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/admin-orgs.html"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/directorio"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/directorio/index.html"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/es/clubes"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/es/clubes.html"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/es/onboarding"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/es/onboarding.html"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/cuidadoras"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/cuidadoras.html"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/feedback"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/feedback.html"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/asistente-gbp"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/asistente-gbp.html"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/lab-gemini"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/lab-gemini.html"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/preview-gemini-3"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/preview-gemini-3.html"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/preview-seeds"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/preview-seeds.html"
+  to     = "/es/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/ca/clubs"
+  to     = "/ca/"
+  status = 302
+  force  = true
+
+[[redirects]]
+  from   = "/ca/clubs.html"
+  to     = "/ca/"
+  status = 302
+  force  = true
+
+# ── Fin de los carriles apagados ──
+
 # perfilapro.cat: dominio puerta de entrada para la versión catalana.
 # Cualquier ruta entrante por el .cat se 301 a su equivalente bajo
 # perfilapro.es/ca/* — un único canonical SEO, sin contenido duplicado.

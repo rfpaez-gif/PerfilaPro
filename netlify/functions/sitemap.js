@@ -1,6 +1,7 @@
 'use strict';
 
 const { getDb } = require('./lib/supabase-client');
+const { encendidos } = require('./lib/carriles');
 
 const SITEMAP_PAGE_SIZE = 1000;
 
@@ -25,7 +26,7 @@ exports.handler = async (event) => {
 
   const staticSitemaps = [
     `${siteUrl}/sitemap-static.xml`,
-    `${siteUrl}/sitemap-categorias.xml`,
+    ...(encendidos() ? [`${siteUrl}/sitemap-categorias.xml`] : []), // directorio
   ];
 
   const profileSitemaps = Array.from({ length: profilePages }, (_, i) =>

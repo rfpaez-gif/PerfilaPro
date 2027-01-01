@@ -231,5 +231,5 @@ function makeHandler(deps) {
 
 const defaultDb = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 
-exports.handler = makeHandler({ db: defaultDb });
+exports.handler = require('./lib/carriles').apagado(makeHandler({ db: defaultDb }), { pagina: true });
 exports.makeHandler = makeHandler;

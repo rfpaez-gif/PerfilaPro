@@ -160,7 +160,7 @@ function makeHandler(db, emailClient) {
   };
 }
 
-exports.handler = makeHandler(defaultDb, defaultEmail);
+exports.handler = require('./lib/carriles').apagado(makeHandler(defaultDb, defaultEmail));
 exports.makeHandler = makeHandler;
 exports.buildParentLoginEmail = buildParentLoginEmail;
 exports.PARENT_LOGIN_STRINGS = PARENT_LOGIN_STRINGS;

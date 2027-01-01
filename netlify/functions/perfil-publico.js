@@ -9,6 +9,7 @@
 // Esta asimetría es intencional: no es un bug.
 
 const { getDb } = require('./lib/supabase-client');
+const { encendidos } = require('./lib/carriles');
 const { getPublicProfile, getCategoryByCard, getCityBySlug } = require('./lib/get-profile');
 const { esc, safeJson, labelOf, PROFILE_CSS, htmlPage } = require('./lib/dir-utils');
 
@@ -102,7 +103,8 @@ function makeHandler(deps) {
       ...(cat ? { category: cat.specialty_label } : {}),
     };
 
-    const crumbs = [
+    // Las migas llevan al directorio: sin él, no se pintan.
+    const crumbs = !encendidos() ? null : [
       { label: 'Directorio', url: `${siteUrl}/directorio` },
       ...(cat ? [
         { label: sectorLabel, url: `${siteUrl}/directorio/${cat.sector}` },
@@ -166,8 +168,8 @@ function makeHandler(deps) {
   </a>
 
   <div class="pp-prof-banner">
-    <p>¿Eres profesional? Aparece en el directorio y recibe clientes directamente.</p>
-    <a href="${esc(siteUrl)}/#crear">Crea tu perfil gratis →</a>
+    <p>¿Eres profesional? Haz presupuestos desde el móvil y ten tu mini web.</p>
+    <a href="${esc(siteUrl)}/#alta">Empieza gratis →</a>
   </div>
 </div>`;
 

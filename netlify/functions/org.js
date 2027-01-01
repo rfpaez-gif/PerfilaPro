@@ -155,5 +155,5 @@ function makeHandler(deps) {
   };
 }
 
-exports.handler = makeHandler({ getDb, getOrgBySlug, listCardsByOrg });
+exports.handler = require('./lib/carriles').apagado(makeHandler({ getDb, getOrgBySlug, listCardsByOrg }), { pagina: true });
 exports.makeHandler = makeHandler;

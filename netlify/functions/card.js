@@ -1,4 +1,5 @@
 const { createClient } = require('@supabase/supabase-js');
+const { encendidos } = require('./lib/carriles');
 const { buildQrSvg } = require('./lib/qr-svg.js');
 const { isValidHex, isSafeLogoUrl, getOrgById } = require('./lib/org-utils');
 const { isQuoteActive, cardAcceptsQuotes } = require('./lib/quote-requests');
@@ -426,7 +427,7 @@ exports.handler = async (event) => {
     <a href="/admin-orgs.html" onclick="if(window.opener && !window.opener.closed){window.close();return false}" style="color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px">${T.backToStudio}</a>
   </div>` : ''}
   <div class="pp-card">
-    ${org ? `<a class="pp-card__org-hero" href="/e/${esc(org.slug)}" style="background:${orgAccent || 'var(--color-tinta)'}">
+    ${org ? `<a class="pp-card__org-hero"${encendidos() ? ` href="/e/${esc(org.slug)}"` : ''} style="background:${orgAccent || 'var(--color-tinta)'}">
       ${orgLogo
         ? `<div class="pp-card__org-hero__logo"><img src="${esc(orgLogo)}" alt="${esc(org.name)}" loading="eager" decoding="async"></div>`
         : `<h2 class="pp-card__org-hero__name">${esc(org.name)}</h2>

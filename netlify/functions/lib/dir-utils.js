@@ -1,5 +1,7 @@
 'use strict';
 
+const { encendidos } = require('./carriles');
+
 function esc(str) {
   return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
@@ -281,12 +283,12 @@ function htmlPage({ title, desc, canonical, prevUrl, nextUrl, body, crumbs, site
 <body>
   <header class="pp-site-hd">
     <a href="${esc(siteUrl)}" class="pp-site-hd__logo">Perfila<span class="pp-site-hd__logo-pro">Pro</span></a>
-    ${noPromo ? '' : `<a href="${esc(siteUrl)}/#crear" class="pp-site-hd__cta">Crea tu perfil →</a>`}
+    ${noPromo ? '' : `<a href="${esc(siteUrl)}/#alta" class="pp-site-hd__cta">Crea tu perfil →</a>`}
   </header>
   ${crumbs ? breadcrumb(crumbs) : ''}
   <main>${body}</main>
   <footer class="pp-site-ft">
-    <p>© PerfilaPro${noPromo ? '' : ` &nbsp;·&nbsp; <a href="${esc(siteUrl)}/directorio">Directorio</a>`} &nbsp;·&nbsp; <a href="${esc(siteUrl)}/terminos.html">Términos</a> &nbsp;·&nbsp; <a href="${esc(siteUrl)}/privacidad.html">Privacidad</a></p>
+    <p>© PerfilaPro${noPromo || !encendidos() ? '' : ` &nbsp;·&nbsp; <a href="${esc(siteUrl)}/directorio">Directorio</a>`} &nbsp;·&nbsp; <a href="${esc(siteUrl)}/terminos.html">Términos</a> &nbsp;·&nbsp; <a href="${esc(siteUrl)}/privacidad.html">Privacidad</a></p>
   </footer>
 </body>
 </html>`;

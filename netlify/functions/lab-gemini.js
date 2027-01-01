@@ -93,8 +93,8 @@ function makeHandler(deps) {
   };
 }
 
-exports.handler = makeHandler({
+exports.handler = require('./lib/carriles').apagado(makeHandler({
   fetch: (...args) => fetch(...args),
   getEnv: (k) => process.env[k],
-});
+}));
 exports.makeHandler = makeHandler;

@@ -167,7 +167,7 @@ function makeHandler(db, emailClient = resend, deps = {}) {
   };
 }
 
-exports.handler = makeHandler(supabase);
+exports.handler = require('./lib/carriles').apagado(makeHandler(supabase), { cron: true });
 exports.makeHandler = makeHandler;
 exports.scrapeCoastalSubastas = scrapeCoastalSubastas;
 exports.persist = persist;

@@ -101,5 +101,5 @@ function makeHandler(db, emailClient) {
   };
 }
 
-exports.handler = makeHandler(defaultDb, defaultEmail);
+exports.handler = require('./lib/carriles').apagado(makeHandler(defaultDb, defaultEmail));
 exports.makeHandler = makeHandler;
