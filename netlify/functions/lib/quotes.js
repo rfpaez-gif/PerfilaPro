@@ -13,7 +13,7 @@ const { r2, lineTotal, sumLines } = require('./money');
 const TIPOS = ['material', 'mano_obra', 'desplazamiento', 'otro'];
 const UNIDADES = ['ud', 'h', 'm', 'm2', 'servicio'];
 const IVAS = [21, 10, 4, 0];
-const ESTADOS = ['borrador', 'enviado', 'visto', 'aceptado', 'rechazado'];
+const ESTADOS = ['borrador', 'enviado', 'visto', 'aceptado', 'rechazado', 'anulado'];
 const MAX_PARTIDAS = 40;
 const TIPOS_DOC = ['presupuesto', 'nota'];
 // Conservación. Un presupuesto sin aceptar o un borrador: 365 días. Un trabajo
@@ -91,16 +91,19 @@ const esNota = q => !!q && q.tipo === 'nota';
 // que el cliente ya ha recibido.
 const canInvoice = q => (esNota(q) ? ['enviado', 'visto'].includes(q.estado) : q.estado === 'aceptado');
 // Cerrado a cambios: presupuesto aceptado, o nota con la propuesta de
-// factura ya preparada (los importes tienen que seguir cuadrando).
-const isLocked = q => (esNota(q) ? !!(q.factura && (q.factura.emisor || q.factura.gestoria_at || q.factura.facturada_at)) : q.estado === 'aceptado');
+// factura ya preparada (los importes tienen que seguir cuadrando). Lo anulado,
+// siempre.
+const isLocked = q => q.estado === 'anulado' || (esNota(q) ? !!(q.factura && (q.factura.emisor || q.factura.gestoria_at || q.factura.facturada_at)) : q.estado === 'aceptado');
 
 // Registro de trabajos: qué documentos son un trabajo y en qué punto están.
 //   borrador       factura proforma sin enviar todavía
 //   por_facturar → gestoria → facturada
+//   anulado        trabajo que se anuló: se ve, con su número, y no suma
 // null = no es un trabajo (presupuesto sin aceptar). No hay forma de quitar
 // un trabajo del registro ni de marcarlo como «no declarar»: es a propósito.
 const REGISTRO = ['por_facturar', 'gestoria', 'facturada'];
 function registroEstado(q) {
+  if (q.estado === 'anulado') return esNota(q) || q.estado_previo === 'aceptado' ? 'anulado' : null;
   if (!canInvoice(q)) return esNota(q) ? 'borrador' : null;
   const f = q.factura || {};
   if (f.facturada_at) return 'facturada';
@@ -124,6 +127,10 @@ function validDate(v) {
 }
 // Hoy en España, no en UTC: de madrugada no coinciden.
 const todayMadrid = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+
+// Lo enviado no se borra: se anula y conserva su número. Lo que ya está en la
+// gestoría o facturado, no se puede anular desde aquí.
+const canVoid = q => ['enviado', 'visto', 'aceptado', 'rechazado'].includes(q.estado) && !['gestoria', 'facturada'].includes(registroEstado(q));
 
 // Último día en que vale un presupuesto ('AAAA-MM-DD', hora de España): los
 // días de validez desde que se envió. Ese día, entero, todavía se puede aceptar.
@@ -239,7 +246,7 @@ function buildResponseEmail({ card, quote, accepted, nota, editUrl }) {
 
 module.exports = {
   TIPOS, TIPOS_DOC, UNIDADES, IVAS, ESTADOS, MAX_PARTIDAS, RETENTION_DAYS, WORK_RETENTION_YEARS, STR,
-  esNota, canInvoice, isLocked, REGISTRO, registroEstado, setRegistroEstado, validDate, todayMadrid, validUntil, isExpired, freshExample,
+  esNota, canInvoice, isLocked, REGISTRO, registroEstado, setRegistroEstado, validDate, todayMadrid, validUntil, isExpired, freshExample, canVoid,
   sanitizePartidas, sanitizePatch, totals, lineTotal, clientVersion, clientLines: MAT.clientLines, newPublicToken, nextNumero, publicUrl,
   retentionCutoff, workCutoff, waSendText, buildResponseEmail, fmtEur, r2, escHtml,
 };

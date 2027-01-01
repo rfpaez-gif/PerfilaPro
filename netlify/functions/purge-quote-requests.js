@@ -59,8 +59,10 @@ async function purge(db, { now = new Date() } = {}) {
   const dayCut = QT.retentionCutoff(now), workCut = QT.workCutoff(now);
   const del = () => db.from('quotes').delete().not('card_slug', 'like', 'demo-%').lt('created_at', dayCut);
   const passes = [
-    ['presupuestos sin aceptar', () => del().eq('tipo', 'presupuesto').neq('estado', 'aceptado')],
+    ['presupuestos sin aceptar', () => del().eq('tipo', 'presupuesto').neq('estado', 'aceptado').neq('estado', 'anulado')],
     ['proformas sin enviar', () => del().eq('tipo', 'nota').eq('estado', 'borrador')],
+    ['presupuestos anulados sin aceptar', () => del().eq('tipo', 'presupuesto').eq('estado', 'anulado').neq('estado_previo', 'aceptado')],
+    ['presupuestos aceptados y anulados', () => del().eq('tipo', 'presupuesto').eq('estado', 'anulado').eq('estado_previo', 'aceptado').lt('responded_at', workCut)],
     ['presupuestos aceptados', () => del().eq('tipo', 'presupuesto').eq('estado', 'aceptado').lt('responded_at', workCut)],
     ['proformas enviadas', () => del().eq('tipo', 'nota').neq('estado', 'borrador').lt('fecha_trabajo', workCut)],
   ];
@@ -69,6 +71,9 @@ async function purge(db, { now = new Date() } = {}) {
     if (error) { console.error(`purge-quote-requests: ${what}:`, error.message); errors++; }
     else quotesPurged += (data || []).length;
   }
+  // Contadores de IA: solo hace falta el día en curso.
+  const { error: aiErr } = await db.from('ai_usage').delete().lt('dia', new Date(now.getTime() - 7 * 864e5).toISOString().slice(0, 10));
+  if (aiErr) { console.error('purge-quote-requests: usos de IA:', aiErr.message); errors++; }
   if (gone && gone.length) {
     const { data: goneQ, error: goneQErr } = await db.from('quotes').delete().in('card_slug', gone.map(c => c.slug)).select('id');
     if (goneQErr) { console.error('purge-quote-requests: presupuestos de bajas:', goneQErr.message); errors++; }

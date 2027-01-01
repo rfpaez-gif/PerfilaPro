@@ -1,10 +1,11 @@
 name: CI
 
 # Gate de calidad de PerfilaPro. Corre la suite completa de Vitest en cada PR
-# y en cada push a main. El deploy de Netlify ya NO ejecuta los tests (solo
-# publica), así que esta es la red de seguridad: si la suite falla, el check
-# queda en rojo y se puede bloquear el merge (Settings → Branches → require
-# status checks).
+# y en cada push a main. Solo si pasa, `publicar` lleva ese commit a la rama
+# `produccion`, que es la que publica Netlify (Project configuration → Build &
+# deploy → Branches → Production branch). Así, con las pruebas en rojo no se
+# publica nada, también con el repositorio privado y el plan gratuito de
+# GitHub, donde no se puede bloquear el merge.
 
 on:
   push:
@@ -22,3 +23,20 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+
+  publicar:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: publicar
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Llevar a producción lo que ha pasado las pruebas
+        run: |
+          # Si ya hay algo más nuevo publicado, no se vuelve atrás.
+          if git merge-base --is-ancestor HEAD origin/produccion 2>/dev/null; then echo 'Ya está publicado.'; exit 0; fi
+          git push origin HEAD:refs/heads/produccion

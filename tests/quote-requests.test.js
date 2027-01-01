@@ -116,7 +116,7 @@ describe('purge-quote-requests', () => {
       'quotes.delete': (q) => ({ data: q.filters.some(f => f[0] === 'lt') ? [{ id: 'q-viejo' }] : [{ id: 'q-baja' }], error: null }),
     });
     const r = await purge(db, { now: new Date('2026-11-28T00:00:00Z') });
-    expect(r).toEqual({ purged: 2, quotes_purged: 5, errors: 0 });
+    expect(r).toEqual({ purged: 2, quotes_purged: 7, errors: 0 });
     const qDels = log.filter(q => q.table === 'quotes' && q.op === 'delete');
     expect(qDels[0].filters).toContainEqual(['lt', 'created_at', '2025-11-28T00:00:00.000Z']);
     expect(qDels.at(-1).filters).toContainEqual(['in', 'card_slug', ['baja']]);

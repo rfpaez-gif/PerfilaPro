@@ -66,11 +66,12 @@ describe('caducidad', () => {
 });
 
 describe('borrar', () => {
-  it('uno aceptado no; uno sin aceptar sí', async () => {
-    const { t, h } = setup({}, [quote({ estado: 'aceptado' }), quote({ id: 'q2', numero: 'P-2026-0002' })]);
+  it('solo un borrador; lo enviado o aceptado se anula', async () => {
+    const { t, h } = setup({}, [quote({ estado: 'aceptado' }), quote({ id: 'q2', numero: 'P-2026-0002', estado: 'borrador' }), quote({ id: 'q3', numero: 'P-2026-0003' })]);
+    expect((await call(h, { action: 'delete', id: 'q3' })).status).toBe(409);
     expect((await call(h, { action: 'delete', id: 'q' })).status).toBe(409);
     expect((await call(h, { action: 'delete', id: 'q2' })).status).toBe(200);
-    expect(t.quotes.map(q => q.id)).toEqual(['q']);
+    expect(t.quotes.map(q => q.id)).toEqual(['q', 'q3']);
   });
   it('si el cliente acepta justo mientras se borra, no se borra', async () => {
     const { t, db } = setup({}, [quote()]);

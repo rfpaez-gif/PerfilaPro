@@ -141,6 +141,7 @@ Both endpoints reuse the same `edit_token` mechanism as `edit-card` (32-byte hex
 |---|---|---|
 | `remind-expiry` | Daily at 09:00 | Sends expiry reminder emails at 30, 15, and 7 days before expiry. Marks `reminder_X_sent` to prevent duplicates. Skips the founder's cards (`FOUNDER_REPORT_EMAIL`, via `lib/founder.isFounderEmail`) without marking the flag. |
 | `weekly-stats` | Mondays at 09:00 | Sends Pro-plan cards a visit count summary (7-day + 30-day). Adaptive message based on traffic volume. Skips the founder's cards (`FOUNDER_REPORT_EMAIL`) — they're covered by `founder-cards-report` and were eating the Resend daily quota. |
+| `backup-db` | Daily at 02:20 | Copia de toda la base, cifrada con `BACKUP_PASSPHRASE`, en Netlify Blobs (30 días). Ver «Copias y entorno de pruebas». |
 | `purge-quote-requests` | Daily at 03:30 | Kit · borra las `quote_requests` (y sus fotos del bucket `QuoteRequests`) con más de 60 días, los presupuestos sin aceptar y borradores con más de 365, los trabajos del registro al acabar el quinto año siguiente, y los de cuentas soft-deleted. No toca los `demo-*`. |
 | `founder-cards-report` | Day 1 of each month at 07:10 | Email al founder (`FOUNDER_REPORT_EMAIL`, uno o varios separados por coma; sin ella no hace nada) con las tarjetas que tienen su email —las de prueba—: plan, estado, Kit, fecha de alta y visitas (total y última), de menos a más visitas. Las visitas incluyen las del propio founder. No borra nada. La lista de emails vive en `lib/founder.js` (`founderEmails`/`isFounderEmail`); los emails que el usuario pide (alta, edición, kit, factura, presupuestos) no la miran. |
 | `charge-due-enrollment-concepts` | Daily at 06:00 | CANTERA · cobra los `enrollment_charges` `scheduled` vencidos con mandato guardado (PaymentIntent off-session en la cuenta Connect del club, con application_fee). Idempotente por `idempotencyKey` por cargo. Gateado por `CANTERA_VERTICAL_ACTIVE`. |
@@ -179,7 +180,9 @@ Segunda pieza del Kit: el autónomo **responde** a una petición (Fase 1) con un
 
 - **Flujo**: en `/editar#peticiones` cada petición tiene «✨ Preparar presupuesto» → `/{es,ca}/presupuestos?slug=&token=&peticion=<id>` crea el borrador (copia nombre/teléfono/dirección del cliente y, con IA, propone las líneas a partir de sus fotos y su texto) → el autónomo corrige (cada número se toca y se cambia; los precios de la IA salen en naranja «≈ orientativo» hasta que los toca) → «Enviar por WhatsApp» lo marca `enviado`, pone la petición en `respondida` y abre `wa.me/<cliente>` con el total y el enlace `/q/<public_token>`. Si ya hay presupuesto para esa petición, el botón pasa a «Ver presupuesto · estado». `/{es,ca}/presupuestos` sin `id` lista todos y permite crear uno en blanco (encargos por teléfono).
 - **Cliente** (`/q/:token` → `quote-page.js`, HTML server-side, noindex, `private, no-store`): ve líneas, IVA, total y condiciones, descarga el PDF y responde «Aceptar» (con confirmación), «Tengo una duda» (WhatsApp al autónomo) o «Ahora no» (nota opcional). La primera visita pasa `enviado → visto`. Borradores: 404 salvo `?p=1` (vista previa del autónomo, sin botones). Respuesta: `quote-respond.js` (aceptar desde enviado/visto/rechazado; rechazar desde enviado/visto) + email al autónomo con enlace a su editor (`ensureEditToken` si el token había caducado).
-- **IA** (`lib/quote-ai.js`): Claude Haiku 5.5 (`QUOTE_AI_MODEL` para cambiarlo) con salida estructurada (`output_config.format` JSON schema: `titulo`, `partidas[]`, `dudas[]`) y `effort:'low'`; las fotos se descargan del bucket privado y van como imágenes base64. Timeout 7,5 s y sin reintentos (Netlify corta a los 10 s): si no hay clave, tarda, se niega o devuelve basura, el presupuesto se crea vacío y el editor lo dice. Todas las líneas de la IA llevan `estimado:true`; el envío avisa si quedan sin revisar. Rate limit 15 borradores IA / 10 min / IP. Las «dudas» se muestran al autónomo como preguntas para el cliente.
+- **IA** (`lib/quote-ai.js`): Claude Haiku 5.5 (`QUOTE_AI_MODEL` para cambiarlo) con salida estructurada (`output_config.format` JSON schema: `titulo`, `partidas[]`, `dudas[]`) y `effort:'low'`; las fotos se descargan del bucket privado y van como imágenes base64. Sin reintentos: si no hay clave, tarda, se niega o devuelve basura, el presupuesto se crea vacío y el editor lo dice. Todas las líneas de la IA llevan `estimado:true`; el envío avisa si quedan sin revisar. Rate limit 15 borradores IA / 10 min / IP. Las «dudas» se muestran al autónomo como preguntas para el cliente.
+- **Dos orígenes** (`origen` en `draftFromRequest`): `cliente` (petición: la IA propone, todo `estimado`) y `dictado` (lo cuenta el autónomo: sus precios y cantidades tal cual). En el dictado, `lib/dictado.js` comprueba sin IA que cada precio esté en el texto, en cifra o en letra; si no está, sale `estimado` aunque la IA diga que se ha dicho. También coge el IVA, el nombre, el teléfono y la dirección solo si se dicen. Timeout 25 s. Las 30 frases del protocolo: `ANTHROPIC_API_KEY=… node scripts/probar-dictado.js`.
+- **Límite diario de IA** (`lib/ai-limit.js`, RPC `ai_use`, tabla `ai_usage`): 20 borradores y 40 fotos por tarjeta y día. Si la base no responde, no se llama a la IA.
 - **Endpoints**: `quotes.js` (auth slug + `edit_token`; acciones `list`, `get`, `create {request_id?, ai?}`, `update {id, patch}` — no en aceptados, 409 —, `sent`, `delete`), `quote-pdf.js` (`?t=` cliente, solo no-borradores; `?slug&token&id` autónomo), `quote-page.js`, `quote-respond.js`. Lógica pura en `lib/quotes.js` (`sanitizePartidas`, `sanitizePatch`, `totals`, `nextNumero` P-AAAA-NNNN por autónomo — no es serie fiscal —, `waSendText`, `buildResponseEmail`) y PDF en `lib/quote-pdf.js` (A4, «Propuesta de presupuesto · no es una factura»; las marcas de estimado no salen al cliente).
 - **Migración 052**: tabla `quotes` (`card_slug` FK CASCADE, `request_id` FK SET NULL, `numero` único por card, `public_token` 48 hex único, `partidas` jsonb, `iva` ∈ 0/4/10/21, `estado` `borrador|enviado|visto|aceptado|rechazado`, `ia` jsonb con modelo y dudas, `sent_at/viewed_at/responded_at/respuesta_nota`), RLS on + REVOKE.
 - **RGPD**: el autónomo es responsable y PerfilaPro encargado; Anthropic figura como subencargado en `privacidad.html` (es/ca) solo para el borrador. `purge-quote-requests` borra también los presupuestos caducados (ver «Registro de trabajos») y los de cuentas dadas de baja. `export-data` incluye `presupuestos`. `quote-requests` GET añade `quote_id`/`quote_estado` por petición.
@@ -194,7 +197,8 @@ Segunda pieza del Kit: el autónomo **responde** a una petición (Fase 1) con un
 - **El cliente acepta lo que ha visto**: `/q/:token` lleva `QT.clientVersion(quote)` y `quote-respond` devuelve 409 `{changed:true}` si ya no coincide. El UPDATE exige además el mismo `updated_at`, y `quotes` `update` no toca un presupuesto recién aceptado.
 
 - **Caducidad** (`QT.validUntil`/`isExpired`): `validez_dias` desde `sent_at`, hasta el final de ese día en España. Caducado no se acepta (409 `{expired:true}`); al reenviarlo o copiar el enlace, `sent` pone `sent_at` a hoy y la validez vuelve a contar. Los `demo-*` llevan siempre la fecha de hoy (`freshExample`).
-- **Un presupuesto aceptado no se borra** (409). Sí se borra al eliminar la cuenta o al acabar el plazo de conservación.
+- **Lo enviado no se borra: se anula** (migración 059). `delete` solo admite borradores; `void {id, desde}` pone `estado='anulado'` con `estado_previo` y `anulado_at`, conserva el número y no se deshace. Lo que está en la gestoría o facturado no se anula (`QT.canVoid`). En el registro sigue a la vista con importe 0. Al eliminar la cuenta o acabar el plazo sí se borra.
+- **Una petición, un presupuesto vivo**: índice único `quotes_request_unico_idx`. `insertQuote` lo distingue del choque de número: devuelve el que ya existe y el gratis reservado.
 - **Cuota y número, a prueba de altas simultáneas**: el hueco gratis se reserva antes de insertar, con un UPDATE condicionado a `kit_free_used`, y se devuelve si no se llega a guardar; si otro presupuesto se lleva el número, se pide el siguiente.
 - **Texto en los PDF** (`lib/pdf-text.js`): los emojis se quitan y, si hay letras que Helvetica no tiene (Ł, ș, cirílico), el documento usa Inter. Cualquier PDF nuevo del Kit debe pasar sus datos por `cleanForPdf`.
 
@@ -202,7 +206,7 @@ Segunda pieza del Kit: el autónomo **responde** a una petición (Fase 1) con un
 
 La web enseña dos cosas: **Presupuesto** y **Factura** (decisión del 30/12). «Factura» es solo el nombre del botón: el documento se titula siempre «Factura proforma», porque PerfilaPro no emite facturas. En código y BD se llama `nota` (nombre anterior, «nota de trabajo»). Es hermana del presupuesto para trabajos **ya hechos**: mismas líneas, IVA, total, editor, PDF y enlace `/q/:token`, pero sin validez ni aceptación. **No es una factura** y lo dice en la página y en el PDF. Vive en `quotes` con `tipo='nota'` (default `'presupuesto'`) y `fecha_trabajo` (hoy en España al crearla, editable). Numeración propia `PF-AAAA-NNNN` (nunca `F-`: parecería una serie fiscal).
 
-- **Reglas en `lib/quotes.js`**: `esNota`, `canInvoice` (presupuesto aceptado, o nota enviada/vista) e `isLocked` (presupuesto aceptado, o nota con factura proforma preparada). El editor repite las tres en el navegador: si cambias una, cambia las dos.
+- **Reglas en `lib/quotes.js`** (`tests/quotes-parity.test.js` las compara con las del editor): `esNota`, `canInvoice` (presupuesto aceptado, o nota enviada/vista) e `isLocked` (presupuesto aceptado, o nota con factura proforma preparada). El editor repite las tres en el navegador: si cambias una, cambia las dos.
 - **Crear**: `quotes` `create {tipo:'nota', …}`; con `request_id` siempre sale presupuesto. La IA recibe `tipo` y describe el trabajo como terminado, respeta los precios que diga el autónomo y no propone dudas.
 - **Cliente**: `quote-page` sin «Aceptar» ni «Ahora no»; `quote-respond` devuelve 409.
 - **Cuota**: comparte `kit_free_used` con los presupuestos: **5 gratis en total**.
@@ -793,6 +797,7 @@ B2B_LEAD_INBOX        # email que recibe los leads del form /es/empresas y /ca/e
 LAUNCH_PROMO_ACTIVE   # "1" activa la promo de lanzamiento 100% bonificada
 QUOTE_REQUESTS_ACTIVE # "1" activa «Pedir presupuesto con fotos» en /c/:slug (Kit · Fase 1) y los presupuestos (Fase 2a)
 ANTHROPIC_API_KEY     # Kit · Fase 2a · borrador de presupuesto con IA. Vacío = presupuestos a mano.
+BACKUP_PASSPHRASE     # frase de la copia diaria (20 caracteres o más). Sin ella no hay copia; si se pierde, no se abren
 QUOTE_AI_MODEL        # opcional, por defecto claude-haiku-5-5
 STRIPE_PRICE_KIT_MONTHLY   # Kit del Autónomo · 8 €/mes IVA incl. (Price recurrente)
 STRIPE_PRICE_KIT_QUARTERLY # Kit del Autónomo · 20 €/3 meses IVA incl.
@@ -842,6 +847,7 @@ QUIPU_ENV             # Sprint 3 — sandbox | production
 | `/api/quotes` | `quotes` (Kit · Fase 2a, autónomo) |
 | `/api/quote-pdf` | `quote-pdf` (Kit · Fase 2a; `doc=factura` → factura proforma, Fase 2b) |
 | `/api/quote-registry` | `quote-registry` (Kit · registro de trabajos en Excel) |
+| `/api/backup-download` | `backup-download` (founder, contraseña + TOTP) |
 | `/api/quote-respond` | `quote-respond` (Kit · Fase 2a, cliente) |
 | `/q/:token` | `quote-page` (Kit · Fase 2a, cliente) |
 | `/{es,ca}/presupuestos` | (static) editor de presupuestos del autónomo |
@@ -922,6 +928,13 @@ PerfilaPro sirve dos idiomas: español (default) y catalán. Estructura:
 `cards.ocupacion_code` (text, nullable) preserva el código si el alta usó el catálogo. El nombre canónico SEPE se persiste en `cards.specialty_custom` para que la tarjeta y la página pública muestren el oficio real (ej. "Mecánicos de Motor de Aviación").
 
 `/api/ocupaciones-search?q=fonta&limit=10` (función `ocupaciones-search.js`) hace ILIKE doble pase (starts-with + contains) y devuelve top N. Cache CDN 5 min, rate limit 60 req / 10 min por IP.
+
+### Copias y entorno de pruebas
+
+- **Copia**: `backup-db` pide `backup_export()` (migración 060: estructura y filas en una sola lectura), comprueba los recuentos, cifra (`lib/backup.js`, AES-256-GCM) y relee lo guardado. Se descarga en `admin.html` y se convierte en SQL con `scripts/restaurar-copia.js`, para una base Supabase vacía. No incluye fotos ni variables de Netlify. Las copias nunca van a GitHub.
+- **Base de pruebas**: proyecto de Supabase aparte. `supabase/schema.sql` es la estructura hasta la 058; encima van las migraciones 059 en adelante.
+- **Seguros** (`lib/entorno.js`): los deploys de prueba ejecutan `scripts/comprobar-entorno.js`, que los para si `SUPABASE_URL` o su clave son las de producción o si Stripe es live. `tests/setup.js` corta cualquier llamada a la base real.
+- **Publicar**: `ci.yml` lleva a la rama `produccion` cada commit de `main` que pasa las pruebas. Bloquea desde que Netlify tenga `produccion` como rama de producción.
 
 ### Testing conventions
 

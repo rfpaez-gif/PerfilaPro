@@ -26,7 +26,7 @@ const T = {
     concepto: 'Concepto', cant: 'Cant.', precio: 'Precio (sin IVA)', importe: 'Importe',
     base: 'Base imponible', iva: (p) => `IVA (${p} %)`, total: 'TOTAL', notas: 'Condiciones',
     pie: 'Propuesta de presupuesto. No es una factura. Precios en euros.',
-    qr: 'Mi mini web',
+    qr: 'Mi mini web', anulado: 'ANULADO',
     units: { ud: 'ud', h: 'h', m: 'm', m2: 'm²', servicio: '' },
     fTitle: 'FACTURA PROFORMA', fSub: 'Sin validez fiscal · Borrador para tu programa de facturación o tu gestoría',
     emisor: 'Emisor', cliente: 'Cliente', nif: 'NIF',
@@ -41,7 +41,7 @@ const T = {
     concepto: 'Concepte', cant: 'Quant.', precio: 'Preu (sense IVA)', importe: 'Import',
     base: 'Base imposable', iva: (p) => `IVA (${p} %)`, total: 'TOTAL', notas: 'Condicions',
     pie: 'Proposta de pressupost. No és una factura. Preus en euros.',
-    qr: 'La meva miniweb',
+    qr: 'La meva miniweb', anulado: 'ANUL·LAT',
     units: { ud: 'u', h: 'h', m: 'm', m2: 'm²', servicio: '' },
     fTitle: 'FACTURA PROFORMA', fSub: 'Sense validesa fiscal · Esborrany per al teu programa de facturació o la teva gestoria',
     emisor: 'Emissor', cliente: 'Client', nif: 'NIF',
@@ -116,6 +116,7 @@ async function miniWebQr(card, siteUrl) {
 
 async function buildQuotePDF({ quote: q0, card: c0, siteUrl = process.env.SITE_URL || 'https://perfilapro.es', fontsDir = FONTS_DIR }) {
   const { clean: { quote, card }, needsInter } = cleanForPdf({ quote: q0, card: c0 }, fontsDir);
+  const anulado = quote.estado === 'anulado';
   const qr = await miniWebQr(card, siteUrl);
   return new Promise((resolve, reject) => {
     const lang = quote.idioma === 'ca' ? 'ca' : 'es';
@@ -149,7 +150,7 @@ async function buildQuotePDF({ quote: q0, card: c0, siteUrl = process.env.SITE_U
     const sp = (compact, roomy) => compact + (roomy - compact) * k;
     const QR = 74;
     const HW = qr ? W - QR - 16 : W;
-    doc.font('Texto-Bold').fontSize(15).fillColor(ACCENT).text(S.title, L, TOP - 4, { characterSpacing: 1.2, width: HW });
+    doc.font('Texto-Bold').fontSize(15).fillColor(ACCENT).text(anulado ? `${S.title} · ${S.anulado}` : S.title, L, TOP - 4, { characterSpacing: 1.2, width: HW });
     if (qr) {
       const miniUrl = `${siteUrl}/c/${card.slug}`;
       doc.image(qr, L + W - QR, TOP - 6, { width: QR, link: miniUrl });

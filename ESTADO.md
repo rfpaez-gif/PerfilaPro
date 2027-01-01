@@ -1,15 +1,15 @@
 # Estado de la revisión previa al lanzamiento
 
-Última actualización: 1 de enero de 2027, al cerrar la fase 1.
+Última actualización: 1 de enero de 2027, con las decisiones de Rafa aplicadas en la rama.
 
 > Se actualiza al cerrar cada fase. Este repositorio es público: aquí no van claves, datos personales ni detalles de fallos de seguridad sin corregir.
 
 | Fase | Contenido | Estado |
 |---|---|---|
 | Previa | Permisos de la base de datos, foto de perfil e importes | Publicada (PR #205) |
-| 1 | Presupuestos: caducidad, borrado, altas a la vez y PDF | En la rama `claude/focused-archimedes-oytjf3`, sin publicar |
-| 2 | Enlaces de edición y copias de seguridad | Sin empezar |
-| 3 | Pruebas obligatorias en GitHub, precios dictados a la IA y facturas del Kit | Sin empezar |
+| 1 | Presupuestos: caducidad, anulación, altas a la vez y PDF | En la rama, sin publicar: falta la prueba de Rafa en el móvil |
+| 2 | Enlaces de edición, copia diaria y entorno de pruebas | Enlaces renovados en producción. El resto, en la rama |
+| 3 | Dictado, límite de IA y publicación solo con pruebas en verde | En la rama. Falta probar las 30 frases con la IA real |
 
 ## Qué se ha hecho y cómo se ha comprobado
 
@@ -28,46 +28,56 @@
 | Cambio | Comprobación |
 |---|---|
 | Un presupuesto caducado no se acepta; al reenviarlo, la validez cuenta de nuevo | Pruebas automáticas (con hora de España y cambio de hora) y móvil simulado |
-| Un presupuesto aceptado no se borra | Pruebas automáticas, también si el cliente acepta a la vez, y móvil simulado |
+| Lo enviado no se borra: se anula y conserva su número. Solo se borran los borradores (migración 059) | Pruebas en todos los estados y móvil simulado en español y catalán: editor, página del cliente, registro y PDF |
+| Una petición tiene un solo presupuesto vivo (migración 059) | Tres aperturas a la vez: un presupuesto y un solo gratis gastado. Índice probado en Postgres |
+| `esNota`, `canInvoice` e `isLocked` dicen lo mismo en navegador y servidor | 144 combinaciones por idioma |
 | El límite de 5 gratis aguanta varias altas a la vez | Cinco a la vez con 4 gastados: se crea uno |
 | Los números no chocan | Cinco a la vez: cinco números distintos |
 | Los PDF salen sin símbolos raros | Pruebas automáticas, revisión visual y prueba con el código empaquetado |
 
-Suite completa: 2.039 pruebas en verde. Las altas a la vez se han probado con una base de datos en memoria, no con la real.
+### Fases 2 y 3 (en la rama, salvo lo indicado)
+
+| Cambio | Comprobación |
+|---|---|
+| Enlaces de edición renovados, **ya en producción** | 25 de 25 cambiados, todos distintos. Los de tutores de Cantera no estaban afectados |
+| Copia diaria cifrada en Netlify, 30 días (migración 060). Aviso por correo si falla | Restaurada en un Postgres local con la estructura real y datos inventados: 36 tablas y 4.204 filas iguales. Con la frase equivocada no se abre |
+| El dictado del autónomo va aparte de lo que pide el cliente. Un precio solo sale como dicho si está en el texto | Pruebas con respuestas escritas a mano. **Las 30 frases con la IA real están sin probar** |
+| Límite diario de IA por tarjeta: 20 borradores y 40 fotos, guardado en la base | Postgres: 20 llamadas a la vez con límite 5, pasan 5 |
+| Base de pruebas separada, con datos inventados y sin las tablas de clubes | Creada en Supabase |
+| Un enlace de prueba no se publica si usa la base o el Stripe reales; las pruebas automáticas no pueden llamar a la base real | Pruebas automáticas |
+| GitHub lleva a la rama `produccion` solo lo que pasa las pruebas | Se verá funcionar en la primera publicación |
+
+Suite completa: 2.115 pruebas en verde.
 
 ## Qué ha fallado
 
 - Al probar la fase previa en el móvil simulado, el aviso «No se ha enviado» quedaba fuera de la pantalla. Corregido: sale junto al botón.
 - En la fase 1 fallaron cinco pruebas que ya existían. Dos usaban una base simulada que no devolvía la fila guardada y las demás, un presupuesto con fecha de noviembre, ya caducado. Se actualizaron esos datos de prueba, no lo que las pruebas exigen.
-- No queda ningún fallo conocido de la fase 1 sin corregir.
+- Con una pestaña antigua abierta se podía anular un trabajo que el cliente acababa de aceptar, sin saberlo. Corregido: pide recargar.
+- Seis pruebas que ya existían fallaron con los cambios. Una era un error de verdad (compatibilidad si falta la migración 056) y está corregido. Las otras cinco comprobaban reglas que han cambiado: borrar, los textos de la IA y las consultas.
 
 ## Qué queda pendiente
 
-- Publicar la fase 1.
-- Prueba de Rafa en producción con su móvil: cambiar la foto, enviar un presupuesto y aceptarlo.
-- Sin probar en producción: entrar, crear y enviar un presupuesto; bajas y traspasos de Cantera.
-- Renovar los enlaces de edición.
-- Copias de seguridad de la base de datos.
-- Hacer obligatorias las pruebas de GitHub antes de publicar.
-- Que la IA respete los precios que dicta el autónomo en los presupuestos.
+- Variables de prueba en Netlify, para que se publique el enlace de prueba.
+- Prueba de Rafa en el móvil y, después, publicar: primero las migraciones 059 y 060 y luego el código.
+- Las 30 frases con la IA real: `scripts/probar-dictado.js`, o solas en GitHub en cuanto haya clave. A las frases que no nombraban un trabajo (7, 8, 12, 13, 15 a 18 y 26 a 28) se les ha añadido uno.
+- Primera copia real y prueba de restaurarla. La copia no incluye las fotos.
+- Webhook de Stripe en modo test para el entorno de pruebas.
+- Bajas y traspasos de Cantera, sin probar en producción.
 - Numeración de las facturas del Kit cuando coinciden dos cobros.
 - Probar «Materiales con foto» con albaranes reales.
 
 ## Decisiones que necesita tomar Rafa
 
-1. ¿Se publica la fase 1?
-2. ¿Se renuevan los enlaces de edición? Los ya enviados dejarán de abrir.
-3. ¿Copias de seguridad contratando un plan de Supabase o con una copia propia programada?
-4. ¿Las pruebas de GitHub bloquean la publicación si fallan?
-5. ¿Debe haber líneas de descuento? Hoy no se admiten importes negativos.
-6. ¿Se puede borrar una factura proforma ya enviada? Hoy sí, mientras no se pase a la gestoría.
-7. Consultar con un gestor, antes del primer cobro del Kit, qué exige Hacienda para esas facturas, y si el límite del 40 % de materiales con IVA del 10 % se mide sobre lo cobrado.
+Tomadas: publicar tras su prueba, enlaces renovados, copia propia, pruebas que bloquean, descuentos más adelante y anular en vez de borrar.
+
+1. Cambiar en Netlify la rama de producción a `produccion`, después de la primera publicación. Desde ese momento, las pruebas bloquean.
+2. Poner el repositorio en privado. Con el plan gratuito se puede, y el bloqueo funciona igual porque no depende del plan de GitHub.
+3. Crear la frase de las copias y guardarla fuera de Netlify. Si se pierde, las copias no se abren.
+4. Poner un tope de gasto en Anthropic.
+5. Consultar con un gestor, antes del primer cobro del Kit, qué exige Hacienda para esas facturas, y si el límite del 40 % de materiales con IVA del 10 % se mide sobre lo cobrado.
 
 ## Dudas para Claude
 
-Preguntas técnicas abiertas, para la siguiente sesión o para quien revise el código:
-
-1. Dos aperturas a la vez de la misma petición pueden crear dos presupuestos. ¿Conviene un índice único en `quotes.request_id`? Hoy no hay duplicados en producción.
-2. Si se borra el último presupuesto sin aceptar, su número se reutiliza. ¿Puede confundir a un cliente que ya lo recibió?
-3. El límite de llamadas por IP vive en la memoria de cada función. ¿Basta para el lanzamiento o hace falta uno compartido?
-4. El editor repite en el navegador reglas del servidor. Los importes se comparan en una prueba; ¿se hace lo mismo con `esNota`, `canInvoice` e `isLocked`?
+1. Un presupuesto anulado sale en el registro con total 0. ¿Es mejor enseñar el importe original tachado?
+2. Anular no devuelve el presupuesto gratis. ¿Debe devolverlo si el cliente no llegó a abrirlo?

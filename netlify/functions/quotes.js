@@ -15,7 +15,8 @@
 //   update   {id, patch}          → guarda cambios (no en aceptados ni en
 //                                    notas con factura proforma)
 //   sent     {id}                 → lo marca enviado y la petición, respondida
-//   delete   {id}                 → nunca un presupuesto aceptado
+//   delete   {id}                 → solo borradores
+//   void     {id, desde}          → anula uno enviado; conserva su número
 //   invoice  {id, fiscal, factura} → factura proforma de un presupuesto
 //                                    aceptado o una nota enviada (Fase 2b, migración 054): guarda
 //                                    los datos fiscales y el PDF sale de
@@ -42,6 +43,7 @@ const QT = require('./lib/quotes');
 const AI = require('./lib/quote-ai');
 const KIT = require('./lib/kit');
 const IP = require('./lib/invoice-proposal');
+const LIM = require('./lib/ai-limit');
 const REG = require('./lib/registry');
 const MAT = require('./lib/materials');
 const { normalizeSpanishPhone } = require('./lib/phone-utils');
@@ -55,7 +57,9 @@ const CARD_FIELDS_LEGACY = 'slug, nombre, tagline, specialty_custom, zona, idiom
 const QUOTE_FIELDS_052 = 'id, card_slug, request_id, numero, public_token, cliente_nombre, cliente_telefono, cliente_direccion, titulo, partidas, iva, notas, validez_dias, estado, ia, idioma, sent_at, viewed_at, responded_at, respuesta_nota, created_at, updated_at';
 const QUOTE_FIELDS_054 = QUOTE_FIELDS_052 + ', factura';
 const QUOTE_FIELDS = QUOTE_FIELDS_054 + ', tipo, fecha_trabajo';
-const NO_056 = /tipo|fecha_trabajo/;
+const QUOTE_FIELDS_059 = QUOTE_FIELDS + ', anulado_at, estado_previo';
+const NO_059 = /anulado_at|estado_previo/;
+const NO_056 = /\btipo|fecha_trabajo/;
 
 function shapeAt(siteUrl, q, card) {
   const url = QT.publicUrl(siteUrl, q.public_token);
@@ -66,6 +70,7 @@ function shapeAt(siteUrl, q, card) {
     public_url: url,
     caducado: QT.isExpired(q),
     valido_hasta: QT.validUntil(q),
+    anulable: QT.canVoid(q),
     wa_text: QT.waSendText({ card, quote: q, url }),
   });
 }
@@ -97,7 +102,7 @@ function parseOwnStart(body) {
     cliente_telefono: telRaw ? (tel && tel.ok ? tel.e164 : telRaw) : null,
     cliente_direccion: clean(c.direccion, 160) || null,
   };
-  const trabajo = clean(body.trabajo, 1500) || null;
+  const trabajo = clean(body.trabajo, 3000) || null;
   const raw = Array.isArray(body.fotos) ? body.fotos : [];
   if (raw.length > RQ.MAX_FOTOS) return { error: OWN_ERR.fotos };
   const fotos = [];
@@ -117,16 +122,15 @@ function makeHandler(db, deps = {}) {
   const readDelivery = deps.readDelivery || MAT.readDelivery;
   // Si la 056 (notas) o la 054 aún no están aplicadas, se sigue funcionando sin sus
   // columnas (solo las notas o la factura proforma quedan fuera).
-  let quoteFields = QUOTE_FIELDS;
+  let quoteFields = QUOTE_FIELDS_059;
   async function withQF(run) {
     let r = await run(quoteFields);
-    if (r && r.error && NO_056.test(r.error.message || '') && quoteFields === QUOTE_FIELDS) {
-      quoteFields = QUOTE_FIELDS_054;
-      r = await run(quoteFields);
-    }
-    if (r && r.error && /factura/.test(r.error.message || '') && quoteFields !== QUOTE_FIELDS_052) {
-      quoteFields = QUOTE_FIELDS_052;
-      r = await run(quoteFields);
+    // De la más nueva a la más vieja: cada paso quita las columnas que faltan.
+    for (const [falta, cols] of [[NO_059, QUOTE_FIELDS], [NO_056, QUOTE_FIELDS_054], [/factura/, QUOTE_FIELDS_052]]) {
+      if (r && r.error && falta.test(r.error.message || '') && cols.length < quoteFields.length) {
+        quoteFields = cols;
+        r = await run(cols);
+      }
     }
     return r;
   }
@@ -162,6 +166,8 @@ function makeHandler(db, deps = {}) {
       // Un presupuesto nuevo no tiene factura proforma: se pide sin ella.
       const { data, error } = await db.from('quotes').insert(row).select(row.tipo === 'nota' ? QUOTE_FIELDS_052 + ', tipo, fecha_trabajo' : QUOTE_FIELDS_052).single();
       if (!error) return { data };
+      // Otra pestaña ya ha contestado esta petición: no es un choque de número.
+      if (/quotes_request_unico_idx/.test(error.message || '')) return { repetida: true };
       if (!/duplicate|unique/i.test(error.message || '')) return { error };
     }
     return { error: { message: 'numero' } };
@@ -184,6 +190,9 @@ function makeHandler(db, deps = {}) {
     return 'error';
   }
 
+  const liveForRequest = (slug, requestId) => withQF(f => db.from('quotes').select(f)
+    .eq('card_slug', slug).eq('request_id', requestId).neq('estado', 'anulado').order('created_at', { ascending: false }).limit(1).maybeSingle());
+
   return async (event) => {
     if (!RQ.isQuoteActive()) return RQ.json(410, { error: 'No disponible' });
     if (event.httpMethod !== 'POST') return RQ.json(405, { error: 'Método no permitido' });
@@ -200,12 +209,15 @@ function makeHandler(db, deps = {}) {
     const lang = card.idioma === 'ca' ? 'ca' : 'es';
     const shape = (q, c) => shapeAt(siteUrlFor(event), q, c);
 
+    const anulado = () => RQ.json(409, { error: lang === 'ca' ? 'Aquest document està anul·lat. Fes-ne un de nou.' : 'Este documento está anulado. Haz uno nuevo.' });
+
     switch (body.action) {
       case 'list': {
         const cols = 'id, request_id, numero, cliente_nombre, titulo, partidas, iva, validez_dias, estado, created_at, sent_at, responded_at';
         const run = (f) => db.from('quotes').select(f)
           .eq('card_slug', slug).order('created_at', { ascending: false }).limit(100);
-        let { data, error } = await run(cols + ', tipo, factura');
+        let { data, error } = await run(cols + ', tipo, factura, estado_previo');
+        if (error && NO_059.test(error.message || '')) ({ data, error } = await run(cols + ', tipo, factura'));
         if (error && NO_056.test(error.message || '')) ({ data, error } = await run(cols));
         if (error) return RQ.json(500, { error: 'No se han podido cargar los presupuestos' });
         return RQ.json(200, {
@@ -238,6 +250,7 @@ function makeHandler(db, deps = {}) {
         };
         if (nota) Object.assign(row, { tipo: 'nota', fecha_trabajo: QT.todayMadrid() });
         let ai = { ok: false, reason: 'skip' };
+        const aiOk = tipo => (AI.isAiConfigured() || deps.draft ? LIM.useAi(db, slug, tipo) : true);
         const kit = KIT.kitStatus(card);
         const gate = () => (kit.can_create ? null : RQ.json(402, { error: 'kit_required', kit: kitInfo(card, lang) }));
         if (!body.request_id) {
@@ -249,21 +262,23 @@ function makeHandler(db, deps = {}) {
           if (own.trabajo) row.titulo = own.trabajo.slice(0, 120);
           if (body.ai === true && (own.trabajo || own.fotos.length)) {
             const rlAi = checkRateLimit(event, { bucket: 'quote-ai', limit: 15, windowMs: 10 * 60 * 1000 });
-            ai = rlAi.limited ? { ok: false, reason: 'limit' } : await draft({
-              images: own.fotos, texto: own.trabajo, urgencia: null, direccion: own.cliente.cliente_direccion, tipo: nota ? 'nota' : 'presupuesto',
+            ai = rlAi.limited || !(await aiOk('borrador')) ? { ok: false, reason: 'limit' } : await draft({
+              origen: 'dictado', images: own.fotos, texto: own.trabajo, tipo: nota ? 'nota' : 'presupuesto',
               oficio: card.specialty_custom || card.tagline, zona: card.zona, idioma: row.idioma,
             });
             if (ai.ok) {
               row.partidas = ai.partidas;
               row.titulo = ai.titulo || row.titulo || null;
+              if (ai.iva !== undefined) row.iva = ai.iva;
+              // Lo escrito en el formulario manda sobre lo dictado.
+              Object.entries(ai.cliente || {}).forEach(([k, v]) => { if (v && !row[k]) row[k] = v; });
               row.ia = { model: ai.model, dudas: ai.dudas, ms: ai.ms };
             }
           }
         }
         if (body.request_id) {
           // Si ya hay un presupuesto de esa petición, se abre ese (doble toque).
-          const { data: existing } = await withQF(f => db.from('quotes').select(f)
-            .eq('card_slug', slug).eq('request_id', body.request_id).order('created_at', { ascending: false }).limit(1).maybeSingle());
+          const { data: existing } = await liveForRequest(slug, body.request_id);
           if (existing) return RQ.json(200, { ai: AI.isAiConfigured(), kit: kitInfo(card, lang), quote: shape(existing, card), reused: true });
 
           const g = gate(); if (g) return g;
@@ -280,10 +295,10 @@ function makeHandler(db, deps = {}) {
           });
           if (body.ai === true) {
             const rlAi = checkRateLimit(event, { bucket: 'quote-ai', limit: 15, windowMs: 10 * 60 * 1000 });
-            if (!rlAi.limited) {
+            if (!rlAi.limited && await aiOk('borrador')) {
               const images = AI.isAiConfigured() || deps.draft ? await loadImages(db, RQ.BUCKET, req.fotos) : [];
               ai = await draft({
-                images, texto: req.texto, urgencia: req.urgencia, direccion: req.direccion,
+                origen: 'cliente', images, texto: req.texto, urgencia: req.urgencia, direccion: req.direccion,
                 oficio: card.specialty_custom || card.tagline, zona: card.zona, idioma: row.idioma,
               });
             } else {
@@ -304,8 +319,13 @@ function makeHandler(db, deps = {}) {
           if (r === 'full') return RQ.json(402, { error: 'kit_required', kit: kitInfo(card, lang) });
           if (r !== 'ok') return RQ.json(500, { error: 'No se ha podido crear el presupuesto' });
         }
-        const { data, error } = await insertQuote(row, slug);
-        if (error && counts) await addFreeUsed(card, -1);
+        const { data, error, repetida } = await insertQuote(row, slug);
+        if ((error || repetida) && counts) await addFreeUsed(card, -1);
+        if (repetida) {
+          const { data: existing } = await liveForRequest(slug, row.request_id);
+          if (!existing) return RQ.json(500, { error: 'No se ha podido crear el presupuesto' });
+          return RQ.json(200, { ai: AI.isAiConfigured(), kit: kitInfo(card, lang), quote: shape(existing, card), reused: true });
+        }
         if (error && nota && NO_056.test(error.message || '')) return RQ.json(503, { error: lang === 'ca' ? 'La factura encara no està disponible.' : 'La factura aún no está disponible.' });
         if (error) return RQ.json(500, { error: 'No se ha podido crear el presupuesto' });
         return RQ.json(200, { ai: AI.isAiConfigured(), ai_result: ai.ok ? 'ok' : ai.reason, kit: kitInfo(card, lang), quote: shape(data, card) });
@@ -314,13 +334,14 @@ function makeHandler(db, deps = {}) {
       case 'update': {
         const q = await loadQuote(slug, body.id);
         if (!q) return RQ.json(404, { error: 'Presupuesto no encontrado' });
+        if (q.estado === 'anulado') return anulado();
         if (QT.isLocked(q) && QT.esNota(q)) return RQ.json(409, { error: lang === 'ca' ? 'Aquesta proforma ja té les dades per a la gestoria i no es pot canviar. Fes-ne una de nova.' : 'Esta proforma ya tiene los datos para la gestoría y no se puede cambiar. Haz una nueva.' });
         if (QT.isLocked(q)) return RQ.json(409, { error: 'Este presupuesto ya está aceptado y no se puede cambiar. Haz uno nuevo.' });
         const patch = QT.sanitizePatch(body.patch);
         if (!QT.esNota(q)) delete patch.fecha_trabajo;
         patch.updated_at = new Date().toISOString();
-        // `neq aceptado`: el cliente puede aceptar justo entre la lectura y el UPDATE.
-        const { data, error } = await withQF(f => db.from('quotes').update(patch).eq('id', q.id).eq('card_slug', slug).neq('estado', 'aceptado').select(f).maybeSingle());
+        // El cliente puede aceptar justo entre la lectura y el UPDATE.
+        const { data, error } = await withQF(f => db.from('quotes').update(patch).eq('id', q.id).eq('card_slug', slug).in('estado', ['borrador', 'enviado', 'visto', 'rechazado']).select(f).maybeSingle());
         if (error) return RQ.json(500, { error: 'No se ha podido guardar' });
         if (!data) return RQ.json(409, { error: 'Tu cliente acaba de aceptar este presupuesto y ya no se puede cambiar. Recarga la página.' });
         return RQ.json(200, { quote: shape(data, card) });
@@ -329,6 +350,7 @@ function makeHandler(db, deps = {}) {
       case 'sent': {
         const q = await loadQuote(slug, body.id);
         if (!q) return RQ.json(404, { error: 'Presupuesto no encontrado' });
+        if (q.estado === 'anulado') return anulado();
         if (!(q.partidas || []).length) return RQ.json(400, { error: 'Añade al menos una línea antes de enviarlo.' });
         const now = new Date().toISOString();
         // Al reenviar uno caducado, la validez vuelve a contar desde hoy.
@@ -349,6 +371,7 @@ function makeHandler(db, deps = {}) {
         if (foto.error) return RQ.json(400, { error: foto.error[lang] });
         const rlMat = checkRateLimit(event, { bucket: 'quote-materials', limit: 30, windowMs: 10 * 60 * 1000 });
         if (rlMat.limited) return rateLimitResponse(rlMat.retryAfter);
+        if ((AI.isAiConfigured() || deps.readDelivery) && !(await LIM.useAi(db, slug, 'foto'))) return RQ.json(200, { ok: false, reason: 'limit', error: LIM.TEXTO[lang] });
         const r = await readDelivery({ image: foto.fotos[0], idioma: lang });
         return RQ.json(200, r);
       }
@@ -377,14 +400,32 @@ function makeHandler(db, deps = {}) {
       case 'delete': {
         const q = await loadQuote(slug, body.id);
         if (!q) return RQ.json(404, { error: 'Presupuesto no encontrado' });
-        // Lo que ya está en la gestoría o facturado no se borra.
-        if (['gestoria', 'facturada'].includes(QT.registroEstado(q))) return RQ.json(409, { error: lang === 'ca' ? 'Aquesta feina ja és a la gestoria i no es pot esborrar.' : 'Este trabajo ya está en la gestoría y no se puede borrar.' });
-        const aceptado = () => RQ.json(409, { error: lang === 'ca' ? 'El client ja ha acceptat aquest pressupost i no es pot esborrar.' : 'El cliente ya ha aceptado este presupuesto y no se puede borrar.' });
-        if (q.estado === 'aceptado') return aceptado();
-        const { data: gone, error } = await db.from('quotes').delete().eq('id', q.id).eq('card_slug', slug).neq('estado', 'aceptado').select('id');
+        // El cliente ya puede tenerlo, y su número no se puede repetir.
+        const enviado = () => RQ.json(409, { error: lang === 'ca' ? 'Ja s’ha enviat i no es pot esborrar. El pots anul·lar.' : 'Ya se ha enviado y no se puede borrar. Puedes anularlo.' });
+        if (q.estado !== 'borrador') return enviado();
+        const { data: gone, error } = await db.from('quotes').delete().eq('id', q.id).eq('card_slug', slug).eq('estado', 'borrador').select('id');
         if (error) return RQ.json(500, { error: 'No se ha podido borrar' });
-        if (!(gone || []).length) return aceptado();
+        if (!(gone || []).length) return enviado();
         return RQ.json(200, { ok: true });
+      }
+
+      case 'void': {
+        const q = await loadQuote(slug, body.id);
+        if (!q) return RQ.json(404, { error: 'Presupuesto no encontrado' });
+        if (q.estado === 'anulado') return RQ.json(200, { quote: shape(q, card) });
+        if (!QT.canVoid(q)) return RQ.json(409, { error: q.estado === 'borrador'
+          ? (lang === 'ca' ? 'Encara no s’ha enviat: el pots esborrar.' : 'Aún no se ha enviado: puedes borrarlo.')
+          : (lang === 'ca' ? 'Aquesta feina ja és a la gestoria i no es pot anul·lar. Torna-la a «Per facturar» abans.' : 'Este trabajo ya está en la gestoría y no se puede anular. Vuelve a ponerlo «Por facturar» antes.') });
+        const respondido = () => RQ.json(409, { error: lang === 'ca' ? 'El client acaba de respondre. Recarrega la pàgina.' : 'El cliente acaba de responder. Recarga la página.' });
+        // Pestaña vieja: no se anula un trabajo aceptado sin saber que lo está.
+        if (q.estado === 'aceptado' && body.desde !== 'aceptado') return respondido();
+        const now = new Date().toISOString();
+        // Mismo estado que se ha leído: si el cliente responde a la vez, no se pisa.
+        const { data, error } = await withQF(f => db.from('quotes').update({ estado: 'anulado', estado_previo: q.estado, anulado_at: now, updated_at: now })
+          .eq('id', q.id).eq('card_slug', slug).eq('estado', q.estado).select(f).maybeSingle());
+        if (error) return RQ.json(500, { error: 'No se ha podido anular' });
+        if (!data) return respondido();
+        return RQ.json(200, { quote: shape(data, card) });
       }
 
       case 'invoice': {

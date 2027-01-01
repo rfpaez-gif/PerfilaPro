@@ -18,6 +18,7 @@ export function memDb(tables) {
       if (op === 'insert') {
         if (tables.failInsert) return { data: null, error: { message: 'boom' } };
         if (rows.some(r => r.card_slug === val.card_slug && r.numero === val.numero)) return { data: null, error: { message: 'duplicate key value' } };
+        if (val.request_id && rows.some(r => r.request_id === val.request_id && r.estado !== 'anulado')) return { data: null, error: { message: 'duplicate key value violates unique constraint "quotes_request_unico_idx"' } };
         const row = { id: `id${++n}`, estado: 'borrador', created_at: new Date().toISOString(), ...val };
         rows.push(row);
         return { data: { ...row }, error: null };
@@ -30,5 +31,13 @@ export function memDb(tables) {
     }).then(ok, ko);
     return b;
   };
-  return { from };
+  // ai_use (migración 059): `usos[slug|tipo]`.
+  const usos = {};
+  const rpc = async (fn, a) => {
+    const k = `${a.p_slug}|${a.p_tipo}`;
+    if ((usos[k] || 0) >= a.p_max) return { data: false, error: null };
+    usos[k] = (usos[k] || 0) + 1;
+    return { data: true, error: null };
+  };
+  return { from, rpc, usos };
 }

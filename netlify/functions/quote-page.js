@@ -39,6 +39,7 @@ const T = {
     ejemplo: 'Presupuesto de ejemplo', ejemploCta: 'Haz el tuyo →',
     waDuda: (n, num) => `Hola ${n}, tengo una duda sobre el presupuesto ${num}: `,
     err: 'No se ha podido enviar. Vuelve a probar.',
+    anulado: (n) => `${n} ha anulado este presupuesto y ya no vale.`,
     caducado: (d, n) => `Este presupuesto caducó el ${d}. Si te sigue interesando, escribe a ${n} para que lo renueve.`,
     waCaducado: (n, num) => `Hola ${n}, me interesa el presupuesto ${num}, pero ha caducado. ¿Me lo puedes renovar? `,
     cambio: 'Este presupuesto ha cambiado desde que lo abriste. Míralo otra vez antes de aceptarlo.', recargar: 'Ver el presupuesto actualizado',
@@ -61,6 +62,7 @@ const T = {
     ejemplo: 'Pressupost d’exemple', ejemploCta: 'Fes el teu →',
     waDuda: (n, num) => `Hola ${n}, tinc un dubte sobre el pressupost ${num}: `,
     err: 'No s’ha pogut enviar. Torna-ho a provar.',
+    anulado: (n) => `${n} ha anul·lat aquest pressupost i ja no val.`,
     caducado: (d, n) => `Aquest pressupost va caducar el ${d}. Si encara t’interessa, escriu a ${n} perquè el renovi.`,
     waCaducado: (n, num) => `Hola ${n}, m’interessa el pressupost ${num}, però ha caducat. Me’l pots renovar? `,
     cambio: 'Aquest pressupost ha canviat des que el vas obrir. Mira’l un altre cop abans d’acceptar-lo.', recargar: 'Veure el pressupost actualitzat',
@@ -73,12 +75,12 @@ const T = {
 // Lo que cambia cuando el documento es una factura proforma (tipo 'nota').
 const NOTA = {
   es: {
-    title: 'Factura proforma', fecha: 'Fecha del trabajo', notas: 'Observaciones',
+    title: 'Factura proforma', fecha: 'Fecha del trabajo', anulado: (n) => `${n} ha anulado esta factura proforma y ya no vale.`, notas: 'Observaciones',
     waDuda: (n, num) => `Hola ${n}, tengo una duda sobre la factura proforma ${num}: `,
     pie: 'Factura proforma, sin validez fiscal. Si necesitas la factura oficial, pídesela al profesional. Hecho con PerfilaPro.', sinValidez: 'Sin validez fiscal',
   },
   ca: {
-    title: 'Factura proforma', fecha: 'Data de la feina', notas: 'Observacions',
+    title: 'Factura proforma', fecha: 'Data de la feina', anulado: (n) => `${n} ha anul·lat aquesta factura proforma i ja no val.`, notas: 'Observacions',
     waDuda: (n, num) => `Hola ${n}, tinc un dubte sobre la factura proforma ${num}: `,
     pie: 'Factura proforma, sense validesa fiscal. Si necessites la factura oficial, demana-la al professional. Fet amb PerfilaPro.', sinValidez: 'Sense validesa fiscal',
   },
@@ -149,7 +151,8 @@ function renderQuote({ quote, card, lang, preview, example }) {
   const answered = quote.estado === 'aceptado' || quote.estado === 'rechazado';
   const canAccept = !nota && ['enviado', 'visto', 'rechazado'].includes(quote.estado) && !preview && !expired;
   const canReject = !nota && ['enviado', 'visto'].includes(quote.estado) && !preview && !expired;
-  const state = quote.estado === 'aceptado'
+  const state = quote.estado === 'anulado' ? `<div class="warn" style="margin-top:16px">${esc(S.anulado(first))}</div>`
+    : quote.estado === 'aceptado'
     ? `<div class="ok">✅ ${esc(S.yaAcc(fmtDate(quote.responded_at || quote.updated_at, lang)))}</div>`
     : expired ? `<div class="warn" style="margin-top:16px">${esc(S.caducado(fmtDate(valid, lang), first))}</div>`
     : quote.estado === 'rechazado' ? `<div class="ok" style="background:#F6F8FA;color:#374151">${esc(S.yaRec)} ${esc(S.pensado)}</div>` : '';
@@ -167,7 +170,7 @@ function renderQuote({ quote, card, lang, preview, example }) {
   <div id="done" class="ok" hidden></div>
   <div class="act" id="act">
     ${canAccept ? `<button class="b g" type="button" data-a="ask">${S.aceptar}</button>` : ''}
-    ${waHref ? `<a class="b wa" href="${esc(waHref)}" target="_blank" rel="noopener">${answered || expired ? esc(S.escribir(first)) : S.duda}</a>` : ''}
+    ${waHref ? `<a class="b wa" href="${esc(waHref)}" target="_blank" rel="noopener">${answered || expired || quote.estado === 'anulado' ? esc(S.escribir(first)) : S.duda}</a>` : ''}
     ${canReject ? `<button class="b s" type="button" data-a="no">${S.ahoraNo}</button>` : ''}
   </div>
   <div class="act" id="confirm" hidden><p style="margin:0;font-weight:700;font-size:17px;text-align:center">${esc(S.confirmAcc(eur(t.total)))}</p><button class="b g" type="button" data-a="aceptar">${S.si}</button><button class="b s" type="button" data-a="back">${S.cancelar}</button></div>
@@ -182,7 +185,7 @@ function renderQuote({ quote, card, lang, preview, example }) {
 function $(i){return document.getElementById(i)}
 function show(id){['act','confirm','reject','changed'].forEach(function(x){$(x).hidden=x!==id});$('err').hidden=true}
 function send(action,btn){btn.disabled=true;fetch('/api/quote-respond',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:tok,action:action,v:ver,nota:action==='rechazar'?$('nota').value:''})})
-.then(function(r){if(r.status===409)return r.json().then(function(j){if(j.expired)return location.reload();if(!j.changed)throw 0;show('changed')});if(!r.ok)throw 0;['act','confirm','reject'].forEach(function(x){$(x).hidden=true});var d=$('done');d.textContent=(action==='aceptar'?'✅ '+okA:okR);d.hidden=false;})
+.then(function(r){if(r.status===409)return r.json().then(function(j){if(j.expired||j.estado)return location.reload();if(!j.changed)throw 0;show('changed')});if(!r.ok)throw 0;['act','confirm','reject'].forEach(function(x){$(x).hidden=true});var d=$('done');d.textContent=(action==='aceptar'?'✅ '+okA:okR);d.hidden=false;})
 .catch(function(){btn.disabled=false;$('err').hidden=false})}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
 if(a==='ask')show('confirm');else if(a==='no')show('reject');else if(a==='back')show('act');else if(a==='reload')location.reload();else send(a,b)});

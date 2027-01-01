@@ -22,7 +22,7 @@
     .top h1{margin:0;font-family:var(--font-serif);font-size:1.35rem;font-weight:600;line-height:1.15;flex:1}
     .top small{display:block;font-family:var(--font-sans);font-size:13px;color:var(--color-gris-500);font-weight:400}
     .chip{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#EEF1F5;color:#374151;white-space:nowrap}
-    .chip.enviado{background:#E8F0FE;color:#1E40AF}.chip.visto{background:#FEF3C7;color:#92400E}.chip.aceptado{background:#E6F9F0;color:#065F46}.chip.rechazado{background:#FEE2E2;color:#991B1B}
+    .chip.enviado{background:#E8F0FE;color:#1E40AF}.chip.visto{background:#FEF3C7;color:#92400E}.chip.aceptado{background:#E6F9F0;color:#065F46}.chip.rechazado,.chip.anulado{background:#FEE2E2;color:#991B1B}
     .box{background:#fff;border:1px solid var(--color-gris-200);border-radius:16px;padding:14px;margin-bottom:12px}
     .box h2{margin:0 0 10px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--color-gris-500)}
     .ai{background:#EEF7F1;border:1px solid #CDEBD9;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14.5px}
@@ -139,7 +139,7 @@
       n: {
         presu: 'Factura proforma', stT: 'Nueva factura', stFirst: 'Prepara tu primera factura', stSub: 'Cuéntanos qué has hecho y te preparamos la factura proforma, con el precio y el IVA. Se la mandas al cliente por WhatsApp. La factura oficial la emites tú o tu gestoría.',
         stTrab: '¿Qué has hecho?', stTrabPh: 'Ej. Cambiado el grifo de la cocina, 1 hora, grifo 45 €', tituloPh: 'Ej. Cambio del grifo de la cocina', notas: 'Observaciones',
-        aiOkOwn: '✨ Proforma preparada con lo que has contado. Revisa los precios en naranja: tócalos y pon los tuyos.',
+        aiOkOwn: '✨ Proforma preparada con lo que has contado. Tus precios van tal cual; los que salen en naranja no los has dicho: ponlos tú.',
         confBorrar: '¿Borrar esta factura proforma?', visto: function (d) { return '👀 El cliente la abrió el ' + d + '.'; },
         fT: '🧾 Para tu gestoría', fPrep: 'Añadir NIF y datos fiscales', fDesc: '📄 Descargar para la gestoría', fGo: 'Descargar para la gestoría (PDF)',
         fHint: 'La misma proforma con tu NIF y los datos fiscales, para emitir la factura oficial. Al prepararla, ya no se podrán cambiar los importes.',
@@ -147,7 +147,7 @@
       reg: '📒 Registro de trabajos', regTit: 'Registro de trabajos', regN: function (n) { return n === 1 ? '1 por facturar' : n + ' por facturar'; }, regOk: 'Todo facturado o en la gestoría',
       rVacio: 'Aquí saldrá cada trabajo: tus facturas y los presupuestos que te acepten.', rTodo: 'Todas las fechas', rTrim: function (t, a) { return t + '.º trimestre ' + a; },
       rDesliza: 'Desliza la hoja para ver el estado, la base y el IVA →', rFecha: 'Fecha', rTrabajo: 'Cliente y trabajo', rTotal: 'Total', rEstado: 'Estado', rNum: 'Nº', rBase: 'Base', rIva: 'IVA', rSuma: 'Suma', rSel: 'Seleccionar', rSelTodos: 'Seleccionar los pendientes',
-      rEst: { borrador: 'Sin enviar', por_facturar: 'Por facturar', gestoria: 'En la gestoría', facturada: 'Facturada' },
+      rEst: { borrador: 'Sin enviar', por_facturar: 'Por facturar', gestoria: 'En la gestoría', facturada: 'Facturada', anulado: 'Anulado' },
       rAyuda: 'Marca los trabajos y pásalos a tu gestoría. Se descarga una hoja de Excel con los datos y el enlace al PDF de cada uno.',
       rPasar: 'Pasar a la gestoría', rMarcados: function (n) { return n === 1 ? '1 trabajo' : n + ' trabajos'; }, rBajar: '⬇ Descargar la hoja (Excel)', rPide: 'Número de la factura oficial (si ya lo tienes):',
       rAviso: 'La factura oficial la emites tú o tu gestoría. A un particular, al terminar el trabajo; a una empresa o a otro autónomo, antes del día 16 del mes siguiente. Guardamos cada trabajo hasta el final del quinto año siguiente; si das de baja tu cuenta se borra, así que descarga antes la hoja y los PDF.',
@@ -156,13 +156,16 @@
       stCli: '¿Para quién es?', stCliHint: 'Puedes rellenarlo después.', stTrab: '¿Qué trabajo es?', stTrabPh: 'Ej. Cambiar 3 enchufes y poner un punto de luz en el salón',
       stFotos: 'Fotos del trabajo (opcional)', stFotosHint: 'Hasta 4. Ayudan a afinar el borrador; no se guardan.', stAddFoto: '📷 Añadir fotos',
       stGo: '✨ Preparar el borrador', stBlank: 'Empezar en blanco', stPrep: 'Preparando el borrador…', stBadImg: 'Alguna foto no se ha podido leer.', stTooMany: 'Como máximo 4 fotos.', stQuitar: 'Quitar',
-      aiOkOwn: '✨ Borrador preparado con lo que has contado. Los precios en naranja son orientativos: tócalos y pon los tuyos.',
+      aiOkOwn: '✨ Borrador preparado con lo que has contado. Tus precios van tal cual; los que salen en naranja no los has dicho: ponlos tú.',
       volver: 'Volver', presu: 'Presupuesto', sinCliente: 'Sin cliente',
-      est: { borrador: 'Borrador', enviado: 'Enviado', visto: 'Visto', aceptado: 'Aceptado', rechazado: 'Ahora no', caducado: 'Caducado' },
+      est: { borrador: 'Borrador', enviado: 'Enviado', visto: 'Visto', aceptado: 'Aceptado', rechazado: 'Ahora no', caducado: 'Caducado', anulado: 'Anulado' },
       preparando: function (n) { return 'Preparando el borrador con lo que te ha mandado ' + (n || 'tu cliente') + '…'; },
       tarda: 'Tarda unos segundos.',
       aiOk: function (n) { return '✨ Borrador preparado con las fotos y el texto de ' + (n || 'tu cliente') + '. Los precios en naranja son orientativos: tócalos y pon los tuyos.'; },
-      dudas: 'Antes de cerrar el precio, quizá quieras preguntarle:',
+      dudas: 'Antes de cerrar el precio, quizá quieras preguntarle:', dudasOwn: 'Revisa esto:', falta: 'Falta el precio',
+      aiLimit: 'Has llegado al límite de hoy para la ayuda con IA. Añade tú las líneas; mañana vuelve a estar disponible.',
+      anular: 'Anular', confAnular: '¿Anular este documento? Tu cliente verá que ya no vale. Conserva su número y no se puede deshacer.',
+      anulado: function (d) { return '🚫 Lo anulaste el ' + d + '. Conserva su número, pero ya no vale.'; },
       aiFail: 'Esta vez no se ha podido preparar el borrador automático. Añade tú las líneas, es rápido.',
       cliente: 'Cliente', nombre: 'Nombre', tel: 'Teléfono', dir: 'Dirección', titulo: 'Título del trabajo', tituloPh: 'Ej. Cambiar el grifo de la cocina',
       lineas: 'Lo que cobras', concepto: 'Concepto', orient: '≈ orientativo',
@@ -174,7 +177,7 @@
       base: 'Base', total: 'Total con IVA',
       pdf: '📄 Ver PDF', preview: '👁 Como lo ve el cliente', copiar: '🔗 Copiar enlace', copiado: 'Enlace copiado ✓', borrar: 'Borrar',
       enviar: 'Enviar por WhatsApp', reenviar: 'Volver a enviar',
-      confBorrar: '¿Borrar este presupuesto?', confEst: function (n) { return 'Tienes ' + n + (n === 1 ? ' precio orientativo' : ' precios orientativos') + ' sin revisar. ¿Lo envías igualmente?'; },
+      confBorrar: '¿Borrar este presupuesto?', confEst: function (n) { return 'Tienes ' + n + (n === 1 ? ' precio' : ' precios') + ' sin revisar. ¿Lo envías igualmente?'; },
       sinLineas: 'Añade al menos una línea antes de enviarlo.',
       guardando: 'Guardando…', guardado: 'Guardado ✓', errGuardar: 'No se ha guardado. Revisa la conexión.',
       noEnviado: 'No se ha enviado: los últimos cambios no se han guardado. Revisa la conexión y vuelve a probar.', negativo: 'No se puede poner un importe negativo. Para hacer un descuento, baja el precio de una línea.', confCero: 'El total es 0 €. ¿Lo envías igualmente?',
@@ -230,7 +233,7 @@
       n: {
         presu: 'Factura proforma', stT: 'Nova factura', stFirst: 'Prepara la teva primera factura', stSub: 'Explica’ns què has fet i et preparem la factura proforma, amb el preu i l’IVA. L’envies al client per WhatsApp. La factura oficial l’emets tu o la teva gestoria.',
         stTrab: 'Què has fet?', stTrabPh: 'Ex. Canviada l’aixeta de la cuina, 1 hora, aixeta 45 €', tituloPh: 'Ex. Canvi de l’aixeta de la cuina', notas: 'Observacions',
-        aiOkOwn: '✨ Proforma preparada amb el que has explicat. Revisa els preus en taronja: toca’ls i posa-hi els teus.',
+        aiOkOwn: '✨ Proforma preparada amb el que has explicat. Els teus preus van tal qual; els que surten en taronja no els has dit: posa’ls tu.',
         confBorrar: 'Esborrar aquesta factura proforma?', visto: function (d) { return '👀 El client la va obrir el ' + d + '.'; },
         fT: '🧾 Per a la teva gestoria', fPrep: 'Afegir NIF i dades fiscals', fDesc: '📄 Descarregar per a la gestoria', fGo: 'Descarregar per a la gestoria (PDF)',
         fHint: 'La mateixa proforma amb el teu NIF i les dades fiscals, per emetre la factura oficial. En preparar-la, ja no es podran canviar els imports.',
@@ -238,7 +241,7 @@
       reg: '📒 Registre de feines', regTit: 'Registre de feines', regN: function (n) { return n === 1 ? '1 per facturar' : n + ' per facturar'; }, regOk: 'Tot facturat o a la gestoria',
       rVacio: 'Aquí sortirà cada feina: les teves factures i els pressupostos que t’acceptin.', rTodo: 'Totes les dates', rTrim: function (t, a) { return t + 'r trimestre '.replace('r', { 1: 'r', 2: 'n', 3: 'r', 4: 't' }[t]) + a; },
       rDesliza: 'Llisca el full per veure l’estat, la base i l’IVA →', rFecha: 'Data', rTrabajo: 'Client i feina', rTotal: 'Total', rEstado: 'Estat', rNum: 'Núm.', rBase: 'Base', rIva: 'IVA', rSuma: 'Suma', rSel: 'Seleccionar', rSelTodos: 'Seleccionar els pendents',
-      rEst: { borrador: 'Sense enviar', por_facturar: 'Per facturar', gestoria: 'A la gestoria', facturada: 'Facturada' },
+      rEst: { borrador: 'Sense enviar', por_facturar: 'Per facturar', gestoria: 'A la gestoria', facturada: 'Facturada', anulado: 'Anul·lat' },
       rAyuda: 'Marca les feines i passa-les a la teva gestoria. Es descarrega un full d’Excel amb les dades i l’enllaç al PDF de cadascuna.',
       rPasar: 'Passar a la gestoria', rMarcados: function (n) { return n === 1 ? '1 feina' : n + ' feines'; }, rBajar: '⬇ Descarregar el full (Excel)', rPide: 'Número de la factura oficial (si ja el tens):',
       rAviso: 'La factura oficial l’emets tu o la teva gestoria. A un particular, en acabar la feina; a una empresa o a un altre autònom, abans del dia 16 del mes següent. Guardem cada feina fins al final del cinquè any següent; si dones de baixa el compte s’esborra, així que descarrega abans el full i els PDF.',
@@ -247,13 +250,16 @@
       stCli: 'Per a qui és?', stCliHint: 'Ho pots omplir després.', stTrab: 'Quina feina és?', stTrabPh: 'Ex. Canviar 3 endolls i posar un punt de llum al menjador',
       stFotos: 'Fotos de la feina (opcional)', stFotosHint: 'Fins a 4. Ajuden a afinar l’esborrany; no es desen.', stAddFoto: '📷 Afegir fotos',
       stGo: '✨ Preparar l’esborrany', stBlank: 'Començar en blanc', stPrep: 'Preparant l’esborrany…', stBadImg: 'Alguna foto no s’ha pogut llegir.', stTooMany: 'Com a màxim 4 fotos.', stQuitar: 'Treure',
-      aiOkOwn: '✨ Esborrany preparat amb el que has explicat. Els preus en taronja són orientatius: toca’ls i posa-hi els teus.',
+      aiOkOwn: '✨ Esborrany preparat amb el que has explicat. Els teus preus van tal qual; els que surten en taronja no els has dit: posa’ls tu.',
       volver: 'Tornar', presu: 'Pressupost', sinCliente: 'Sense client',
-      est: { borrador: 'Esborrany', enviado: 'Enviat', visto: 'Vist', aceptado: 'Acceptat', rechazado: 'Ara no', caducado: 'Caducat' },
+      est: { borrador: 'Esborrany', enviado: 'Enviat', visto: 'Vist', aceptado: 'Acceptat', rechazado: 'Ara no', caducado: 'Caducat', anulado: 'Anul·lat' },
       preparando: function (n) { return 'Preparant l’esborrany amb el que t’ha enviat ' + (n || 'el teu client') + '…'; },
       tarda: 'Triga uns segons.',
       aiOk: function (n) { return '✨ Esborrany preparat amb les fotos i el text de ' + (n || 'el teu client') + '. Els preus en taronja són orientatius: toca’ls i posa els teus.'; },
-      dudas: 'Abans de tancar el preu, potser li vols preguntar:',
+      dudas: 'Abans de tancar el preu, potser li vols preguntar:', dudasOwn: 'Revisa això:', falta: 'Falta el preu',
+      aiLimit: 'Has arribat al límit d’avui per a l’ajuda amb IA. Afegeix tu les línies; demà torna a estar disponible.',
+      anular: 'Anul·lar', confAnular: 'Anul·lar aquest document? El teu client veurà que ja no val. Conserva el número i no es pot desfer.',
+      anulado: function (d) { return '🚫 El vas anul·lar el ' + d + '. Conserva el número, però ja no val.'; },
       aiFail: 'Aquesta vegada no s’ha pogut preparar l’esborrany automàtic. Afegeix tu les línies, és ràpid.',
       cliente: 'Client', nombre: 'Nom', tel: 'Telèfon', dir: 'Adreça', titulo: 'Títol de la feina', tituloPh: 'Ex. Canviar l’aixeta de la cuina',
       lineas: 'El que cobres', concepto: 'Concepte', orient: '≈ orientatiu',
@@ -265,7 +271,7 @@
       base: 'Base', total: 'Total amb IVA',
       pdf: '📄 Veure PDF', preview: '👁 Com el veu el client', copiar: '🔗 Copiar l’enllaç', copiado: 'Enllaç copiat ✓', borrar: 'Esborrar',
       enviar: 'Enviar per WhatsApp', reenviar: 'Tornar a enviar',
-      confBorrar: 'Esborrar aquest pressupost?', confEst: function (n) { return 'Tens ' + n + (n === 1 ? ' preu orientatiu' : ' preus orientatius') + ' sense revisar. L’envies igualment?'; },
+      confBorrar: 'Esborrar aquest pressupost?', confEst: function (n) { return 'Tens ' + n + (n === 1 ? ' preu' : ' preus') + ' sense revisar. L’envies igualment?'; },
       sinLineas: 'Afegeix almenys una línia abans d’enviar-lo.',
       guardando: 'Desant…', guardado: 'Desat ✓', errGuardar: 'No s’ha desat. Revisa la connexió.',
       noEnviado: 'No s’ha enviat: els últims canvis no s’han desat. Revisa la connexió i torna-ho a provar.', negativo: 'No es pot posar un import negatiu. Per fer un descompte, abaixa el preu d’una línia.', confCero: 'El total és 0 €. L’envies igualment?',
@@ -323,7 +329,7 @@
   var bar = document.getElementById('bar');
   // Igual que QT.isLocked / QT.canInvoice en el servidor.
   function esNota(q) { return !!q && q.tipo === 'nota'; }
-  function locked(q) { return esNota(q) ? !!(q.factura && (q.factura.emisor || q.factura.gestoria_at || q.factura.facturada_at)) : q.estado === 'aceptado'; }
+  function locked(q) { return q.estado === 'anulado' ? true : esNota(q) ? !!(q.factura && (q.factura.emisor || q.factura.gestoria_at || q.factura.facturada_at)) : q.estado === 'aceptado'; }
   function canInvoice(q) { return esNota(q) ? q.estado === 'enviado' || q.estado === 'visto' : q.estado === 'aceptado'; }
   // Texto según el documento abierto: presupuesto o factura (tipo 'nota').
   function tx(k) { return S.nota && T.n[k] !== undefined ? T.n[k] : T[k]; }
@@ -477,7 +483,7 @@
       return api('registry_mark', { ids: ids, estado: estado, numero: numero }).then(function (r) { err = r._status === 200 ? '' : r.error || T.errGen; return r._status === 200; }).catch(function () { err = T.errGuardar; return false; });
     }
     function rowHtml(r) {
-      var est = r.estado === 'borrador' ? '<span class="hint">' + esc(T.rEst.borrador) + '</span>'
+      var est = r.estado === 'borrador' || r.estado === 'anulado' ? '<span class="hint">' + esc(T.rEst[r.estado]) + '</span>'
         : '<select class="un st ' + esc(r.estado) + '" data-est="' + esc(r.id) + '" aria-label="' + esc(T.rEstado) + '">' + ['por_facturar', 'gestoria', 'facturada'].map(function (e) { return '<option value="' + e + '"' + (r.estado === e ? ' selected' : '') + '>' + esc(T.rEst[e]) + '</option>'; }).join('') + '</select>' +
           (r.numero_oficial ? '<div class="hint" style="margin:2px 0 0">' + esc(r.numero_oficial) + '</div>' : '');
       return '<tr><td>' + (r.estado === 'por_facturar' ? '<input type="checkbox" data-sel="' + esc(r.id) + '"' + (sel[r.id] ? ' checked' : '') + ' aria-label="' + esc(T.rSel + ' ' + r.numero) + '">' : '') + '</td>' +
@@ -561,7 +567,7 @@
         '<div class="seg" role="group" aria-label="' + esc(T.tipoQ) + '" style="margin:0 0 12px">' +
           [[false, T.tipoP], [true, T.tipoN]].map(function (o) { return '<button type="button" data-tipo="' + (o[0] ? 'nota' : 'presupuesto') + '" aria-pressed="' + (S.nota === o[0]) + '" class="' + (S.nota === o[0] ? 'on' : '') + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>' +
         '<p class="hint" style="margin:0 0 14px;font-size:14.5px">' + esc(tx('stSub')) + '</p>' +
-        '<div class="box"><label class="lbl" for="sw" style="margin-top:0">' + esc(tx('stTrab')) + '</label><textarea class="in" id="sw" maxlength="1500" placeholder="' + esc(tx('stTrabPh')) + '">' + esc(keep.w) + '</textarea>' +
+        '<div class="box"><label class="lbl" for="sw" style="margin-top:0">' + esc(tx('stTrab')) + '</label><textarea class="in" id="sw" maxlength="3000" placeholder="' + esc(tx('stTrabPh')) + '">' + esc(keep.w) + '</textarea>' +
           '<label class="lbl">' + esc(T.stFotos) + '</label><div class="adds" style="margin-top:0">' +
             st.fotos.map(function (f, i) { return '<span style="position:relative"><img src="' + f.url + '" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px;display:block"><button type="button" class="x" data-rm="' + i + '" aria-label="' + esc(T.stQuitar) + '" style="position:absolute;top:-10px;right:-10px;background:#fff;width:28px;height:28px;font-size:14px">✕</button></span>'; }).join('') +
             (st.fotos.length < MAX_FOTOS ? '<label class="add" style="display:inline-flex;align-items:center">' + esc(T.stAddFoto) + '<input type="file" id="sf" accept="image/*" multiple hidden></label>' : '') +
@@ -635,7 +641,7 @@
       '<div class="r"><span class="qty"><button type="button" data-step="-1" aria-label="−">−</button><input data-f="cantidad" inputmode="decimal" value="' + esc(fmtN(p.cantidad)) + '"><button type="button" data-step="1" aria-label="+">+</button></span>' +
       '<select class="un" data-f="unidad">' + units + '</select><span class="tm">×</span>' +
       '<span class="pr' + (p.estimado ? ' est' : '') + '"><input data-f="precio" inputmode="decimal" value="' + esc(fmtN(p.precio)) + '">€</span></div>' +
-      (p.estimado ? '<div class="est-b">' + esc(T.orient) + '</div>' : '') + '</div>';
+      (p.estimado ? '<div class="est-b">' + esc(num(p.precio) ? T.orient : T.falta) + '</div>' : '') + '</div>';
   }
 
   // ── Materiales con foto del albarán (lib/materials) ─────────────
@@ -770,9 +776,9 @@
     var aiBox = '';
     if (ro) aiBox = '';
     else if (S.aiResult === 'ok' || (q.ia && q.estado === 'borrador')) {
-      aiBox = '<div class="ai">' + esc(q.request_id ? T.aiOk(q.cliente_nombre) : tx('aiOkOwn')) + (dudas.length ? '<div style="margin-top:8px"><b>' + esc(T.dudas) + '</b><ul>' + dudas.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul></div>' : '') + '</div>';
+      aiBox = '<div class="ai">' + esc(q.request_id ? T.aiOk(q.cliente_nombre) : tx('aiOkOwn')) + (dudas.length ? '<div style="margin-top:8px"><b>' + esc(q.request_id ? T.dudas : T.dudasOwn) + '</b><ul>' + dudas.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul></div>' : '') + '</div>';
     } else if (S.aiResult && ['timeout', 'error', 'refusal', 'limit'].indexOf(S.aiResult) >= 0) {
-      aiBox = '<div class="warn">' + esc(T.aiFail) + '</div>';
+      aiBox = '<div class="warn">' + esc(S.aiResult === 'limit' ? T.aiLimit : T.aiFail) + '</div>';
     }
     var status = '';
     if (q.estado === 'aceptado') status = '<div class="ai">' + esc(T.aceptado(fmtD(q.responded_at))) + '</div>';
@@ -780,9 +786,10 @@
     else if (q.estado === 'visto' && q.viewed_at) status = '<div class="ai" style="background:#FFFBEB;border-color:#FDE68A">' + esc(tx('visto')(fmtD(q.viewed_at))) + '</div>';
 
     if (q.caducado) status += '<div class="warn">' + esc(T.caducado(fmtD(q.valido_hasta), q.validez_dias || 30)) + '</div>';
-    if (S.nota && ro) status = '<div class="ai">' + esc(T.notaCerrada) + '</div>';
+    if (q.estado === 'anulado') status = '<div class="warn">' + esc(T.anulado(fmtD(q.anulado_at))) + '</div>';
+    else if (S.nota && ro) status = '<div class="ai">' + esc(T.notaCerrada) + '</div>';
 
-    var ivaBtns = [21, 10, 0].map(function (v) { return '<button type="button" data-iva="' + v + '" class="' + (Number(q.iva) === v ? 'on' : '') + '">' + v + ' %</button>'; }).join('');
+    var ivaBtns = [21, 10, 0].concat(Number(q.iva) === 4 ? [4] : []).map(function (v) { return '<button type="button" data-iva="' + v + '" class="' + (Number(q.iva) === v ? 'on' : '') + '">' + v + ' %</button>'; }).join('');
     var validez = [15, 30, 60, 90].map(function (v) { return '<option value="' + v + '"' + (Number(q.validez_dias) === v ? ' selected' : '') + '>' + v + ' ' + esc(T.dias) + '</option>'; }).join('');
 
     app.innerHTML =
@@ -809,13 +816,13 @@
       '<div class="acts"><a class="b" target="_blank" rel="noopener" href="/api/quote-pdf?slug=' + encodeURIComponent(S.slug) + '&token=' + encodeURIComponent(S.token) + '&id=' + encodeURIComponent(q.id) + '">' + esc(T.pdf) + '</a>' +
         '<a class="b" target="_blank" rel="noopener" href="' + esc(q.public_url) + '?p=1">' + esc(T.preview) + '</a>' +
         '<button class="b" type="button" id="copy">' + esc(T.copiar) + '</button>' +
-        (ro ? '' : '<button class="b d" type="button" id="del">' + esc(T.borrar) + '</button>') + '</div>';
+        (q.estado === 'borrador' ? '<button class="b d" type="button" id="del">' + esc(T.borrar) + '</button>' : q.anulable ? '<button class="b d" type="button" id="void">' + esc(T.anular) + '</button>' : '') + '</div>';
 
     bar.hidden = false;
     document.getElementById('barLbl').textContent = T.total;
     var sendBtn = document.getElementById('barSend');
     sendBtn.textContent = q.estado === 'borrador' ? T.enviar : T.reenviar;
-    sendBtn.hidden = ro && !S.nota; // una nota cerrada se puede volver a mandar
+    sendBtn.hidden = ro && (!S.nota || q.estado === 'anulado'); // una nota cerrada se puede volver a mandar
     paintTotals();
   }
 
@@ -984,8 +991,12 @@
         var url = q.public_url;
         var done = function () { b.textContent = T.copiado; setTimeout(function () { b.textContent = T.copiar; }, 1800); };
         (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(done, function () { window.prompt('', url); });
-        if ((q.estado === 'borrador' || q.caducado) && q.partidas.length) api('sent', { id: q.id }).then(function (r) { if (r._status === 200) { S.q = Object.assign(S.q, { estado: r.quote.estado, sent_at: r.quote.sent_at, caducado: r.quote.caducado }); render(); } });
+        if ((q.estado === 'borrador' || q.caducado) && q.partidas.length) api('sent', { id: q.id }).then(function (r) { if (r._status === 200) { S.q = Object.assign(S.q, { estado: r.quote.estado, sent_at: r.quote.sent_at, caducado: r.quote.caducado, anulable: r.quote.anulable }); render(); } });
       });
+    } else if (b.id === 'void') {
+      if (!window.confirm(T.confAnular)) return;
+      b.disabled = true; clearTimeout(S.timer);
+      api('void', { id: q.id, desde: q.estado }).then(function (r) { if (r._status === 200) { ev('quote_voided', {}); S.q = r.quote; S.matMsg = ''; render(); window.scrollTo(0, 0); } else { b.disabled = false; setSave(r.error || T.errGen); } }).catch(function () { b.disabled = false; setSave(T.errGuardar); });
     } else if (b.id === 'del') {
       if (!window.confirm(tx('confBorrar'))) return;
       api('delete', { id: q.id }).then(function (r) { if (r._status === 200) location.href = selfHref(); else setSave(r.error || T.errGen); });
@@ -1007,7 +1018,7 @@
     save().then(function (ok) { return ok ? api('sent', { id: q.id }) : { _status: 0, error: T.noEnviado }; }).then(function (r) {
       btn.disabled = false;
       if (r._status !== 200) { if (win) win.close(); setSave(r.error || T.errGen); return; }
-      S.q = Object.assign(S.q, { estado: r.quote.estado, sent_at: r.quote.sent_at, caducado: r.quote.caducado, wa_text: r.quote.wa_text, public_url: r.quote.public_url });
+      S.q = Object.assign(S.q, { estado: r.quote.estado, sent_at: r.quote.sent_at, caducado: r.quote.caducado, anulable: r.quote.anulable, wa_text: r.quote.wa_text, public_url: r.quote.public_url });
       setSave(T.guardado);
       var tel = String(q.cliente_telefono || '').replace(/\D/g, '');
       if (tel.length === 9) tel = '34' + tel;

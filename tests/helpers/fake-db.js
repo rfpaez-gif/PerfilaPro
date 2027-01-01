@@ -32,7 +32,8 @@ export function fakeDb(cfg = {}) {
     download: vi.fn(async () => ({ data: new Blob([Buffer.from([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3])]), error: null })),
     remove: vi.fn(async () => ({ error: null })),
   };
-  return { db: { from, storage: { from: vi.fn(() => bucket) } }, log, bucket };
+  const rpc = vi.fn(async (fn, args) => (cfg['rpc.' + fn] ? cfg['rpc.' + fn](args) : { data: true, error: null }));
+  return { db: { from, rpc, storage: { from: vi.fn(() => bucket) } }, log, bucket };
 }
 
 export const post = (body, ip = '9.9.9.9') => ({ httpMethod: 'POST', body: JSON.stringify(body), headers: { 'x-forwarded-for': ip } });

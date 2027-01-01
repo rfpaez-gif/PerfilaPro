@@ -110,6 +110,6 @@ describe('nota de trabajo', () => {
   it('WhatsApp y prompt hablan de una nota, en los dos idiomas', () => {
     expect(QT.waSendText({ card: CARD.data, quote: NOTA, url: 'U' })).toMatch(/^Hola Ana, soy Pepe\. Te paso la factura proforma del trabajo: 121,00.€ con IVA\. La puedes ver aquí: U$/);
     expect(QT.waSendText({ card: { nombre: 'Pep', idioma: 'ca' }, quote: NOTA, url: 'U' })).toContain('la factura proforma de la feina');
-    expect(AI.systemPrompt({ idioma: 'es', tipo: 'nota' })).toContain('YA HA HECHO');
+    expect(AI.systemPrompt({ idioma: 'es', tipo: 'nota', origen: 'dictado' })).toContain('YA HA HECHO');
   });
 });
