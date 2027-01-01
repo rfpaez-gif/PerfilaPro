@@ -1,8 +1,34 @@
 # Estado de la revisión previa al lanzamiento
 
-Última actualización: 1 de enero de 2027, después de publicar las fases 1 a 3.
+Última actualización: 1 de enero de 2027, límites de IA, en la rama y sin publicar.
 
 > Se actualiza y se sube al cerrar cada punto. Lo que bloquea va arriba. Este repositorio es público: aquí no van claves, datos personales ni detalles de fallos de seguridad sin corregir.
+
+## En la rama, sin publicar: falta la revisión de Claude
+
+Límites de IA, dictado, petición pública y anulados. Hace falta Rafa para:
+
+1. **Medir el coste de las fotos.** No puedo lanzarlo yo: GitHub no me da permiso. En GitHub: Actions → «Dictado (30 frases)» → Run workflow → rama `claude/focused-archimedes-oytjf3` → «fotos». Son 9 llamadas, calculo que menos de 0,02 $.
+2. **Autorizar la migración 061 en la base de pruebas** antes de abrir un enlace de prueba.
+3. **Al publicar, la migración 061 va antes que el código** en la base real. Sin ella, la IA no funciona y todo sigue a mano.
+
+| Cambio | Comprobación |
+|---|---|
+| Con Kit, 15 usos al día y 100 al mes; gratis, 15 en total. Dictados y fotos en la misma cuenta | Postgres local: 40 llamadas a la vez, pasan 15 |
+| Topes de 1 €/día, 20 €/mes y 5 €/mes para las gratis | Postgres local: con tope de 1 €, 30 llamadas a la vez de 0,10 € gastan 1,00 €. Si se acaban los 5 €, las de pago siguen |
+| El coste de cada llamada queda guardado. Antes de llamar se reserva el máximo posible | Pruebas automáticas. Con la IA real, sin medir |
+| Aviso a Rafa al 70 % y al cortar, una vez por periodo | Pruebas automáticas; correo real, sin enviar |
+| Interruptor y gasto en el panel de administración | Navegador, con respuestas simuladas |
+| «plaza Nueva, 60 euros»: 60 sale como dicho. «Cambiar tres enchufes»: 3 no | Las dos añadidas como pruebas, con 12 variantes. Las 30 frases, sin repetir con la IA real |
+| 20 peticiones al día por profesional y 50 correos al día en total | Postgres local: 60 a la vez, entran 20. Sin correo, la petición se guarda y se ve en el editor |
+| El anulado muestra su importe tachado y no suma, en pantalla y en Excel | Navegador en español y catalán; el Excel, con pruebas automáticas |
+| Anular no devuelve el gratis | Prueba automática |
+
+Cómo se cuenta:
+
+- Un uso es una llamada a la IA: un dictado con sus fotos, o cada foto de un albarán. Si la IA rechaza la llamada, no gasta uso; si se corta a medias, sí.
+- 1 $ se cuenta como 1 €, sin IVA. Las tarjetas de prueba de Rafa cuentan como de pago.
+- El tope de 50 correos lo he elegido yo: deja libre la mitad de los 100 diarios que da el plan gratuito de Resend, si es el que hay.
 
 ## Publicado el 1 de enero de 2027. Hace falta Rafa para:
 
@@ -52,7 +78,7 @@
 | Enlaces de edición renovados, **ya en producción** | 25 de 25 cambiados, todos distintos. Los de tutores de Cantera no estaban afectados |
 | Copia diaria cifrada en Netlify, 30 días (migración 060). Aviso por correo si falla | Restaurada en un Postgres local con la estructura real y datos inventados: 36 tablas y 4.204 filas iguales. Con la frase equivocada no se abre |
 | El dictado del autónomo va aparte de lo que pide el cliente. Un precio solo sale como dicho si está en el texto | Pruebas con respuestas escritas a mano. Las 30 frases con la IA real, 30 de 30 en tres pasadas |
-| Límite diario de IA por tarjeta: 20 borradores y 40 fotos, guardado en la base | Postgres: 20 llamadas a la vez con límite 5, pasan 5 |
+| Límite diario de IA por tarjeta: 20 borradores y 40 fotos, guardado en la base (en la rama se sustituye por los nuevos) | Postgres: 20 llamadas a la vez con límite 5, pasan 5 |
 | Base de pruebas separada, con datos inventados y sin las tablas de clubes | Creada en Supabase |
 | Un enlace de prueba no se publica si usa la base o el Stripe reales; las pruebas automáticas no pueden llamar a la base real | Pruebas automáticas |
 | GitHub lleva a la rama `produccion` solo lo que pasa las pruebas | Visto en la primera publicación: `produccion` recibió el commit tras pasar las pruebas |
@@ -99,5 +125,7 @@ Tomadas: publicar tras su prueba, enlaces renovados, copia propia, pruebas que b
 
 ## Dudas para Claude
 
-1. Un presupuesto anulado sale en el registro con total 0. ¿Es mejor enseñar el importe original tachado?
-2. Anular no devuelve el presupuesto gratis. ¿Debe devolverlo si el cliente no llegó a abrirlo?
+1. ¿Vale 50 como tope diario de correos de peticiones?
+2. Cuatro fotos de albarán gastan cuatro usos; un dictado con cuatro fotos, uno. ¿Es lo que se quería?
+
+Resueltas: el anulado enseña su importe tachado, y anular no devuelve el gratis.
