@@ -4,6 +4,25 @@
 
 > Se actualiza y se sube al cerrar cada punto. Lo que bloquea va arriba. Este repositorio es público: aquí no van claves, datos personales ni detalles de fallos de seguridad sin corregir.
 
+## En la rama, sin publicar: «Pedir presupuesto con fotos» en los ejemplos
+
+Hace falta Rafa para:
+
+1. **Dar el visto bueno a abrir la PR** y probarlo en su enlace de prueba, en un móvil: un ejemplo y un perfil de prueba real.
+2. **Confirmar la franja.** Con el texto nuevo, la mini web ya no dice «Perfil de ejemplo» arriba. El aviso sale al pulsar WhatsApp y al abrir el formulario.
+
+El fallo estaba solo en los perfiles de ejemplo, en español y catalán. Los reales ya abrían el formulario de cliente, y es el que se reutiliza.
+
+| Cambio | Dónde |
+|---|---|
+| El botón abre el formulario de cliente. Avisa de que es un ejemplo, no envía ni guarda nada, y al final enseña cómo llegaría la petición y el botón al alta | Ejemplos |
+| El botón de WhatsApp también llevaba al alta: ahora muestra un aviso | Ejemplos |
+| Franja: «¿Eres profesional? Haz tu primer presupuesto →» | Ejemplos |
+| Primero se elige el servicio (los suyos u «Otra cosa»), y se pide la población, obligatoria, en vez de dirección o zona | Todos |
+| El servicio elegido llega al principio del texto de la petición | Todos |
+
+Comprobado: 2.191 pruebas en verde, con 16 nuevas del recorrido del cliente; y en un navegador con tamaño de iPhone, ejemplo y perfil real, es y ca, con y sin fotos, con base y correo simulados. Sin migración. Falta probarlo en Netlify con la base de pruebas y un correo real.
+
 ## En la rama, sin publicar: ajustar el precio y límite
 
 Hace falta Rafa para:

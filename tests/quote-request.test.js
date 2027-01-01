@@ -28,7 +28,7 @@ function fakeDb({ card = CARD, insertError = null, uploadError = null, contar = 
 }
 
 const post = (body, ip = '1.1.1.1') => ({ httpMethod: 'POST', body: JSON.stringify(body), headers: { 'x-forwarded-for': ip } });
-const okBody = (over = {}) => Object.assign({ slug: 'mohamed-alami', nombre: 'Marisa', telefono: '644888999', texto: 'Gotea el grifo', urgencia: 'urgente', info_ack: true, fotos: [{ base64: JPEG }] }, over);
+const okBody = (over = {}) => Object.assign({ slug: 'mohamed-alami', nombre: 'Marisa', telefono: '644888999', direccion: 'Orihuela', texto: 'Gotea el grifo', urgencia: 'urgente', info_ack: true, fotos: [{ base64: JPEG }] }, over);
 
 describe('quote-request', () => {
   let email, track;

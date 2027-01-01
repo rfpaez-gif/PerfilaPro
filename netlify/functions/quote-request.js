@@ -1,8 +1,9 @@
 // «Pedir presupuesto con fotos» · endpoint PÚBLICO (Fase 1 del Kit).
 //
 // GET  /api/quote-request?slug=...   → datos mínimos del autónomo para
-//      pintar el formulario (nombre, oficio, zona, foto) o 404 si esa
-//      mini web no acepta peticiones.
+//      pintar el formulario (nombre, oficio, zona, servicios, foto) o 404 si
+//      esa mini web no acepta peticiones. Los demo-* lo abren como ejemplo:
+//      la página no envía y el POST les responde 404.
 // POST /api/quote-request             → crea la petición: sube las fotos
 //      al bucket privado QuoteRequests, inserta la fila y avisa al
 //      autónomo por email. Honeypot `website` + rate limit por IP.
@@ -29,12 +30,12 @@ const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KE
 const MAX_PETICIONES_DIA = 20;
 const MAX_CORREOS_DIA = 50;
 
-const CARD_FIELDS = 'slug, nombre, tagline, zona, foto_url, idioma, email, status, deleted_at, public_card, card_kind, organization_id, edit_token, edit_token_expires_at';
+const CARD_FIELDS = 'slug, nombre, tagline, zona, servicios, foto_url, idioma, email, status, deleted_at, public_card, card_kind, organization_id, edit_token, edit_token_expires_at';
 
 function makeHandler(db, emailClient, { track = capture, newId = () => crypto.randomUUID() } = {}) {
-  async function loadCard(slug) {
+  async function loadCard(slug, { ejemplos = false } = {}) {
     const { data } = await db.from('cards').select(CARD_FIELDS).eq('slug', slug).is('deleted_at', null).maybeSingle();
-    return data && Q.cardAcceptsQuotes(data) ? data : null;
+    return data && (Q.cardAcceptsQuotes(data) || (ejemplos && Q.isExampleCard(data))) ? data : null;
   }
 
   // Número que toca hoy, o 0 si ya se ha llegado. Si la base falla, se deja pasar.
@@ -52,13 +53,16 @@ function makeHandler(db, emailClient, { track = capture, newId = () => crypto.ra
     if (event.httpMethod === 'GET') {
       const slug = String((event.queryStringParameters || {}).slug || '').toLowerCase().trim();
       if (!/^[a-z0-9-]{1,80}$/.test(slug)) return Q.json(400, { error: 'Parámetros inválidos' });
-      const card = await loadCard(slug);
+      // Los ejemplos abren el formulario, pero el POST de abajo no los acepta.
+      const card = await loadCard(slug, { ejemplos: true });
       if (!card) return Q.json(404, { error: 'Este profesional no recibe peticiones por aquí.' });
       return Q.json(200, {
         slug: card.slug,
         nombre: card.nombre,
         oficio: card.tagline || '',
         zona: card.zona || '',
+        servicios: Q.serviceNames(card),
+        ejemplo: Q.isExampleCard(card),
         foto_url: card.foto_url || null,
         idioma: card.idioma === 'ca' ? 'ca' : 'es',
         max_fotos: Q.MAX_FOTOS,
@@ -90,6 +94,8 @@ function makeHandler(db, emailClient, { track = capture, newId = () => crypto.ra
         ? 'Aquest professional ja ha rebut moltes peticions avui. Truca-li o torna-ho a provar demà.'
         : 'Este profesional ya ha recibido muchas peticiones hoy. Llámale o vuelve a probar mañana.' });
     }
+
+    req.texto = Q.textWithService(card, req.servicio, req.texto);
 
     const id = newId();
     const paths = [];
