@@ -4,13 +4,12 @@
 
 > Se actualiza y se sube al cerrar cada punto. Lo que bloquea va arriba. Este repositorio es público: aquí no van claves, datos personales ni detalles de fallos de seguridad sin corregir.
 
-## Portada y lo que recibe quien contrata: hecho en la rama, sin publicar
+## Portada y lo que recibe quien contrata: publicado el 2 de enero (PR #211)
 
 Hace falta Rafa para:
 
-1. **Ver las capturas y decir si se publica.**
-2. **Decidir los términos (apartado 6).** Dicen que se paga con tarjeta, que se renueva solo, que llega factura con cada cobro y que se cancela desde «Gestionar mi suscripción». Nada de eso funciona con el pago online apagado. No se han tocado.
-3. **Aclarar con la gestoría la factura de los Kits cobrados a mano.** La portada ya no promete factura, pero quien pague la puede pedir.
+1. **Decidir los términos (apartado 6).** Dicen que se paga con tarjeta, que se renueva solo, que llega factura con cada cobro y que se cancela desde «Gestionar mi suscripción». Nada de eso funciona con el pago online apagado. No se han tocado.
+2. **Aclarar con la gestoría la factura de los Kits cobrados a mano.** La portada ya no promete factura, pero quien pague la puede pedir.
 
 Hecho, en español y catalán:
 
@@ -21,6 +20,25 @@ Hecho, en español y catalán:
 Cuando se encienda el pago online hay que volver a cambiar la portada (pie de precios y las preguntas de contratar y cancelar).
 
 Comprobado: 2.177 pruebas en verde y las pantallas y correos en un navegador, con datos inventados. El correo nuevo no se ha enviado de verdad.
+
+## «Pedir presupuesto con fotos» en los ejemplos: publicado el 1 de enero (PR #210)
+
+Hace falta Rafa para:
+
+1. **Probarlo en un móvil de verdad**, si no lo ha hecho ya.
+
+El fallo estaba solo en los perfiles de ejemplo, en español y catalán. Los reales ya abrían el formulario de cliente, y es el que se reutiliza.
+
+| Cambio | Dónde |
+|---|---|
+| El botón abre el formulario de cliente. Avisa de que es un ejemplo, no envía ni guarda nada, y al final enseña cómo llegaría la petición y el botón al alta | Ejemplos |
+| El botón de WhatsApp también llevaba al alta: ahora muestra un aviso | Ejemplos |
+| Franja: «¿Eres profesional? Haz tu primer presupuesto →», ahora más fina y con los colores de la web, y etiqueta «Perfil de ejemplo» bajo el oficio | Ejemplos |
+| Primero se elige el servicio (los suyos u «Otra cosa»), y se pide la población, obligatoria, en vez de dirección o zona | Todos |
+| La franja del presupuesto de ejemplo lleva los mismos colores | Ejemplos |
+| El servicio elegido llega al principio del texto de la petición | Todos |
+
+Comprobado: 2.191 pruebas en verde en GitHub, 16 de ellas nuevas. En el enlace de prueba de la PR #210, con tamaño de iPhone: los ejemplos en es y ca no envían nada, y cuatro peticiones a dos perfiles de prueba (es y ca, con y sin foto) se guardan en el profesional correcto. Sin migración. Falta un móvil de verdad y ver llegar un correo: los perfiles de prueba usan direcciones ficticias.
 
 ## Ajustar el precio y límite: publicado el 1 de enero (PR #209)
 

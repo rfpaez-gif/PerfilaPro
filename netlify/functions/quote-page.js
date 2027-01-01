@@ -124,10 +124,10 @@ h1{font-family:'Source Serif 4',Georgia,serif;font-weight:600;font-size:1.6rem;l
 .warn{background:#FEF2F2;color:#991B1B;border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
 textarea{width:100%;border:1.5px solid #E5E7EB;border-radius:12px;padding:12px;font-family:inherit;font-size:15px;line-height:1.4;min-height:80px}
 .pdf{display:inline-block;margin-top:14px;color:#00A865;font-weight:600;font-size:14px}
-.ex{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#FEF3C7;color:#92400E;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px;font-weight:700;text-decoration:none}
+.ex{display:flex;justify-content:space-between;gap:12px;align-items:center;background:#0A1F44;color:#fff;border-radius:14px;padding:10px 10px 10px 16px;margin:0 0 14px;font-size:14px;line-height:1.3;font-weight:500;text-decoration:none}
 .mini{display:block;margin-top:14px;padding:12px 14px;border:1px solid #E5E7EB;border-radius:12px;color:#0A1F44;font-weight:600;font-size:14.5px;text-decoration:none;text-align:center}
 .pie{text-align:center;color:#9CA3AF;font-size:12px;margin-top:18px}
-.ex span:first-child{flex:1;min-width:0}.ex span:last-child{white-space:nowrap}
+.ex span:first-child{flex:1;min-width:0}.ex span:last-child{white-space:nowrap;padding:8px 14px;border-radius:999px;background:#00C277;color:#0A1F44;font-weight:700}
 [hidden]{display:none!important}`;
 
 function renderQuote({ quote, card, lang, preview, example }) {
