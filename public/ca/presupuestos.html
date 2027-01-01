@@ -71,6 +71,7 @@
     .bar .in2{max-width:620px;margin:0 auto;display:flex;align-items:center;gap:12px}
     .bar .tot{flex:1;line-height:1.1}.bar .tot small{display:block;color:var(--color-gris-500);font-size:12px}.bar .tot b{font-size:22px}
     .bar .b{padding:14px 18px}
+    .bar-note{max-width:620px;margin:0 auto 10px;background:#FEF2F2;color:#991B1B;border-radius:10px;padding:9px 12px;font-size:14px;line-height:1.4}.bar-note[hidden]{display:none}
     .save{font-size:12px;color:var(--color-gris-500);text-align:right;min-height:16px;margin:-6px 0 8px}
     .news{margin-bottom:12px}.news small{display:block;font-size:12.5px;font-weight:500;margin-top:2px}
     .reglnk{justify-content:space-between;margin-bottom:12px}
@@ -124,7 +125,7 @@
 </head>
 <body>
 <main class="w" id="app" aria-live="polite"><div class="load"><div class="spin"></div></div></main>
-<div class="bar" id="bar" hidden><div class="in2"><div class="tot"><small id="barLbl"></small><b id="barTot">0 €</b></div><button class="b wa" type="button" id="barSend"></button></div></div>
+<div class="bar" id="bar" hidden><div class="bar-note" id="barNote" role="alert" hidden></div><div class="in2"><div class="tot"><small id="barLbl"></small><b id="barTot">0 €</b></div><button class="b wa" type="button" id="barSend"></button></div></div>
 
 <script>
 (function () {
@@ -176,6 +177,7 @@
       confBorrar: '¿Borrar este presupuesto?', confEst: function (n) { return 'Tienes ' + n + (n === 1 ? ' precio orientativo' : ' precios orientativos') + ' sin revisar. ¿Lo envías igualmente?'; },
       sinLineas: 'Añade al menos una línea antes de enviarlo.',
       guardando: 'Guardando…', guardado: 'Guardado ✓', errGuardar: 'No se ha guardado. Revisa la conexión.',
+      noEnviado: 'No se ha enviado: los últimos cambios no se han guardado. Revisa la conexión y vuelve a probar.', negativo: 'No se puede poner un importe negativo. Para hacer un descuento, baja el precio de una línea.', confCero: 'El total es 0 €. ¿Lo envías igualmente?',
       aceptado: function (d) { return '✅ El cliente lo aceptó el ' + d + '. Ya no se puede cambiar.'; },
       rechazado: function (d) { return 'El cliente respondió «ahora no» el ' + d + '.'; },
       suNota: 'Su mensaje:',
@@ -265,6 +267,7 @@
       confBorrar: 'Esborrar aquest pressupost?', confEst: function (n) { return 'Tens ' + n + (n === 1 ? ' preu orientatiu' : ' preus orientatius') + ' sense revisar. L’envies igualment?'; },
       sinLineas: 'Afegeix almenys una línia abans d’enviar-lo.',
       guardando: 'Desant…', guardado: 'Desat ✓', errGuardar: 'No s’ha desat. Revisa la connexió.',
+      noEnviado: 'No s’ha enviat: els últims canvis no s’han desat. Revisa la connexió i torna-ho a provar.', negativo: 'No es pot posar un import negatiu. Per fer un descompte, abaixa el preu d’una línia.', confCero: 'El total és 0 €. L’envies igualment?',
       aceptado: function (d) { return '✅ El client el va acceptar el ' + d + '. Ja no es pot canviar.'; },
       rechazado: function (d) { return 'El client va respondre «ara no» el ' + d + '.'; },
       suNota: 'El seu missatge:',
@@ -324,9 +327,20 @@
   function tx(k) { return S.nota && T.n[k] !== undefined ? T.n[k] : T[k]; }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function r2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
-  // «1.250,50» y «1250,50» valen lo mismo.
-  function num(v) { v = String(v); var n = Number((v.indexOf(',') >= 0 ? v.replace(/\./g, '') : v).replace(',', '.')); return isFinite(n) ? n : 0; }
+  // Importes: igual que lib/money.js (tests/money.test.js los compara).
+  function r2(n) { return Math.round(Number((Number(n) * 100).toPrecision(15))) / 100; }
+  function lineTotal(p) { return r2(r2(num(p.cantidad)) * r2(num(p.precio))); }
+  function sumLines(ps) { return r2((ps || []).reduce(function (a, p) { return a + lineTotal(p); }, 0)); }
+  // Lo que se escribe a mano: «1.250,50», «1250,50» y «1250.50» valen lo mismo,
+  // y «1.250» son mil doscientos cincuenta (grupos de tres = miles).
+  function num(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    v = String(v == null ? '' : v).replace(/[\s€]/g, '');
+    if (v.indexOf(',') >= 0 && v.lastIndexOf('.') > v.indexOf(',')) v = v.replace(/,/g, '');
+    else if (v.indexOf(',') >= 0) v = v.replace(/\./g, '').replace(',', '.');
+    else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(v)) v = v.replace(/\./g, '');
+    var n = Number(v); return isFinite(n) ? n : 0;
+  }
   function eur(n) { return new Intl.NumberFormat(L === 'ca' ? 'ca-ES' : 'es-ES', { style: 'currency', currency: 'EUR' }).format(n || 0); }
   function eurR(n) { return new Intl.NumberFormat(L === 'ca' ? 'ca-ES' : 'es-ES', { style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0 }).format(n || 0); }
   function fmtN(n) { return new Intl.NumberFormat(L === 'ca' ? 'ca-ES' : 'es-ES', { maximumFractionDigits: 2, useGrouping: false }).format(n || 0); }
@@ -342,7 +356,7 @@
   }
 
   function totals(q) {
-    var base = r2((q.partidas || []).reduce(function (a, p) { return a + num(p.cantidad) * num(p.precio); }, 0));
+    var base = sumLines(q.partidas);
     var iva = r2(base * num(q.iva) / 100);
     return { base: base, iva: iva, total: r2(base + iva) };
   }
@@ -614,7 +628,7 @@
     var units = ['ud', 'h', 'm', 'm2', 'servicio'].map(function (u) { return '<option value="' + u + '"' + (p.unidad === u ? ' selected' : '') + '>' + esc(T.units[u]) + '</option>'; }).join('');
     return '<div class="ln" data-i="' + i + '">' +
       '<div class="c"><input data-f="concepto" value="' + esc(p.concepto) + '" maxlength="120" aria-label="' + esc(T.concepto) + '"' + (ro ? ' readonly' : '') + '>' +
-      '<span class="imp" data-imp>' + eur(num(p.cantidad) * num(p.precio)) + '</span>' +
+      '<span class="imp" data-imp>' + eur(lineTotal(p)) + '</span>' +
       (ro ? '' : '<button class="x" type="button" data-del="' + i + '" aria-label="✕">✕</button>') + '</div>' +
       '<div class="r"><span class="qty"><button type="button" data-step="-1" aria-label="−">−</button><input data-f="cantidad" inputmode="decimal" value="' + esc(fmtN(p.cantidad)) + '"><button type="button" data-step="1" aria-label="+">+</button></span>' +
       '<select class="un" data-f="unidad">' + units + '</select><span class="tm">×</span>' +
@@ -635,13 +649,13 @@
     var c = d.coste, base = p.margen.modo === 'pct' ? (c === null ? null : c * (1 + num(p.margen.pct) / 100)) : (d.tarifa || c);
     d.pvp = base === null ? 0 : r2(base);
   }
-  function matSum(p) { p.precio = r2(p.detalle.reduce(function (a, d) { return a + r2(num(d.cantidad) * num(d.pvp)); }, 0)); }
+  function matSum(p) { p.precio = sumLines(p.detalle.map(function (d) { return { cantidad: d.cantidad, precio: d.pvp }; })); }
   function matDoubt(d) { return d.dudoso || !num(d.pvp) || !num(d.cantidad); }
   function n4(v) { return v === null || v === undefined ? '' : String(Math.round(v * 1e4) / 1e4).replace('.', ','); }
   function matFoot(p) {
     var con = p.detalle.filter(function (d) { return d.coste !== null; }), falta = p.detalle.length - con.length;
     var coste = r2(con.reduce(function (a, d) { return a + num(d.cantidad) * d.coste; }, 0));
-    var cobra = r2(con.reduce(function (a, d) { return a + r2(num(d.cantidad) * num(d.pvp)); }, 0));
+    var cobra = sumLines(con.map(function (d) { return { cantidad: d.cantidad, precio: d.pvp }; }));
     var sinT = p.margen.modo === 'tarifa' ? con.filter(function (d) { return !d.tarifa && !d.manual; }).length : 0;
     return (con.length ? '<div><span>' + esc(T.mCuesta) + '</span><b>' + eur(coste) + '</b></div><div><span>' + esc(T.mCobras) + '</span><b>' + eur(cobra) + '</b></div><div style="color:' + (cobra < coste ? '#B91C1C' : '#00784A') + '"><span>' + esc(T.mGanas) + '</span><b>' + eur(r2(cobra - coste)) + '</b></div>' : '') +
       '<p class="hint">' + (falta ? esc(T.mFalta(falta)) + ' ' : '') + (sinT ? esc(T.mSinTarifa(sinT)) + ' ' : '') + esc(T.mSoloTu) + '</p>';
@@ -854,14 +868,21 @@
     if (box) box.innerHTML = '<div><span>' + esc(T.base) + '</span><span>' + eur(t.base) + '</span></div><div><span>' + esc(T.iva) + ' ' + num(S.q.iva) + ' %</span><span>' + eur(t.iva) + '</span></div><div class="big"><span>' + esc(T.total) + '</span><span>' + eur(t.total) + '</span></div>';
     document.getElementById('barTot').textContent = eur(t.total);
     var i40 = document.getElementById('iva40'); if (!i40) return;
-    var mat = S.q.partidas.filter(function (p) { return p.tipo === 'material'; }).reduce(function (a, p) { return a + num(p.cantidad) * num(p.precio); }, 0);
+    var mat = sumLines(S.q.partidas.filter(function (p) { return p.tipo === 'material'; }));
     var pct = t.base > 0 ? Math.round(mat / t.base * 1000) / 10 : 0;
     i40.innerHTML = num(S.q.iva) !== 10 || !pct || locked(S.q) ? '' : pct > 40 ? '<div class="warn" style="margin:10px 0 0">' + esc(T.m40no(fmtN(pct))) + '</div>'
       : '<p class="hint">' + esc(T.m40si(fmtN(pct))) + (String(S.q.notas || '').indexOf(T.m40frase) < 0 ? ' <button class="lnk" type="button" id="frase40">' + esc(T.m40add) + '</button>' : '') + '</p>';
   }
 
   // ── Guardado automático ─────────────────────────────────────────
-  function setSave(txt) { var s = document.getElementById('save'); if (s) s.textContent = txt; }
+  // Lo normal («Guardado ✓») va al pie; los avisos, junto al botón de enviar,
+  // que siempre está a la vista.
+  function setSave(txt) {
+    var s = document.getElementById('save'), n = document.getElementById('barNote');
+    var aviso = !!txt && txt !== T.guardando && txt !== T.guardado;
+    if (s) s.textContent = aviso ? '' : txt;
+    n.textContent = aviso ? txt : ''; n.hidden = !aviso;
+  }
   function patchOf(q) {
     var p = { cliente_nombre: q.cliente_nombre, cliente_telefono: q.cliente_telefono, cliente_direccion: q.cliente_direccion, titulo: q.titulo,
       partidas: q.partidas, iva: q.iva, notas: q.notas, validez_dias: q.validez_dias };
@@ -870,21 +891,26 @@
   }
   function schedule() {
     if (locked(S.q)) return;
-    S.dirty = true; setSave(T.guardando);
+    S.dirty = true; setSave(S.neg ? T.negativo : T.guardando);
     clearTimeout(S.timer); S.timer = setTimeout(save, 700);
   }
   function save() {
+    // Uno cada vez: si hay un guardado en marcha, se espera a saber si ha ido bien.
+    if (S.saving) return S.saving.then(save);
     if (!S.dirty) return Promise.resolve(true);
     S.dirty = false;
-    return api('update', { id: S.q.id, patch: patchOf(S.q) }).then(function (r) {
+    S.saving = api('update', { id: S.q.id, patch: patchOf(S.q) }).then(function (r) {
       if (r._status !== 200) { S.dirty = true; setSave(r.error || T.errGuardar); return false; }
       S.q.public_url = r.quote.public_url; S.q.wa_text = r.quote.wa_text; S.q.numero = r.quote.numero;
-      setSave(T.guardado); return true;
-    }).catch(function () { S.dirty = true; setSave(T.errGuardar); return false; });
+      if (!S.dirty) setSave(S.neg ? T.negativo : T.guardado); return true;
+    }).catch(function () { S.dirty = true; setSave(T.errGuardar); return false; })
+      .then(function (ok) { S.saving = null; return ok; });
+    return S.saving;
   }
 
   app.addEventListener('input', function (e) {
     var t = e.target; if (!S.q) return;
+    if (['precio', 'cantidad'].indexOf(t.dataset.f) >= 0 || ['cantidad', 'coste', 'pvp'].indexOf(t.dataset.mf) >= 0) S.neg = num(t.value) < 0;
     if (matInput(t)) return;
     if (t.dataset.k) { S.q[t.dataset.k] = t.value; schedule(); return; }
     var ln = t.closest('.ln'); if (!ln || !t.dataset.f) return;
@@ -895,7 +921,7 @@
       p.precio = Math.max(0, num(t.value));
       if (p.estimado) { p.estimado = false; t.parentNode.classList.remove('est'); var b = ln.querySelector('.est-b'); if (b) b.remove(); }
     }
-    ln.querySelector('[data-imp]').textContent = eur(num(p.cantidad) * num(p.precio));
+    ln.querySelector('[data-imp]').textContent = eur(lineTotal(p));
     paintTotals(); schedule();
   });
   app.addEventListener('change', function (e) {
@@ -928,7 +954,7 @@
       var step = p.unidad === 'h' ? 0.5 : 1;
       p.cantidad = Math.max(0, r2(num(p.cantidad) + step * Number(b.dataset.step)));
       ln.querySelector('[data-f="cantidad"]').value = fmtN(p.cantidad);
-      ln.querySelector('[data-imp]').textContent = eur(num(p.cantidad) * num(p.precio));
+      ln.querySelector('[data-imp]').textContent = eur(lineTotal(p));
       paintTotals(); schedule();
     } else if (b.dataset.del) {
       q.partidas.splice(Number(b.dataset.del), 1); render(); schedule();
@@ -950,7 +976,8 @@
       app.querySelectorAll('#iva button').forEach(function (x) { x.classList.toggle('on', x === b); });
       paintTotals(); schedule();
     } else if (b.id === 'copy') {
-      save().then(function () {
+      save().then(function (ok) {
+        if (!ok) { setSave(T.noEnviado); return; }
         var url = q.public_url;
         var done = function () { b.textContent = T.copiado; setTimeout(function () { b.textContent = T.copiar; }, 1800); };
         (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(done, function () { window.prompt('', url); });
@@ -968,14 +995,17 @@
     if (!q.partidas.length) { setSave(T.sinLineas); return; }
     var est = q.partidas.reduce(function (a, p) { return a + (p.detalle ? p.detalle.filter(matDoubt).length : p.estimado ? 1 : 0); }, 0);
     if (est && !window.confirm(T.confEst(est))) return;
+    if (!totals(q).total && !window.confirm(T.confCero)) return;
     // Se abre la ventana ya (gesto del usuario) y se rellena al guardar:
     // si se abre después de un fetch, Safari la bloquea.
     var win = window.open('', '_blank');
     var btn = this; btn.disabled = true;
-    save().then(function () { return api('sent', { id: q.id }); }).then(function (r) {
+    // Sin guardar no se envía: el cliente vería el importe anterior.
+    save().then(function (ok) { return ok ? api('sent', { id: q.id }) : { _status: 0, error: T.noEnviado }; }).then(function (r) {
       btn.disabled = false;
       if (r._status !== 200) { if (win) win.close(); setSave(r.error || T.errGen); return; }
       S.q = Object.assign(S.q, { estado: r.quote.estado, sent_at: r.quote.sent_at, wa_text: r.quote.wa_text, public_url: r.quote.public_url });
+      setSave(T.guardado);
       var tel = String(q.cliente_telefono || '').replace(/\D/g, '');
       if (tel.length === 9) tel = '34' + tel;
       var url = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(S.q.wa_text);

@@ -4,6 +4,7 @@ import { makeHandler as makeRespond } from '../netlify/functions/quote-respond.j
 import { makeHandler as makePage } from '../netlify/functions/quote-page.js';
 import { makeHandler as makePdf } from '../netlify/functions/quote-pdf.js';
 import { fakeDb, post, get } from './helpers/fake-db.js';
+const QT = require('../netlify/functions/lib/quotes.js');
 const { _resetRateLimit } = require('../netlify/functions/lib/rate-limit.js');
 
 const CARD = { data: { slug: 'pepe', nombre: 'Pepe Ruiz', tagline: 'Fontanero', zona: 'Orihuela', idioma: 'es', whatsapp: '34600123456', edit_token_expires_at: null }, error: null };
@@ -108,6 +109,12 @@ describe('quotes (autónomo)', () => {
     expect((await makeHandler(db2)(body({ action: 'update', id: 'q1', patch: { iva: 10 } }))).statusCode).toBe(409);
   });
 
+  it('update no pisa un presupuesto que el cliente acaba de aceptar', async () => {
+    const { db, log } = fakeDb({ 'cards.select.single': CARD, 'quotes.select.single': { data: Object.assign({}, QUOTE, { estado: 'visto' }), error: null } });
+    expect((await makeHandler(db)(body({ action: 'update', id: 'q1', patch: { iva: 10 } }))).statusCode).toBe(409);
+    expect(log.find(q => q.op === 'update').filters).toContainEqual(['neq', 'estado', 'aceptado']);
+  });
+
   it('sent: pasa a enviado y marca la petición como respondida', async () => {
     const { db, log } = fakeDb({ 'cards.select.single': CARD, 'quotes.select.single': { data: QUOTE, error: null }, 'quotes.update.single': { data: Object.assign({}, QUOTE, { estado: 'enviado' }), error: null } });
     const res = await makeHandler(db)(body({ action: 'sent', id: 'q1' }));
@@ -174,13 +181,34 @@ describe('quote-respond (cliente)', () => {
       'quotes.update.single': { data: Object.assign({}, sent, { estado: 'aceptado' }), error: null },
       'cards.select.single': { data: { slug: 'pepe', nombre: 'Pepe', email: 'pepe@example.com', idioma: 'es', edit_token: 'tok', edit_token_expires_at: null }, error: null },
     });
-    const res = await makeRespond(db, email)(post({ t: TOKEN, action: 'aceptar' }));
+    const res = await makeRespond(db, email)(post({ t: TOKEN, action: 'aceptar', v: QT.clientVersion(sent) }));
     expect(res.statusCode).toBe(200);
     expect(log.find(q => q.op === 'update').patch.estado).toBe('aceptado');
     const msg = email.emails.send.mock.calls[0][0];
     expect(msg.to).toBe('pepe@example.com');
     expect(msg.subject).toBe('Rafa Páez ha aceptado el presupuesto');
     expect(msg.html).toContain('/es/presupuestos?slug=pepe&amp;token=tok&amp;id=q1');
+  });
+
+  it('si el autónomo cambió el precio, el cliente no lo acepta sin verlo', async () => {
+    const visto = Object.assign({}, QUOTE, { estado: 'visto' });
+    const ahora = Object.assign({}, visto, { partidas: [Object.assign({}, QUOTE.partidas[0], { precio: 900 })] });
+    const page = await makePage(fakeDb({ 'quotes.select.single': { data: visto, error: null }, 'cards.select.single': { data: { slug: 'pepe', nombre: 'Pepe' }, error: null } }).db)(get({ t: TOKEN }));
+    const v = page.body.match(/ver="([a-f0-9]{16})"/)[1];
+    expect(v).toBe(QT.clientVersion(visto));
+    for (const b of [{ v }, {}]) {
+      const { db, log } = fakeDb({ 'quotes.select.single': { data: ahora, error: null } });
+      const res = await makeRespond(db, email)(post(Object.assign({ t: TOKEN, action: 'aceptar' }, b)));
+      expect(res.statusCode).toBe(409);
+      expect(JSON.parse(res.body).changed).toBe(true);
+      expect(log.length).toBe(0);
+    }
+    // Cambio justo entre la lectura y el UPDATE: no toca ninguna fila.
+    const { db, log } = fakeDb({ 'quotes.select.single': { data: Object.assign({ updated_at: 'T1' }, visto), error: null } });
+    const res = await makeRespond(db, email)(post({ t: TOKEN, action: 'aceptar', v }));
+    expect(res.statusCode).toBe(409);
+    expect(log[0].filters).toContainEqual(['eq', 'updated_at', 'T1']);
+    expect(email.emails.send).not.toHaveBeenCalled();
   });
 
   it('no se puede rechazar uno aceptado ni responder a un borrador', async () => {

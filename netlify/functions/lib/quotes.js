@@ -8,6 +8,7 @@
 const crypto = require('crypto');
 const { buildEmailLayout, COLORS } = require('./email-layout');
 const MAT = require('./materials');
+const { r2, lineTotal, sumLines } = require('./money');
 
 const TIPOS = ['material', 'mano_obra', 'desplazamiento', 'otro'];
 const UNIDADES = ['ud', 'h', 'm', 'm2', 'servicio'];
@@ -29,7 +30,6 @@ function stripTags(s) {
 function stripTagsMultiline(s) {
   return String(s == null ? '' : s).replace(/<[^>]*>/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
 }
-const r2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 function num(v, min, max) {
   const n = typeof v === 'string' ? Number(v.replace(',', '.')) : Number(v);
   if (!Number.isFinite(n)) return min;
@@ -57,7 +57,7 @@ function sanitizePartidas(arr) {
 }
 
 function totals(q) {
-  const base = r2((q.partidas || []).reduce((a, p) => a + num(p.cantidad, 0, 1e5) * num(p.precio, 0, 1e6), 0));
+  const base = sumLines((q.partidas || []).map(p => ({ cantidad: num(p.cantidad, 0, 1e5), precio: num(p.precio, 0, 1e6) })));
   const ivaPct = IVAS.includes(Number(q.iva)) ? Number(q.iva) : 21;
   const iva = r2(base * ivaPct / 100);
   return { base, iva_pct: ivaPct, iva, total: r2(base + iva) };
@@ -124,6 +124,13 @@ function validDate(v) {
 }
 // Hoy en España, no en UTC: de madrugada no coinciden.
 const todayMadrid = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+
+// Huella de lo que el cliente ve y acepta. La página la manda al aceptar: si
+// el autónomo ha cambiado algo mientras tanto, no se acepta a ciegas.
+function clientVersion(q) {
+  const seen = [q.numero, q.titulo || '', q.notas || '', q.validez_dias || 30, totals(q), MAT.clientLines(q)];
+  return crypto.createHash('sha256').update(JSON.stringify(seen)).digest('hex').slice(0, 16);
+}
 
 function newPublicToken() {
   return crypto.randomBytes(24).toString('hex');
@@ -221,6 +228,6 @@ function buildResponseEmail({ card, quote, accepted, nota, editUrl }) {
 module.exports = {
   TIPOS, TIPOS_DOC, UNIDADES, IVAS, ESTADOS, MAX_PARTIDAS, RETENTION_DAYS, WORK_RETENTION_YEARS, STR,
   esNota, canInvoice, isLocked, REGISTRO, registroEstado, setRegistroEstado, validDate, todayMadrid,
-  sanitizePartidas, sanitizePatch, totals, clientLines: MAT.clientLines, newPublicToken, nextNumero, publicUrl,
+  sanitizePartidas, sanitizePatch, totals, lineTotal, clientVersion, clientLines: MAT.clientLines, newPublicToken, nextNumero, publicUrl,
   retentionCutoff, workCutoff, waSendText, buildResponseEmail, fmtEur, r2, escHtml,
 };

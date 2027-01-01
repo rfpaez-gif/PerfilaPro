@@ -6,7 +6,7 @@
 
 const PDFDocument = require('pdfkit');
 const QRCode = require('qrcode');
-const { totals, fmtEur, esNota, clientLines } = require('./quotes');
+const { totals, fmtEur, esNota, clientLines, lineTotal } = require('./quotes');
 const { materialShare } = require('./materials');
 const { invoiceTotals } = require('./invoice-proposal');
 
@@ -92,7 +92,7 @@ function drawLines(doc, quote, S, lang, L, W, y, gap = 8) {
     doc.font('Helvetica').fontSize(10).fillColor(INK).text(p.concepto, cx.concepto, y, { width: cw.concepto });
     doc.text(`${fmtNum(p.cantidad, lang)}${unit ? ' ' + unit : ''}`, cx.cant, y, { width: cw.cant, align: 'right' });
     doc.text(fmtEur(p.precio, lang), cx.precio, y, { width: cw.precio, align: 'right' });
-    doc.font('Helvetica-Bold').text(fmtEur(p.cantidad * p.precio, lang), cx.importe, y, { width: cw.importe, align: 'right' });
+    doc.font('Helvetica-Bold').text(fmtEur(lineTotal(p), lang), cx.importe, y, { width: cw.importe, align: 'right' });
     y += h + gap;
   });
   doc.moveTo(L, y).lineTo(L + W, y).strokeColor(LINE).stroke();

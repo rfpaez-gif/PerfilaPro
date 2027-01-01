@@ -39,6 +39,7 @@ const T = {
     ejemplo: 'Presupuesto de ejemplo', ejemploCta: 'Haz el tuyo →',
     waDuda: (n, num) => `Hola ${n}, tengo una duda sobre el presupuesto ${num}: `,
     err: 'No se ha podido enviar. Vuelve a probar.',
+    cambio: 'Este presupuesto ha cambiado desde que lo abriste. Míralo otra vez antes de aceptarlo.', recargar: 'Ver el presupuesto actualizado',
     pie: 'Propuesta de presupuesto, no es una factura. Hecho con PerfilaPro.',
     nf: 'Este presupuesto no existe o ya no está disponible.',
     units: { ud: 'ud', h: 'h', m: 'm', m2: 'm²', servicio: '' },
@@ -58,6 +59,7 @@ const T = {
     ejemplo: 'Pressupost d’exemple', ejemploCta: 'Fes el teu →',
     waDuda: (n, num) => `Hola ${n}, tinc un dubte sobre el pressupost ${num}: `,
     err: 'No s’ha pogut enviar. Torna-ho a provar.',
+    cambio: 'Aquest pressupost ha canviat des que el vas obrir. Mira’l un altre cop abans d’acceptar-lo.', recargar: 'Veure el pressupost actualitzat',
     pie: 'Proposta de pressupost, no és una factura. Fet amb PerfilaPro.',
     nf: 'Aquest pressupost no existeix o ja no està disponible.',
     units: { ud: 'u', h: 'h', m: 'm', m2: 'm²', servicio: '' },
@@ -136,7 +138,7 @@ function renderQuote({ quote, card, lang, preview, example }) {
   const eur = n => QT.fmtEur(n, lang);
   const lines = QT.clientLines(quote).map((p) => {
     const unit = S.units[p.unidad] != null ? S.units[p.unidad] : p.unidad;
-    return `<div class="ln"><div><span class="c">${esc(p.concepto)}</span><span class="q">${fmtNum(p.cantidad, lang)}${unit ? ' ' + esc(unit) : ''} × ${eur(p.precio)}</span></div><div class="i">${eur(p.cantidad * p.precio)}</div></div>`;
+    return `<div class="ln"><div><span class="c">${esc(p.concepto)}</span><span class="q">${fmtNum(p.cantidad, lang)}${unit ? ' ' + esc(unit) : ''} × ${eur(p.precio)}</span></div><div class="i">${eur(QT.lineTotal(p))}</div></div>`;
   }).join('');
 
   const answered = quote.estado === 'aceptado' || quote.estado === 'rechazado';
@@ -165,18 +167,19 @@ function renderQuote({ quote, card, lang, preview, example }) {
   <div class="act" id="confirm" hidden><p style="margin:0;font-weight:700;font-size:17px;text-align:center">${esc(S.confirmAcc(eur(t.total)))}</p><button class="b g" type="button" data-a="aceptar">${S.si}</button><button class="b s" type="button" data-a="back">${S.cancelar}</button></div>
   <div class="act" id="reject" hidden><textarea id="nota" maxlength="500" placeholder="${esc(S.notaPh)}"></textarea><button class="b" type="button" data-a="rechazar">${S.enviarNo}</button><button class="b s" type="button" data-a="back">${S.cancelar}</button></div>
   <div id="err" class="warn" hidden>${S.err}</div>
+  <div class="act" id="changed" hidden><div class="warn">${S.cambio}</div><button class="b g" type="button" data-a="reload">${S.recargar}</button></div>
   <a class="pdf" href="/api/quote-pdf?t=${esc(quote.public_token)}" target="_blank" rel="noopener">📄 ${S.pdf}</a>
   ${miniHref ? `<a class="mini" href="${esc(miniHref)}" target="_blank" rel="noopener">${esc(S.mini(first))}</a>` : ''}
 </div><p class="pie">${S.pie}</p></div>
 <script>
-(function(){var tok=${jsStr(quote.public_token)},okA=${jsStr(S.okAcc(first))},okR=${jsStr(S.okRec(first))};
+(function(){var tok=${jsStr(quote.public_token)},ver=${jsStr(QT.clientVersion(quote))},okA=${jsStr(S.okAcc(first))},okR=${jsStr(S.okRec(first))};
 function $(i){return document.getElementById(i)}
-function show(id){['act','confirm','reject'].forEach(function(x){$(x).hidden=x!==id});$('err').hidden=true}
-function send(action,btn){btn.disabled=true;fetch('/api/quote-respond',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:tok,action:action,nota:action==='rechazar'?$('nota').value:''})})
-.then(function(r){if(!r.ok)throw 0;['act','confirm','reject'].forEach(function(x){$(x).hidden=true});var d=$('done');d.textContent=(action==='aceptar'?'✅ '+okA:okR);d.hidden=false;})
+function show(id){['act','confirm','reject','changed'].forEach(function(x){$(x).hidden=x!==id});$('err').hidden=true}
+function send(action,btn){btn.disabled=true;fetch('/api/quote-respond',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:tok,action:action,v:ver,nota:action==='rechazar'?$('nota').value:''})})
+.then(function(r){if(r.status===409)return r.json().then(function(j){if(!j.changed)throw 0;show('changed')});if(!r.ok)throw 0;['act','confirm','reject'].forEach(function(x){$(x).hidden=true});var d=$('done');d.textContent=(action==='aceptar'?'✅ '+okA:okR);d.hidden=false;})
 .catch(function(){btn.disabled=false;$('err').hidden=false})}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
-if(a==='ask')show('confirm');else if(a==='no')show('reject');else if(a==='back')show('act');else send(a,b)});
+if(a==='ask')show('confirm');else if(a==='no')show('reject');else if(a==='back')show('act');else if(a==='reload')location.reload();else send(a,b)});
 })();
 </script>`;
   return { title: `${S.title} ${quote.numero} · ${card.nombre}`, html: body };

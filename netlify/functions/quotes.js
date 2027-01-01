@@ -295,8 +295,10 @@ function makeHandler(db, deps = {}) {
         const patch = QT.sanitizePatch(body.patch);
         if (!QT.esNota(q)) delete patch.fecha_trabajo;
         patch.updated_at = new Date().toISOString();
-        const { data, error } = await withQF(f => db.from('quotes').update(patch).eq('id', q.id).eq('card_slug', slug).select(f).single());
-        if (error || !data) return RQ.json(500, { error: 'No se ha podido guardar' });
+        // `neq aceptado`: el cliente puede aceptar justo entre la lectura y el UPDATE.
+        const { data, error } = await withQF(f => db.from('quotes').update(patch).eq('id', q.id).eq('card_slug', slug).neq('estado', 'aceptado').select(f).maybeSingle());
+        if (error) return RQ.json(500, { error: 'No se ha podido guardar' });
+        if (!data) return RQ.json(409, { error: 'Tu cliente acaba de aceptar este presupuesto y ya no se puede cambiar. Recarga la página.' });
         return RQ.json(200, { quote: shape(data, card) });
       }
 
