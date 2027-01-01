@@ -27,10 +27,16 @@ describe('lib/kit · planes', () => {
     expect(KIT.priceIdFor('semanal', PRICES)).toBe(null);
   });
 
-  it('en producción solo se cobra con la clave real de Stripe', () => {
+  it('en producción solo se cobra con el interruptor encendido y la clave real de Stripe', () => {
     const { PROD_REF } = require('../netlify/functions/lib/entorno.js');
     const prod = Object.assign({ SUPABASE_URL: `https://${PROD_REF}.supabase.co` }, PRICES);
-    const online = key => KIT.planList(Object.assign({ STRIPE_SECRET_KEY: key }, prod)).some(p => p.online);
+    const online = (key, flag = '1') => KIT.planList(Object.assign({ STRIPE_SECRET_KEY: key, KIT_PAGO_ONLINE: flag }, prod)).some(p => p.online);
+    for (const off of ['', '0', 'true']) expect(online('sk_live_x', off)).toBe(false);
+    expect(KIT.planList(Object.assign({ STRIPE_SECRET_KEY: 'sk_live_x' }, prod)).some(p => p.online)).toBe(false);
+    // Apagarlo no afecta a las suscripciones que ya existan.
+    expect(KIT.planFromPriceId('price_a', prod)).toBe('anual');
+    expect(KIT.planFromPriceId('price_otro', prod)).toBe(undefined);
+    expect(KIT.planFromPriceId(undefined, {})).toBe(undefined);
     expect(online(undefined)).toBe(false);
     expect(online('sk_test_x')).toBe(false);
     expect(online('rk_test_x')).toBe(false);

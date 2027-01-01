@@ -7,7 +7,7 @@
 ## Bloqueado: hace falta Rafa
 
 1. **Visto bueno para publicar.** Rafa lo ha probado en su iPad, también con la IA, y funciona. Antes: clave de Anthropic y `BACKUP_PASSPHRASE` en «Production».
-2. **Cobros.** Stripe nunca ha cobrado en real. No impide publicar: los 5 gratis funcionan y el Kit se pide por email. Para cobrar: cuenta de Stripe activada, clave real, los tres precios, el webhook y las facturas resueltas con la gestoría.
+2. **Cobros.** Stripe nunca ha cobrado en real. No impide publicar: los 5 gratis funcionan y el Kit se pide por email. El pago online del Kit está apagado hasta poner `KIT_PAGO_ONLINE=1` en «Production», sea cual sea la clave de Stripe. Para cobrar: decidir el titular de la cuenta de Stripe, cuenta activada, clave real, los tres precios, el webhook y las facturas resueltas con la gestoría.
 3. **Encender la IA por pasos** (decisión de Rafa). En el enlace de prueba ya está encendida y las 30 frases están superadas: 30 de 30 en las tres pasadas. Rafa la ha probado y funciona. Falta la clave propia de producción, con tope de gasto.
 4. **Copia diaria.** Falta `BACKUP_PASSPHRASE` en Netlify, guardada también fuera. Empieza cuando se publique.
 

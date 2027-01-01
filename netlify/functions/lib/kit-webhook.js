@@ -128,7 +128,7 @@ async function handleKitSubscription({ db, subscription, deleted = false, now = 
   };
   // El plan real lo dice el Price de la suscripción (puede cambiar en el portal).
   const price = subscription.items && subscription.items.data && subscription.items.data[0] && subscription.items.data[0].price;
-  const planFromPrice = price && KIT.PLAN_IDS.find(id => KIT.priceIdFor(id) === price.id);
+  const planFromPrice = price && KIT.planFromPriceId(price.id);
   if (planFromPrice) patch.kit_plan = planFromPrice;
   else if (KIT.PLANS[md.plan]) patch.kit_plan = md.plan;
 
