@@ -3,15 +3,11 @@ name: Dictado (30 frases)
 # Las 30 frases del protocolo contra la IA real. Necesita el secreto
 # ANTHROPIC_API_KEY (Settings → Secrets and variables → Actions), con una clave
 # solo para esto y tope de gasto. Sin el secreto, se salta y lo dice.
+#
+# Solo a mano (Actions → Dictado → Run workflow): cada vez gasta unos 0,04 $.
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - netlify/functions/lib/quote-ai.js
-      - netlify/functions/lib/dictado.js
-      - scripts/frases-dictado.js
-      - scripts/probar-dictado.js
 
 permissions:
   contents: read

@@ -74,6 +74,7 @@ Después de publicar: páginas principales, presupuesto de ejemplo y su PDF abre
 - Con una clave de prueba de Stripe, la web ofrecía un pago que no admite tarjetas reales. Ahora ofrece pedir el Kit por email.
 - Con una pestaña antigua abierta se podía anular un trabajo que el cliente acababa de aceptar, sin saberlo. Corregido: pide recargar.
 - Seis pruebas que ya existían fallaron con los cambios. Una era un error de verdad (compatibilidad si falta la migración 056) y está corregido. Las otras cinco comprobaban reglas que han cambiado: borrar, los textos de la IA y las consultas.
+- Las 30 frases con la IA real se lanzaban solas en cada subida a la rama: cinco veces el 1 de enero, 0,21 $. Ahora solo se lanzan a mano, unos 0,04 $ cada vez.
 
 ## Qué queda pendiente
 
