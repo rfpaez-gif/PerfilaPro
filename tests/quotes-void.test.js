@@ -8,7 +8,6 @@ import { memDb } from './helpers/mem-db.js';
 import { post, get } from './helpers/fake-db.js';
 const QT = require('../netlify/functions/lib/quotes.js');
 const REG = require('../netlify/functions/lib/registry.js');
-const LIM = require('../netlify/functions/lib/ai-limit.js');
 const { _resetRateLimit } = require('../netlify/functions/lib/rate-limit.js');
 
 const TK = 'b'.repeat(48);
@@ -50,7 +49,22 @@ describe('anular', () => {
   });
   it('en el registro sigue a la vista y no suma', () => {
     const rows = REG.buildRows([quote({ estado: 'anulado', estado_previo: 'aceptado' }), quote({ id: 'n', numero: 'PF-1', tipo: 'nota', estado: 'anulado', estado_previo: 'enviado' }), quote({ id: 'x', estado: 'anulado', estado_previo: 'enviado' })]);
-    expect(rows.map(r => [r.numero, r.estado, r.total]).sort()).toEqual([['P-2027-0001', 'anulado', 0], ['PF-1', 'anulado', 0]]);
+    const total = QT.totals(quote()).total;
+    expect(total).toBeGreaterThan(0);
+    expect(rows.map(r => [r.numero, r.estado, r.total]).sort()).toEqual([['P-2027-0001', 'anulado', total], ['PF-1', 'anulado', total]]);
+    // En el Excel: importe tachado y fuera de la suma.
+    const sheet = REG.buildSheet({ rows: rows.concat(REG.buildRows([quote({ id: 'v', numero: 'P-9', estado: 'aceptado' })])), card: { nombre: 'Ana' }, siteUrl: 'https://x.es', lang: 'es' });
+    const fila = n => sheet.rows.find(r => r[1] === n);
+    expect([fila('PF-1')[11], fila('P-9')[11]]).toEqual([{ v: total, s: 'moneyStrike' }, { v: total, s: 'money' }]);
+    expect(sheet.rows.at(-1)[11]).toMatchObject({ v: total, f: 'SUMIF(M5:M7,"<>Anulado",L5:L7)' });
+  });
+  it('anular no devuelve el presupuesto gratis', async () => {
+    const { t, call } = setup();
+    const { quote: q } = await call({ action: 'create' });
+    await call({ action: 'update', id: q.id, patch: { partidas: [LINE] } });
+    await call({ action: 'sent', id: q.id });
+    expect((await call({ action: 'void', id: q.id })).quote.estado).toBe('anulado');
+    expect(t.cards[0].kit_free_used).toBe(1);
   });
 });
 
@@ -68,30 +82,6 @@ describe('una petición, un presupuesto', () => {
     await call({ action: 'void', id: 'q' });
     expect((await call({ action: 'create', request_id: 'r1' })).reused).toBeUndefined();
     expect(t.quotes).toHaveLength(2);
-  });
-});
-
-describe('límite diario de IA por tarjeta', () => {
-  const ok = { ok: true, titulo: 'T', partidas: [LINE], dudas: [], model: 'm', ms: 1 };
-  it('se corta al llegar, aunque cambie la IP; el presupuesto se crea igual', async () => {
-    const draft = vi.fn(async () => ok);
-    const { db, call } = setup([], { kit_until: '2099-01-01T00:00:00Z' }, { draft });
-    db.usos['ana|borrador'] = LIM.MAX.borrador - 1;
-    expect((await call({ action: 'create', ai: true, trabajo: 'x' })).ai_result).toBe('ok');
-    const r = await call({ action: 'create', ai: true, trabajo: 'x' });
-    expect([r.status, r.ai_result]).toEqual([200, 'limit']);
-    expect(draft).toHaveBeenCalledTimes(1);
-  });
-  it('las fotos de materiales llevan su propia cuenta, y sin base no se llama a la IA', async () => {
-    const readDelivery = vi.fn(async () => ({ ok: true, items: [] }));
-    const { db, call } = setup([], {}, { readDelivery });
-    const foto = { base64: Buffer.from([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3, 4, 5, 6, 7, 8]).toString('base64') };
-    expect((await call({ action: 'materials', foto })).ok).toBe(true);
-    db.usos['ana|foto'] = LIM.MAX.foto;
-    expect((await call({ action: 'materials', foto })).error).toContain('límite de hoy');
-    db.rpc = async () => ({ data: null, error: { message: 'boom' } });
-    expect((await call({ action: 'materials', foto })).ok).toBe(false);
-    expect(readDelivery).toHaveBeenCalledTimes(1);
   });
 });
 

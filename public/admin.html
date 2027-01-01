@@ -727,6 +727,18 @@
       </div>
     </div>
 
+    <!-- ── Ayuda con IA ── -->
+    <div class="pp-admin-section">
+      <div class="pp-admin-controls" style="margin-bottom:.75rem">
+        <div class="pp-admin-controls__title">Ayuda con IA</div>
+        <div class="pp-admin-filters">
+          <button class="pp-filter-btn" onclick="loadAi()">Ver gasto</button>
+          <button class="pp-filter-btn" id="aiSwitch" hidden></button>
+        </div>
+      </div>
+      <div id="aiBox" role="status"></div>
+    </div>
+
     <!-- ── Copias de la base ── -->
     <div class="pp-admin-section">
       <div class="pp-admin-controls" style="margin-bottom:.75rem">
@@ -1307,6 +1319,31 @@
         <td><button class="pp-action-btn pp-action-btn--reactivate" onclick="downloadInvoicePDF('${f.numero_factura}')">PDF ↓</button></td>
       </tr>`;
     }).join('');
+  }
+
+  // Gasto de la IA e interruptor. Sin IA, la app sigue a mano.
+  async function loadAi(encendida) {
+    const box = document.getElementById('aiBox'), sw = document.getElementById('aiSwitch');
+    const cambia = typeof encendida === 'boolean';
+    if (cambia && !encendida && !confirm('¿Apagar la ayuda con IA para todos? La app seguirá a mano.')) return;
+    sw.disabled = true;
+    try {
+      const res = await fetch('/api/ai-control', {
+        method: cambia ? 'POST' : 'GET', body: cambia ? JSON.stringify({ encendida }) : undefined,
+        headers: { 'Content-Type': 'application/json', 'x-admin-password': getPassword(), 'x-admin-session': getSession() },
+      });
+      if (!res.ok) { box.textContent = res.status === 401 ? 'Vuelve a entrar con tu código.' : 'No se ha podido.'; return; }
+      const j = await res.json(), L = j.limites;
+      const eur = (n, d = 2) => Number(n).toFixed(d).replace('.', ',') + ' €';
+      const linea = (t, v, max) => `<div>${t}: <strong>${eur(v, 3)}</strong> de ${eur(max)} (${Math.round(v * 100 / max)} %)</div>`;
+      const nombre = x => x.tipo === 'foto' ? 'Foto de materiales' : x.con_fotos ? 'Presupuesto con fotos' : 'Dictado sin fotos';
+      box.innerHTML = `<p><strong>${!j.configurada ? 'Sin clave de IA' : j.apagada ? 'Apagada' : 'Encendida'}</strong></p>`
+        + linea('Hoy', j.dia, L.eur_dia) + linea('Este mes', j.mes, L.eur_mes) + linea('De ello, cuentas gratis', j.gratis, L.eur_gratis_mes)
+        + j.tipos.map(x => `<div><small>${nombre(x)}: ${x.n} este mes, ${eur(x.media, 5)} de media y ${eur(x.maximo, 5)} la más cara</small></div>`).join('');
+      sw.hidden = false;
+      sw.textContent = j.apagada ? 'Encender la IA' : 'Apagar la IA';
+      sw.onclick = () => loadAi(!!j.apagada);
+    } catch (_) { box.textContent = 'No se ha podido.'; } finally { sw.disabled = false; }
   }
 
   // Copias cifradas: solo se abren con la frase que guarda el founder.

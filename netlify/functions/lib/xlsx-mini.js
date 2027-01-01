@@ -6,7 +6,7 @@
 //
 // Celda: null | texto | número | {v, s?} | {f, v, s?} | {date:'AAAA-MM-DD'} | {v, link}
 
-const STYLES = { base: 0, title: 1, head: 2, date: 3, money: 4, moneyBold: 5, link: 6, bold: 7 };
+const STYLES = { base: 0, title: 1, head: 2, date: 3, money: 4, moneyBold: 5, link: 6, bold: 7, moneyStrike: 8 };
 
 const xml = s => String(s).replace(/[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, '')
   .replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -40,10 +40,10 @@ const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships
 const PKG = 'http://schemas.openxmlformats.org/package/2006';
 
 const STYLES_XML = `${HEAD}<styleSheet xmlns="${NS}"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="#,##0.00\\ &quot;€&quot;"/></numFmts>`
-  + '<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><u/><sz val="11"/><color rgb="FF0563C1"/><name val="Calibri"/></font></fonts>'
+  + '<fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><u/><sz val="11"/><color rgb="FF0563C1"/><name val="Calibri"/></font><font><strike/><sz val="11"/><color rgb="FF6B7280"/><name val="Calibri"/></font></fonts>'
   + '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE6F9F0"/></patternFill></fill></fills>'
   + '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-  + `<cellXfs count="8">${[[0, 0, 0], [0, 1, 0], [0, 2, 2], [164, 0, 0], [165, 0, 0], [165, 2, 0], [0, 3, 0], [0, 2, 0]].map(([n, f, l]) => `<xf numFmtId="${n}" fontId="${f}" fillId="${l}" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/>`).join('')}</cellXfs>`
+  + `<cellXfs count="9">${[[0, 0, 0], [0, 1, 0], [0, 2, 2], [164, 0, 0], [165, 0, 0], [165, 2, 0], [0, 3, 0], [0, 2, 0], [165, 4, 0]].map(([n, f, l]) => `<xf numFmtId="${n}" fontId="${f}" fillId="${l}" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/>`).join('')}</cellXfs>`
   + '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
 
 function buildXlsx({ name, widths = [], rows, freeze }) {

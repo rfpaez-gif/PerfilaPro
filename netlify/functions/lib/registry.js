@@ -2,6 +2,8 @@
 
 // Kit del Autónomo · registro de trabajos.
 //
+// Lo anulado conserva su importe a la vista, tachado, y no suma.
+//
 // Una fila por trabajo: facturas proforma (tipo 'nota') y presupuestos
 // aceptados. Lo pintan el editor (/presupuestos?vista=registro) y la hoja
 // de Excel para la gestoría (/api/quote-registry). Lógica pura, sin BD.
@@ -21,7 +23,7 @@ function buildRows(quotes) {
     const estado = QT.registroEstado(q);
     if (!estado) return null;
     const f = q.factura || {};
-    const t = invoiceTotals(estado === 'anulado' ? Object.assign({}, q, { partidas: [] }) : q, f.irpf); // lo anulado no suma
+    const t = invoiceTotals(q, f.irpf);
     return {
       id: q.id, numero: q.numero, estado,
       fecha: QT.esNota(q) ? (q.fecha_trabajo || madridDay(q.created_at)) : madridDay(q.responded_at || q.created_at),
@@ -57,7 +59,9 @@ function buildSheet({ rows, card, siteUrl, lang }) {
   const list = rows.slice().reverse();
   const first = 5;
   const last = first + list.length - 1;
-  const sum = (col, k) => ({ f: `SUM(${col}${first}:${col}${last})`, v: QT.r2(list.reduce((a, r) => a + r[k], 0)), s: 'moneyBold' });
+  const suma = list.filter(r => r.estado !== 'anulado');
+  const sum = (col, k) => ({ f: `SUMIF(M${first}:M${last},"<>${S.est.anulado}",${col}${first}:${col}${last})`, v: QT.r2(suma.reduce((a, r) => a + r[k], 0)), s: 'moneyBold' });
+  const eur = (r, v) => ({ v, s: r.estado === 'anulado' ? 'moneyStrike' : 'money' });
   return {
     name: S.sheet, file: S.file,
     widths: [12, 15, 24, 14, 28, 32, 14, 8, 12, 8, 14, 12, 16, 18, 11],
@@ -69,7 +73,7 @@ function buildSheet({ rows, card, siteUrl, lang }) {
       S.head.map(h => ({ v: h, s: 'head' })),
       ...list.map(r => [
         { date: r.fecha }, r.numero, r.cliente, r.cliente_nif, r.cliente_direccion, r.titulo,
-        { v: r.base, s: 'money' }, r.iva_pct, { v: r.iva, s: 'money' }, r.irpf_pct, { v: r.irpf, s: 'money' }, { v: r.total, s: 'money' },
+        eur(r, r.base), r.iva_pct, eur(r, r.iva), r.irpf_pct, eur(r, r.irpf), eur(r, r.total),
         S.est[r.estado], r.numero_oficial, { v: S.pdf, link: `${siteUrl}/api/quote-pdf?t=${r.public_token}` },
       ]),
       [null, null, null, null, null, { v: S.total, s: 'bold' }, sum('G', 'base'), null, sum('I', 'iva'), null, sum('K', 'irpf'), sum('L', 'total')],
