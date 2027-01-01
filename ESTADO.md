@@ -7,7 +7,7 @@
 ## Bloqueado: hace falta Rafa
 
 1. **Visto bueno para publicar.** Rafa ha probado en el enlace de prueba, con su iPad: crear, enviar, aceptar, anular, reenviar uno caducado y pasar a la gestoría. Funciona. Ha empezado una factura. La IA no se ha probado: ahí está apagada.
-2. **Encender la IA por pasos** (decisión de Rafa): primero en el enlace de prueba, luego las 30 frases y, si salen bien, en producción. Falta la clave de Anthropic, con tope de gasto: en Netlify solo en «Deploy Previews» y en GitHub como secreto `ANTHROPIC_API_KEY`.
+2. **Encender la IA por pasos** (decisión de Rafa). En el enlace de prueba ya está encendida y las 30 frases están superadas: 30 de 30 en las tres pasadas. Falta que Rafa dicte en el iPad. Después, clave propia para producción, con tope de gasto.
 3. **Copia diaria.** Falta `BACKUP_PASSPHRASE` en Netlify, guardada también fuera. Empieza cuando se publique.
 
 ## Fases
@@ -17,7 +17,7 @@
 | Previa | Permisos de la base de datos, foto de perfil e importes | Publicada (PR #205) |
 | 1 | Presupuestos: caducidad, anulación, altas a la vez y PDF | En la rama, sin publicar: falta la prueba de Rafa en el móvil |
 | 2 | Enlaces de edición, copia diaria y entorno de pruebas | Enlaces renovados en producción. El resto, en la rama |
-| 3 | Dictado, límite de IA y publicación solo con pruebas en verde | En la rama. Falta probar las 30 frases con la IA real |
+| 3 | Dictado, límite de IA y publicación solo con pruebas en verde | En la rama. 30 frases superadas con la IA real: 117 borradores por 0,04 $, la mitad en menos de 1,6 s y el más lento en 8,2 s |
 
 ## Qué se ha hecho y cómo se ha comprobado
 
@@ -49,7 +49,7 @@
 |---|---|
 | Enlaces de edición renovados, **ya en producción** | 25 de 25 cambiados, todos distintos. Los de tutores de Cantera no estaban afectados |
 | Copia diaria cifrada en Netlify, 30 días (migración 060). Aviso por correo si falla | Restaurada en un Postgres local con la estructura real y datos inventados: 36 tablas y 4.204 filas iguales. Con la frase equivocada no se abre |
-| El dictado del autónomo va aparte de lo que pide el cliente. Un precio solo sale como dicho si está en el texto | Pruebas con respuestas escritas a mano. **Las 30 frases con la IA real están sin probar** |
+| El dictado del autónomo va aparte de lo que pide el cliente. Un precio solo sale como dicho si está en el texto | Pruebas con respuestas escritas a mano. Las 30 frases con la IA real, 30 de 30 en tres pasadas |
 | Límite diario de IA por tarjeta: 20 borradores y 40 fotos, guardado en la base | Postgres: 20 llamadas a la vez con límite 5, pasan 5 |
 | Base de pruebas separada, con datos inventados y sin las tablas de clubes | Creada en Supabase |
 | Un enlace de prueba no se publica si usa la base o el Stripe reales; las pruebas automáticas no pueden llamar a la base real | Pruebas automáticas |
@@ -73,7 +73,8 @@ Suite completa: 2.118 pruebas en verde.
 ## Qué queda pendiente
 
 - Prueba de Rafa en el móvil y, después, publicar: primero las migraciones 059 y 060 y luego el código.
-- Las 30 frases con la IA real: `scripts/probar-dictado.js`, o solas en GitHub en cuanto haya clave. A las frases que no nombraban un trabajo (7, 8, 12, 13, 15 a 18 y 26 a 28) se les ha añadido uno.
+- Leer fotos de albaranes reales con la IA. Sus preguntas al autónomo a veces sobran («faltan datos del cliente»): afinarlas.
+- A las frases del dictado que no nombraban un trabajo (7, 8, 12, 13, 15 a 18 y 26 a 28) se les añadió uno para poder probarlas.
 - Primera copia real y prueba de restaurarla. La copia no incluye las fotos.
 - En el iPad quedan pestañas vacías, parece que al abrir WhatsApp. Mirarlo después de publicar.
 - Webhook de Stripe en modo test para el entorno de pruebas.
