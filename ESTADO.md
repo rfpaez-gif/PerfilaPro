@@ -21,7 +21,7 @@ El fallo estaba solo en los perfiles de ejemplo, en español y catalán. Los rea
 | La franja del presupuesto de ejemplo lleva los mismos colores | Ejemplos |
 | El servicio elegido llega al principio del texto de la petición | Todos |
 
-Comprobado: 2.191 pruebas en verde, con 16 nuevas del recorrido del cliente; y en un navegador con tamaño de iPhone, ejemplo y perfil real, es y ca, con y sin fotos, con base y correo simulados. Sin migración. Falta probarlo en Netlify con la base de pruebas y un correo real.
+Comprobado: 2.191 pruebas en verde en GitHub, 16 de ellas nuevas. En el enlace de prueba de la PR #210, con tamaño de iPhone: los ejemplos en es y ca no envían nada, y cuatro peticiones a dos perfiles de prueba (es y ca, con y sin foto) se guardan en el profesional correcto. Sin migración. Falta un móvil de verdad y ver llegar un correo: los perfiles de prueba usan direcciones ficticias.
 
 ## En la rama, sin publicar: ajustar el precio y límite
 
