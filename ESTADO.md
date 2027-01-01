@@ -1,15 +1,19 @@
 # Estado de la revisión previa al lanzamiento
 
-Última actualización: 1 de enero de 2027, límites de IA, en la rama y sin publicar.
+Última actualización: 1 de enero de 2027, límites de IA publicados.
 
 > Se actualiza y se sube al cerrar cada punto. Lo que bloquea va arriba. Este repositorio es público: aquí no van claves, datos personales ni detalles de fallos de seguridad sin corregir.
 
-## En la rama, sin publicar: falta la revisión de Claude
+## Límites de IA y dictado: publicados el 1 de enero (PR #207)
 
-Límites de IA, dictado, petición pública y anulados. Hace falta Rafa para:
+Límites de IA, dictado, petición pública y anulados. Publicados por orden de Rafa, sin que conste en la PR la revisión de Claude. Si Claude encuentra algo, se corrige en otra PR. La migración 061 se aplicó antes en la base real.
 
-1. **Probarlo en el enlace de prueba** de la PR #207, si quiere, y dar el visto bueno después de Claude.
-2. **Confirmar la publicación.** La migración 061 ya está aplicada en la base real; solo falta publicar el código.
+Hace falta Rafa para:
+
+1. **Probar un dictado en la web real** con su cuenta y ver el gasto en el panel, en «Ayuda con IA».
+2. **Probar fotos de albaranes reales.**
+
+Comprobado tras publicar, sin escribir datos: portada, editor, panel, perfil, presupuesto y PDF de ejemplo abren bien, y el editor publicado es idéntico al del repositorio.
 
 Coste medido con la IA real el 1 de enero, con albaranes inventados: 7 llamadas, 0,0091 $ en total.
 
