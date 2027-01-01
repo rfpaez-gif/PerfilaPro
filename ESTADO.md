@@ -4,6 +4,24 @@
 
 > Se actualiza y se sube al cerrar cada punto. Lo que bloquea va arriba. Este repositorio es público: aquí no van claves, datos personales ni detalles de fallos de seguridad sin corregir.
 
+## Portada y lo que recibe quien contrata: hecho en la rama, sin publicar
+
+Hace falta Rafa para:
+
+1. **Ver las capturas y decir si se publica.**
+2. **Decidir los términos (apartado 6).** Dicen que se paga con tarjeta, que se renueva solo, que llega factura con cada cobro y que se cancela desde «Gestionar mi suscripción». Nada de eso funciona con el pago online apagado. No se han tocado.
+3. **Aclarar con la gestoría la factura de los Kits cobrados a mano.** La portada ya no promete factura, pero quien pague la puede pedir.
+
+Hecho, en español y catalán:
+
+- Al activar el Kit por meses desde el panel, el autónomo recibe un correo con la fecha de fin y lo que incluye. El panel dice si el correo ha salido. No se manda en las tarjetas de prueba, en los ejemplos ni al quitarlo.
+- La portada explica cómo se contrata hoy (por correo y a mano), separa lo gratis de lo que da el Kit, dice el tope de la IA y cuenta «Ajustar el precio», la tarjeta y el QR.
+- El correo de alta dice dónde están la tarjeta y el QR. En el editor, «Tu kit completo» pasa a «Para darte a conocer».
+
+Cuando se encienda el pago online hay que volver a cambiar la portada (pie de precios y las preguntas de contratar y cancelar).
+
+Comprobado: 2.177 pruebas en verde y las pantallas y correos en un navegador, con datos inventados. El correo nuevo no se ha enviado de verdad.
+
 ## Ajustar el precio y límite: publicado el 1 de enero (PR #209)
 
 Publicado por orden de Rafa, sin probarlo antes en un enlace de prueba ni revisión de Claude.

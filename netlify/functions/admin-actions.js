@@ -3,12 +3,17 @@
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const { createClient } = require('@supabase/supabase-js');
 const { checkAdminAuth, unauthorizedResponse } = require('./admin-auth');
+const { Resend } = require('resend');
 const { kitPatch } = require('./lib/kit');
+const { sendKitManualEmail } = require('./lib/kit-manual-email');
+const { siteUrlFor } = require('./lib/site-url');
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
   process.env.SUPABASE_SERVICE_KEY
 );
+
+const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
 const PLAN_DAYS = { base: 90, pro: 365, renovacion: 365 };
 
@@ -25,7 +30,7 @@ function auditLog(db, ip, action, slug, field, oldValue, newValue) {
   });
 }
 
-function makeHandler(stripeClient, db) {
+function makeHandler(stripeClient, db, emailClient = null) {
   return async (event) => {
     if (event.httpMethod !== 'POST') {
       return { statusCode: 405, body: 'Method Not Allowed' };
@@ -122,7 +127,11 @@ function makeHandler(stripeClient, db) {
       const { error } = await db.from('cards').update(patch).eq('slug', slug);
       if (error) return { statusCode: 500, body: JSON.stringify({ error: error.message }) };
       auditLog(db, ip, 'set_kit', slug, 'kit_until', card.kit_until, patch.kit_until ? `${patch.kit_source}:${patch.kit_until}` : null);
-      return { statusCode: 200, body: JSON.stringify({ ok: true, kit_until: patch.kit_until, kit_source: patch.kit_source }) };
+      // Solo al dar meses: ni las tarjetas de prueba ni al quitarlo.
+      const email_sent = body.mode === 'meses' && !card.deleted_at && !slug.startsWith('demo-')
+        ? await sendKitManualEmail({ db, emailClient, card, until: patch.kit_until, siteUrl: siteUrlFor(event) })
+        : undefined;
+      return { statusCode: 200, body: JSON.stringify({ ok: true, kit_until: patch.kit_until, kit_source: patch.kit_source, email_sent }) };
     }
 
     if (action === 'toggle_directory') {
@@ -190,5 +199,5 @@ function makeHandler(stripeClient, db) {
   };
 }
 
-exports.handler = makeHandler(stripe, supabase);
+exports.handler = makeHandler(stripe, supabase, resend);
 exports.makeHandler = makeHandler;
