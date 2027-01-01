@@ -1,24 +1,65 @@
 # Estado de la revisión previa al lanzamiento
 
-Última actualización: 1 de enero de 2027, con las decisiones de Rafa aplicadas en la rama.
+Última actualización: 1 de enero de 2027, límites de IA, en la rama y sin publicar.
 
 > Se actualiza y se sube al cerrar cada punto. Lo que bloquea va arriba. Este repositorio es público: aquí no van claves, datos personales ni detalles de fallos de seguridad sin corregir.
 
-## Bloqueado: hace falta Rafa
+## En la rama, sin publicar: falta la revisión de Claude
 
-1. **Visto bueno para publicar.** Rafa lo ha probado en su iPad, también con la IA, y funciona. Antes: clave de Anthropic y `BACKUP_PASSPHRASE` en «Production».
-2. **Cobros.** Stripe nunca ha cobrado en real. No impide publicar: los 5 gratis funcionan y el Kit se pide por email. El pago online del Kit está apagado hasta poner `KIT_PAGO_ONLINE=1` en «Production», sea cual sea la clave de Stripe. Para cobrar: decidir el titular de la cuenta de Stripe, cuenta activada, clave real, los tres precios, el webhook y las facturas resueltas con la gestoría.
-3. **Encender la IA por pasos** (decisión de Rafa). En el enlace de prueba ya está encendida y las 30 frases están superadas: 30 de 30 en las tres pasadas. Rafa la ha probado y funciona. Falta la clave propia de producción, con tope de gasto.
-4. **Copia diaria.** Falta `BACKUP_PASSPHRASE` en Netlify, guardada también fuera. Empieza cuando se publique.
+Límites de IA, dictado, petición pública y anulados. Hace falta Rafa para:
+
+1. **Probarlo en el enlace de prueba** de la PR #207, si quiere, y dar el visto bueno después de Claude.
+2. **Confirmar la publicación.** La migración 061 ya está aplicada en la base real; solo falta publicar el código.
+
+Coste medido con la IA real el 1 de enero, con albaranes inventados: 7 llamadas, 0,0091 $ en total.
+
+| Uso | Coste | Tiempo |
+|---|---|---|
+| Dictado sin fotos | 0,0003 $ | 5 a 7 s |
+| Albarán de 6 líneas | 0,0007 a 0,0009 $ | 4 a 6 s |
+| Albarán de 40 líneas | 0,0025 a 0,0027 $ | 16 s (se corta a los 25) |
+| Dictado con 4 fotos | 0,0017 $ | 6 s |
+
+Los 4 albaranes se leyeron con todas sus líneas y la suma cuadraba. Son imágenes limpias: falta probar fotos reales. Los 100 usos al mes de una cuenta de pago costarían como mucho unos 0,27 $ con estos albaranes.
+
+| Cambio | Comprobación |
+|---|---|
+| Con Kit, 15 usos al día y 100 al mes; gratis, 15 en total. Dictados y fotos en la misma cuenta | Postgres local: 40 llamadas a la vez, pasan 15 |
+| Topes de 1 €/día, 20 €/mes y 5 €/mes para las gratis | Postgres local: con tope de 1 €, 30 llamadas a la vez de 0,10 € gastan 1,00 €. Si se acaban los 5 €, las de pago siguen |
+| El coste de cada llamada queda guardado. Antes de llamar se reserva el máximo posible | Pruebas automáticas y 7 llamadas con la IA real en el enlace de prueba |
+| Aviso a Rafa al 70 % y al cortar, una vez por periodo | Pruebas automáticas; correo real, sin enviar |
+| Interruptor y gasto en el panel de administración | Navegador, con respuestas simuladas |
+| «plaza Nueva, 60 euros»: 60 sale como dicho. «Cambiar tres enchufes»: 3 no | Las dos añadidas como pruebas, con 12 variantes, y probadas con la IA real. Las 30 frases, sin repetir |
+| 20 peticiones al día por profesional y 50 correos al día en total | Postgres local: 60 a la vez, entran 20. Sin correo, la petición se guarda y se ve en el editor |
+| El anulado muestra su importe tachado y no suma, en pantalla y en Excel | Navegador en español y catalán; el Excel, con pruebas automáticas |
+| Anular no devuelve el gratis | Prueba automática |
+
+Suite completa en la rama: 2.156 pruebas en verde.
+
+La migración 061 está aplicada en la base de pruebas: de 17 usos gratis pasan 15, y la clave pública no tiene acceso. En la real también está aplicada desde el 1 de enero.
+
+Cómo se cuenta:
+
+- Un uso es una llamada a la IA: un dictado con sus fotos, o cada foto de un albarán. Si la IA rechaza la llamada, no gasta uso; si se corta a medias, sí.
+- 1 $ se cuenta como 1 €, sin IVA. Las tarjetas de prueba de Rafa cuentan como de pago.
+- El tope de 50 correos lo he elegido yo: deja libre la mitad de los 100 diarios que da el plan gratuito de Resend, si es el que hay.
+
+## Publicado el 1 de enero de 2027. Hace falta Rafa para:
+
+1. **Netlify:** cambiar la rama de producción de `main` a `produccion`. Hasta entonces, las pruebas en rojo no frenan la publicación.
+2. **Probar la IA en la web real** con un dictado: aún no se ha usado allí. Si no responde, el presupuesto se hace a mano.
+3. **Copia diaria:** la primera se hace a las 02:20 UTC del 2 de enero. Falta comprobarla y probar a restaurarla.
+4. **Repositorio en privado** en GitHub.
+5. **Cobros, más adelante.** El pago online del Kit está apagado hasta poner `KIT_PAGO_ONLINE=1` en «Production», y exige la clave real. Antes: decidir el titular de la cuenta de Stripe, activarla, crear los tres precios y el webhook, y resolver las facturas con la gestoría. Mientras, el Kit se pide por email.
 
 ## Fases
 
 | Fase | Contenido | Estado |
 |---|---|---|
 | Previa | Permisos de la base de datos, foto de perfil e importes | Publicada (PR #205) |
-| 1 | Presupuestos: caducidad, anulación, altas a la vez y PDF | En la rama, sin publicar: falta la prueba de Rafa en el móvil |
-| 2 | Enlaces de edición, copia diaria y entorno de pruebas | Enlaces renovados en producción. El resto, en la rama |
-| 3 | Dictado, límite de IA y publicación solo con pruebas en verde | En la rama. 30 frases superadas con la IA real: 117 borradores por 0,04 $, la mitad en menos de 1,6 s y el más lento en 8,2 s |
+| 1 | Presupuestos: caducidad, anulación, altas a la vez y PDF | Publicada (PR #206), probada antes por Rafa en su iPad |
+| 2 | Enlaces de edición, copia diaria y entorno de pruebas | Publicada (PR #206). Falta ver la primera copia |
+| 3 | Dictado, límite de IA y publicación solo con pruebas en verde | Publicada (PR #206). 30 frases superadas con la IA real: 117 borradores por 0,04 $, la mitad en menos de 1,6 s y el más lento en 8,2 s |
 
 ## Qué se ha hecho y cómo se ha comprobado
 
@@ -32,7 +73,7 @@
 | Importes redondeados por línea, con el mismo cálculo en editor y servidor | 15 casos y 10.000 presupuestos al azar; ningún documento guardado cambió de importe |
 | No se envía si el guardado falla, y el cliente no acepta una versión que no ha visto | Móvil simulado, en español y catalán |
 
-### Fase 1 (sin publicar)
+### Fase 1 (publicada)
 
 | Cambio | Comprobación |
 |---|---|
@@ -44,21 +85,23 @@
 | Los números no chocan | Cinco a la vez: cinco números distintos |
 | Los PDF salen sin símbolos raros | Pruebas automáticas, revisión visual y prueba con el código empaquetado |
 
-### Fases 2 y 3 (en la rama, salvo lo indicado)
+### Fases 2 y 3 (publicadas)
 
 | Cambio | Comprobación |
 |---|---|
 | Enlaces de edición renovados, **ya en producción** | 25 de 25 cambiados, todos distintos. Los de tutores de Cantera no estaban afectados |
 | Copia diaria cifrada en Netlify, 30 días (migración 060). Aviso por correo si falla | Restaurada en un Postgres local con la estructura real y datos inventados: 36 tablas y 4.204 filas iguales. Con la frase equivocada no se abre |
 | El dictado del autónomo va aparte de lo que pide el cliente. Un precio solo sale como dicho si está en el texto | Pruebas con respuestas escritas a mano. Las 30 frases con la IA real, 30 de 30 en tres pasadas |
-| Límite diario de IA por tarjeta: 20 borradores y 40 fotos, guardado en la base | Postgres: 20 llamadas a la vez con límite 5, pasan 5 |
+| Límite diario de IA por tarjeta: 20 borradores y 40 fotos, guardado en la base (en la rama se sustituye por los nuevos) | Postgres: 20 llamadas a la vez con límite 5, pasan 5 |
 | Base de pruebas separada, con datos inventados y sin las tablas de clubes | Creada en Supabase |
 | Un enlace de prueba no se publica si usa la base o el Stripe reales; las pruebas automáticas no pueden llamar a la base real | Pruebas automáticas |
-| GitHub lleva a la rama `produccion` solo lo que pasa las pruebas | Se verá funcionar en la primera publicación |
+| GitHub lleva a la rama `produccion` solo lo que pasa las pruebas | Visto en la primera publicación: `produccion` recibió el commit tras pasar las pruebas |
 
 En el enlace de prueba, con base de datos real y datos inventados: dos aperturas a la vez de una petición dan un solo presupuesto; guardar, enviar, página del cliente, PDF y anular funcionan, y lo enviado no se puede borrar.
 
-Suite completa: 2.118 pruebas en verde.
+Suite completa: 2.119 pruebas en verde.
+
+Después de publicar: páginas principales, presupuesto de ejemplo y su PDF abren bien; sin enlace válido no se entra; mismas tarjetas, presupuestos y facturas que antes. La función de la copia lee las 36 tablas de la base real.
 
 ## Qué ha fallado
 
@@ -71,10 +114,10 @@ Suite completa: 2.118 pruebas en verde.
 - Con una clave de prueba de Stripe, la web ofrecía un pago que no admite tarjetas reales. Ahora ofrece pedir el Kit por email.
 - Con una pestaña antigua abierta se podía anular un trabajo que el cliente acababa de aceptar, sin saberlo. Corregido: pide recargar.
 - Seis pruebas que ya existían fallaron con los cambios. Una era un error de verdad (compatibilidad si falta la migración 056) y está corregido. Las otras cinco comprobaban reglas que han cambiado: borrar, los textos de la IA y las consultas.
+- Las 30 frases con la IA real se lanzaban solas en cada subida a la rama: cinco veces el 1 de enero, 0,21 $. Ahora solo se lanzan a mano, unos 0,04 $ cada vez.
 
 ## Qué queda pendiente
 
-- Prueba de Rafa en el móvil y, después, publicar: primero las migraciones 059 y 060 y luego el código.
 - Leer fotos de albaranes reales con la IA. Sus preguntas al autónomo a veces sobran («faltan datos del cliente»): afinarlas.
 - A las frases del dictado que no nombraban un trabajo (7, 8, 12, 13, 15 a 18 y 26 a 28) se les añadió uno para poder probarlas.
 - Primera copia real y prueba de restaurarla. La copia no incluye las fotos.
@@ -88,13 +131,15 @@ Suite completa: 2.118 pruebas en verde.
 
 Tomadas: publicar tras su prueba, enlaces renovados, copia propia, pruebas que bloquean, descuentos más adelante y anular en vez de borrar.
 
-1. Cambiar en Netlify la rama de producción a `produccion`, después de la primera publicación. Desde ese momento, las pruebas bloquean.
+1. Cambiar en Netlify la rama de producción a `produccion`. Desde ese momento, las pruebas bloquean.
 2. Poner el repositorio en privado. Con el plan gratuito se puede, y el bloqueo funciona igual porque no depende del plan de GitHub.
-3. Crear la frase de las copias y guardarla fuera de Netlify. Si se pierde, las copias no se abren.
+3. Hecho: la frase de las copias está en Netlify. Si se pierde, las copias no se abren.
 4. Poner un tope de gasto en Anthropic.
 5. Consultar con un gestor, antes del primer cobro del Kit, qué exige Hacienda para esas facturas, y si el límite del 40 % de materiales con IVA del 10 % se mide sobre lo cobrado.
 
 ## Dudas para Claude
 
-1. Un presupuesto anulado sale en el registro con total 0. ¿Es mejor enseñar el importe original tachado?
-2. Anular no devuelve el presupuesto gratis. ¿Debe devolverlo si el cliente no llegó a abrirlo?
+1. ¿Vale 50 como tope diario de correos de peticiones?
+2. Cuatro fotos de albarán gastan cuatro usos; un dictado con cuatro fotos, uno. ¿Es lo que se quería?
+
+Resueltas: el anulado enseña su importe tachado, y anular no devuelve el gratis.

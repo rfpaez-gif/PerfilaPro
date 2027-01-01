@@ -22,6 +22,7 @@ const MAX_DETALLE = 80;
 const TIMEOUT_MS = 25000; // Netlify deja 60 s a las funciones síncronas.
 
 const { round, r2, sumLines } = require('./money');
+const { usoDe, rechazada } = require('./ai-limit');
 const strip = s => String(s == null ? '' : s).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
 function numOr(v, max, dec, fallback) {
   if (v === null || v === undefined || v === '') return fallback;
@@ -184,22 +185,24 @@ function parseReading(raw) {
 // reason: 'off' | 'nada' | 'refusal' | 'timeout' | 'error'
 async function readDelivery({ client, image, idioma }) {
   const AI = require('./quote-ai');
-  if (!client && !AI.isAiConfigured()) return { ok: false, reason: 'off' };
+  if (!client && !AI.isAiConfigured()) return { ok: false, reason: 'off', sin_coste: true };
   const c = client || AI.makeClient(TIMEOUT_MS);
+  let uso;
   try {
     const res = await c.messages.create({
       model: AI.aiModel(), max_tokens: 8000, system: PROMPT(idioma),
       output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
       messages: [{ role: 'user', content: [image, { type: 'text', text: 'Copia las líneas de material de esta foto.' }] }],
     });
-    if (res.stop_reason === 'refusal') return { ok: false, reason: 'refusal' };
+    uso = usoDe(AI.aiModel(), res);
+    if (res.stop_reason === 'refusal') return { ok: false, reason: 'refusal', uso };
     const block = (res.content || []).find(b => b.type === 'text');
-    return block ? parseReading(JSON.parse(block.text)) : { ok: false, reason: 'error' };
+    return Object.assign(block ? parseReading(JSON.parse(block.text)) : { ok: false, reason: 'error' }, { uso });
   } catch (err) {
     const name = (err && (err.name || (err.constructor && err.constructor.name))) || '';
     const reason = /Timeout/i.test(name) ? 'timeout' : 'error';
     console.error('materials:', reason, err && err.message);
-    return { ok: false, reason };
+    return uso ? { ok: false, reason, uso } : Object.assign({ ok: false, reason }, rechazada(err) && { sin_coste: true });
   }
 }
 

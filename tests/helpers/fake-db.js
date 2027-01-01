@@ -32,7 +32,8 @@ export function fakeDb(cfg = {}) {
     download: vi.fn(async () => ({ data: new Blob([Buffer.from([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3])]), error: null })),
     remove: vi.fn(async () => ({ error: null })),
   };
-  const rpc = vi.fn(async (fn, args) => (cfg['rpc.' + fn] ? cfg['rpc.' + fn](args) : { data: true, error: null }));
+  const RPC = { ai_reserve: { ok: true, id: 'llamada', avisos: [] }, contar: 1 };
+  const rpc = vi.fn(async (fn, args) => (cfg['rpc.' + fn] ? cfg['rpc.' + fn](args) : { data: fn in RPC ? RPC[fn] : true, error: null }));
   return { db: { from, rpc, storage: { from: vi.fn(() => bucket) } }, log, bucket };
 }
 

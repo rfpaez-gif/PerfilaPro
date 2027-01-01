@@ -50,6 +50,18 @@ describe('si la IA se equivoca', () => {
   ])('%s: un precio no dicho sale sin confirmar', async (t, p) => {
     expect((await dicta(t, R([p]))).partidas[0].estimado).toBe(true);
   });
+  it('«plaza Nueva, 60 euros»: 60 sale como dicho', async () => {
+    expect((await dicta('Reparar persiana en plaza Nueva, 60 euros', R([P('Reparar persiana', 1, 60)]))).partidas[0]).toMatchObject({ precio: 60, estimado: false });
+  });
+  it.each([[1, 3], [3, 3], [3, 1]])('«Cambiar tres enchufes»: 3 no es un precio (cantidad %i, precio %i)', async (n, p) => {
+    expect((await dicta('Cambiar tres enchufes', R([P('Enchufe', n, p)]))).partidas[0].estimado).toBe(true);
+  });
+  it.each([
+    // texto, precio, cantidad, ¿dicho?
+    ['Persiana en calle Mayor 14, 60 euros', 60, 1, true], ['Persiana en calle Mayor 14, 60 euros', 14, 1, false], ['Plaza Nueva, 60,50 €', 60.5, 1, true], ['Plaza Nueva 60', 60, 1, false],
+    ['tres enchufes a 3 euros', 3, 3, true], ['tres enchufes por 75', 25, 3, true], ['canviar tres endolls', 3, 1, false], ['cambiar 15 enchufes', 15, 15, false],
+    ['mano de obra 90 materiales 30', 90, 1, true], ['tornillos 5 tacos 3', 5, 1, true], ['120 las dos puertas', 120, 1, true], ['pintar 2 puertas y 1 ventana a 80', 1, 1, false],
+  ])('cantidad o precio: %s → %d', (t, p, n, si) => expect(D.precioDicho(t, p, n)).toBe(si));
   it('un precio dicho que la IA no reconoce como dicho sigue sin confirmar', async () => {
     expect((await dicta('Grifo 40 euros', R([P('Grifo', 1, 40, false)]))).partidas[0].estimado).toBe(true);
   });

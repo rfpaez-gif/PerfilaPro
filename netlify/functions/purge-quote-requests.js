@@ -71,9 +71,12 @@ async function purge(db, { now = new Date() } = {}) {
     if (error) { console.error(`purge-quote-requests: ${what}:`, error.message); errors++; }
     else quotesPurged += (data || []).length;
   }
-  // Contadores de IA: solo hace falta el día en curso.
-  const { error: aiErr } = await db.from('ai_usage').delete().lt('dia', new Date(now.getTime() - 7 * 864e5).toISOString().slice(0, 10));
-  if (aiErr) { console.error('purge-quote-requests: usos de IA:', aiErr.message); errors++; }
+  // Contadores diarios: solo hace falta el día en curso. ai_calls no se borra
+  // aquí: de ahí salen el gasto y los usos gratis.
+  for (const t of ['ai_usage', 'contadores']) {
+    const { error } = await db.from(t).delete().lt('dia', new Date(now.getTime() - 7 * 864e5).toISOString().slice(0, 10));
+    if (error) { console.error(`purge-quote-requests: ${t}:`, error.message); errors++; }
+  }
   if (gone && gone.length) {
     const { data: goneQ, error: goneQErr } = await db.from('quotes').delete().in('card_slug', gone.map(c => c.slug)).select('id');
     if (goneQErr) { console.error('purge-quote-requests: presupuestos de bajas:', goneQErr.message); errors++; }

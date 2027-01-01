@@ -46,6 +46,7 @@ const IP = require('./lib/invoice-proposal');
 const LIM = require('./lib/ai-limit');
 const REG = require('./lib/registry');
 const MAT = require('./lib/materials');
+const { Resend } = require('resend');
 const { normalizeSpanishPhone } = require('./lib/phone-utils');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
@@ -120,6 +121,11 @@ function makeHandler(db, deps = {}) {
   const draft = deps.draft || AI.draftFromRequest;
   const loadImages = deps.loadImages || AI.loadImages;
   const readDelivery = deps.readDelivery || MAT.readDelivery;
+  // Con IA: clave puesta y sin apagar desde el panel.
+  const aiOn = async () => AI.isAiConfigured() && !(await LIM.apagada(db));
+  // Toda llamada a la IA pasa por aquí: permiso, límite y gasto (lib/ai-limit).
+  const conIa = ({ slug, tipo, fotos, lang, configurada }, run) => (configurada
+    ? LIM.conPermiso({ db, emailClient: deps.emailClient, slug, tipo, fotos, lang, modelo: AI.aiModel() }, run) : run());
   // Si la 056 (notas) o la 054 aún no están aplicadas, se sigue funcionando sin sus
   // columnas (solo las notas o la factura proforma quedan fuera).
   let quoteFields = QUOTE_FIELDS_059;
@@ -221,7 +227,7 @@ function makeHandler(db, deps = {}) {
         if (error && NO_056.test(error.message || '')) ({ data, error } = await run(cols));
         if (error) return RQ.json(500, { error: 'No se han podido cargar los presupuestos' });
         return RQ.json(200, {
-          ai: AI.isAiConfigured(),
+          ai: await aiOn(),
           kit: kitInfo(card, lang),
           quotes: (data || []).map(q => ({
             id: q.id, tipo: QT.esNota(q) ? 'nota' : 'presupuesto', request_id: q.request_id, numero: q.numero, cliente_nombre: q.cliente_nombre, titulo: q.titulo,
@@ -235,7 +241,7 @@ function makeHandler(db, deps = {}) {
       case 'get': {
         const q = await loadQuote(slug, body.id);
         if (!q) return RQ.json(404, { error: 'Presupuesto no encontrado' });
-        return RQ.json(200, { ai: AI.isAiConfigured(), kit: kitInfo(card, lang), fiscal: card.datos_fiscales || null, quote: shape(q, card) });
+        return RQ.json(200, { ai: await aiOn(), kit: kitInfo(card, lang), fiscal: card.datos_fiscales || null, quote: shape(q, card) });
       }
 
       case 'create': {
@@ -250,7 +256,14 @@ function makeHandler(db, deps = {}) {
         };
         if (nota) Object.assign(row, { tipo: 'nota', fecha_trabajo: QT.todayMadrid() });
         let ai = { ok: false, reason: 'skip' };
-        const aiOk = tipo => (AI.isAiConfigured() || deps.draft ? LIM.useAi(db, slug, tipo) : true);
+        const configurada = AI.isAiConfigured() || !!deps.draft;
+        const pideIa = (fotos, datos) => {
+          const rlAi = checkRateLimit(event, { bucket: 'quote-ai', limit: 15, windowMs: 10 * 60 * 1000 });
+          if (rlAi.limited) return { ok: false, reason: 'limit', texto: LIM.texto('otro', lang) };
+          return conIa({ slug, tipo: 'borrador', fotos, lang, configurada }, async () => draft(Object.assign({
+            oficio: card.specialty_custom || card.tagline, zona: card.zona, idioma: row.idioma,
+          }, await datos())));
+        };
         const kit = KIT.kitStatus(card);
         const gate = () => (kit.can_create ? null : RQ.json(402, { error: 'kit_required', kit: kitInfo(card, lang) }));
         if (!body.request_id) {
@@ -261,11 +274,7 @@ function makeHandler(db, deps = {}) {
           Object.assign(row, own.cliente);
           if (own.trabajo) row.titulo = own.trabajo.slice(0, 120);
           if (body.ai === true && (own.trabajo || own.fotos.length)) {
-            const rlAi = checkRateLimit(event, { bucket: 'quote-ai', limit: 15, windowMs: 10 * 60 * 1000 });
-            ai = rlAi.limited || !(await aiOk('borrador')) ? { ok: false, reason: 'limit' } : await draft({
-              origen: 'dictado', images: own.fotos, texto: own.trabajo, tipo: nota ? 'nota' : 'presupuesto',
-              oficio: card.specialty_custom || card.tagline, zona: card.zona, idioma: row.idioma,
-            });
+            ai = await pideIa(own.fotos.length, () => ({ origen: 'dictado', images: own.fotos, texto: own.trabajo, tipo: nota ? 'nota' : 'presupuesto' }));
             if (ai.ok) {
               row.partidas = ai.partidas;
               row.titulo = ai.titulo || row.titulo || null;
@@ -279,7 +288,7 @@ function makeHandler(db, deps = {}) {
         if (body.request_id) {
           // Si ya hay un presupuesto de esa petición, se abre ese (doble toque).
           const { data: existing } = await liveForRequest(slug, body.request_id);
-          if (existing) return RQ.json(200, { ai: AI.isAiConfigured(), kit: kitInfo(card, lang), quote: shape(existing, card), reused: true });
+          if (existing) return RQ.json(200, { ai: await aiOn(), kit: kitInfo(card, lang), quote: shape(existing, card), reused: true });
 
           const g = gate(); if (g) return g;
           const { data: req } = await db.from('quote_requests')
@@ -294,16 +303,11 @@ function makeHandler(db, deps = {}) {
             idioma: req.idioma === 'ca' ? 'ca' : 'es',
           });
           if (body.ai === true) {
-            const rlAi = checkRateLimit(event, { bucket: 'quote-ai', limit: 15, windowMs: 10 * 60 * 1000 });
-            if (!rlAi.limited && await aiOk('borrador')) {
-              const images = AI.isAiConfigured() || deps.draft ? await loadImages(db, RQ.BUCKET, req.fotos) : [];
-              ai = await draft({
-                origen: 'cliente', images, texto: req.texto, urgencia: req.urgencia, direccion: req.direccion,
-                oficio: card.specialty_custom || card.tagline, zona: card.zona, idioma: row.idioma,
-              });
-            } else {
-              ai = { ok: false, reason: 'limit' };
-            }
+            const fotos = (req.fotos || []).slice(0, RQ.MAX_FOTOS);
+            ai = await pideIa(fotos.length, async () => ({
+              origen: 'cliente', images: configurada ? await loadImages(db, RQ.BUCKET, fotos) : [],
+              texto: req.texto, urgencia: req.urgencia, direccion: req.direccion,
+            }));
             if (ai.ok) {
               row.partidas = ai.partidas;
               row.titulo = ai.titulo || null;
@@ -324,11 +328,11 @@ function makeHandler(db, deps = {}) {
         if (repetida) {
           const { data: existing } = await liveForRequest(slug, row.request_id);
           if (!existing) return RQ.json(500, { error: 'No se ha podido crear el presupuesto' });
-          return RQ.json(200, { ai: AI.isAiConfigured(), kit: kitInfo(card, lang), quote: shape(existing, card), reused: true });
+          return RQ.json(200, { ai: await aiOn(), kit: kitInfo(card, lang), quote: shape(existing, card), reused: true });
         }
         if (error && nota && NO_056.test(error.message || '')) return RQ.json(503, { error: lang === 'ca' ? 'La factura encara no està disponible.' : 'La factura aún no está disponible.' });
         if (error) return RQ.json(500, { error: 'No se ha podido crear el presupuesto' });
-        return RQ.json(200, { ai: AI.isAiConfigured(), ai_result: ai.ok ? 'ok' : ai.reason, kit: kitInfo(card, lang), quote: shape(data, card) });
+        return RQ.json(200, { ai: await aiOn(), ai_result: ai.ok ? 'ok' : ai.reason, ai_texto: ai.texto, kit: kitInfo(card, lang), quote: shape(data, card) });
       }
 
       case 'update': {
@@ -371,9 +375,9 @@ function makeHandler(db, deps = {}) {
         if (foto.error) return RQ.json(400, { error: foto.error[lang] });
         const rlMat = checkRateLimit(event, { bucket: 'quote-materials', limit: 30, windowMs: 10 * 60 * 1000 });
         if (rlMat.limited) return rateLimitResponse(rlMat.retryAfter);
-        if ((AI.isAiConfigured() || deps.readDelivery) && !(await LIM.useAi(db, slug, 'foto'))) return RQ.json(200, { ok: false, reason: 'limit', error: LIM.TEXTO[lang] });
-        const r = await readDelivery({ image: foto.fotos[0], idioma: lang });
-        return RQ.json(200, r);
+        const { uso, sin_coste: _s, texto, ...r } = await conIa({ slug, tipo: 'foto', fotos: 1, lang, configurada: AI.isAiConfigured() || !!deps.readDelivery },
+          () => readDelivery({ image: foto.fotos[0], idioma: lang }));
+        return RQ.json(200, texto ? { ok: false, reason: r.reason, error: texto } : r);
       }
 
       case 'registry': {
@@ -457,6 +461,6 @@ function makeHandler(db, deps = {}) {
   };
 }
 
-exports.handler = makeHandler(supabase);
+exports.handler = makeHandler(supabase, { emailClient: process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null });
 exports.makeHandler = makeHandler;
 exports.parseOwnStart = parseOwnStart;

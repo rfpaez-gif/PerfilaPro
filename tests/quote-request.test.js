@@ -10,7 +10,7 @@ const CARD = {
   organization_id: null, edit_token: 'tok123', edit_token_expires_at: null,
 };
 
-function fakeDb({ card = CARD, insertError = null, uploadError = null } = {}) {
+function fakeDb({ card = CARD, insertError = null, uploadError = null, contar = () => 1 } = {}) {
   const calls = { inserts: [], uploads: [], removes: [], updates: [] };
   const builder = (table) => {
     const b = {};
@@ -24,7 +24,7 @@ function fakeDb({ card = CARD, insertError = null, uploadError = null } = {}) {
     upload: vi.fn(async (path) => { calls.uploads.push(path); return { error: uploadError && calls.uploads.length === 2 ? uploadError : null }; }),
     remove: vi.fn(async (paths) => { calls.removes.push(paths); return { error: null }; }),
   };
-  return { db: { from: vi.fn(builder), storage: { from: vi.fn(() => bucket) } }, calls, bucket };
+  return { db: { from: vi.fn(builder), storage: { from: vi.fn(() => bucket) }, rpc: vi.fn(async (_, a) => ({ data: contar(a), error: null })) }, calls, bucket };
 }
 
 const post = (body, ip = '1.1.1.1') => ({ httpMethod: 'POST', body: JSON.stringify(body), headers: { 'x-forwarded-for': ip } });
@@ -46,6 +46,34 @@ describe('quote-request', () => {
     const { db } = fakeDb();
     const res = await makeHandler(db, email, { track })(post(okBody()));
     expect(res.statusCode).toBe(410);
+  });
+
+  describe('topes por día', () => {
+    it('la petición 21 de un profesional no entra, aunque cambie la IP: ni fotos, ni fila, ni correo', async () => {
+      const { db, calls } = fakeDb({ contar: a => (a.p_clave.startsWith('peticion:') ? 0 : 1) });
+      const res = await makeHandler(db, email, { track })(post(okBody({ idioma: 'ca' }), '8.8.8.8'));
+      expect(res.statusCode).toBe(429);
+      expect(JSON.parse(res.body).error).toContain('demà');
+      expect([calls.uploads.length, calls.inserts.length, email.emails.send.mock.calls.length]).toEqual([0, 0, 0]);
+      expect(db.rpc).toHaveBeenCalledWith('contar', { p_clave: 'peticion:mohamed-alami', p_max: 20 });
+    });
+    it('sin correos hoy, la petición se guarda igual', async () => {
+      const { db, calls } = fakeDb({ contar: a => (a.p_clave === 'correo-peticiones' ? 0 : 1) });
+      expect((await makeHandler(db, email, { track })(post(okBody()))).statusCode).toBe(200);
+      expect(calls.inserts).toHaveLength(1);
+      expect(email.emails.send).not.toHaveBeenCalled();
+    });
+    it('el último correo del día avisa a Rafa', async () => {
+      const { db } = fakeDb({ contar: a => (a.p_clave === 'correo-peticiones' ? a.p_max : 1) });
+      await makeHandler(db, email, { track })(post(okBody()));
+      expect(email.emails.send.mock.calls.map(c => c[0].subject)[1]).toContain('50 avisos');
+    });
+    it('si el contador falla, la petición no se pierde', async () => {
+      const { db, calls } = fakeDb({ contar: () => { throw new Error('boom'); } });
+      expect((await makeHandler(db, email, { track })(post(okBody()))).statusCode).toBe(200);
+      expect(calls.inserts).toHaveLength(1);
+      expect(email.emails.send).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('GET devuelve solo datos públicos del profesional', async () => {

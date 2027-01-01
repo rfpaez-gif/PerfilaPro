@@ -168,7 +168,6 @@
       tarda: 'Tarda unos segundos.',
       aiOk: function (n) { return '✨ Borrador preparado con las fotos y el texto de ' + (n || 'tu cliente') + '. Los precios en naranja son orientativos: tócalos y pon los tuyos.'; },
       dudas: 'Antes de cerrar el precio, quizá quieras preguntarle:', dudasOwn: 'Revisa esto:', falta: 'Falta el precio',
-      aiLimit: 'Has llegado al límite de hoy para la ayuda con IA. Añade tú las líneas; mañana vuelve a estar disponible.',
       anular: 'Anular', confAnular: '¿Anular este documento? Tu cliente verá que ya no vale. Conserva su número y no se puede deshacer.',
       anulado: function (d) { return '🚫 Lo anulaste el ' + d + '. Conserva su número, pero ya no vale.'; },
       aiFail: 'Esta vez no se ha podido preparar el borrador automático. Añade tú las líneas, es rápido.',
@@ -264,7 +263,6 @@
       tarda: 'Triga uns segons.',
       aiOk: function (n) { return '✨ Esborrany preparat amb les fotos i el text de ' + (n || 'el teu client') + '. Els preus en taronja són orientatius: toca’ls i posa els teus.'; },
       dudas: 'Abans de tancar el preu, potser li vols preguntar:', dudasOwn: 'Revisa això:', falta: 'Falta el preu',
-      aiLimit: 'Has arribat al límit d’avui per a l’ajuda amb IA. Afegeix tu les línies; demà torna a estar disponible.',
       anular: 'Anul·lar', confAnular: 'Anul·lar aquest document? El teu client veurà que ja no val. Conserva el número i no es pot desfer.',
       anulado: function (d) { return '🚫 El vas anul·lar el ' + d + '. Conserva el número, però ja no val.'; },
       aiFail: 'Aquesta vegada no s’ha pogut preparar l’esborrany automàtic. Afegeix tu les línies, és ràpid.',
@@ -456,7 +454,7 @@
       if (j._status !== 200) return fail(j._status);
       var items = (j.quotes || []).map(function (q) {
         return '<a href="' + esc(selfHref(q.id)) + '"><span class="l1"><b>' + esc(q.cliente_nombre || T.sinCliente) + '</b><span>' + esc(esNota(q) ? T.notaCorta : T.tipoP) + ' ' + esc(q.numero) + ' · ' + esc(q.titulo || T.lineasN(q.lineas)) + '</span></span>' +
-          '<span class="chip ' + esc(q.caducado ? 'rechazado' : q.estado) + '">' + esc(T.est[q.caducado ? 'caducado' : q.estado] || q.estado) + '</span><span class="t">' + eur(q.total) + '</span></a>';
+          '<span class="chip ' + esc(q.caducado ? 'rechazado' : q.estado) + '">' + esc(T.est[q.caducado ? 'caducado' : q.estado] || q.estado) + '</span><span class="t">' + (q.estado === 'anulado' ? '<s class="hint">' + eur(q.total) + '</s>' : eur(q.total)) + '</span></a>';
       }).join('');
       app.innerHTML = '<div class="top"><a class="back" href="' + esc(editorHref()) + '" aria-label="' + esc(T.volver) + '">←</a><h1>' + esc(T.mis) + '</h1></div>' +
         '<div class="acts news"><button class="b g" type="button" id="new"><span>' + esc(T.nuevo) + '<small>' + esc(T.nuevoSub) + '</small></span></button>' +
@@ -490,21 +488,22 @@
       return api('registry_mark', { ids: ids, estado: estado, numero: numero }).then(function (r) { err = r._status === 200 ? '' : r.error || T.errGen; return r._status === 200; }).catch(function () { err = T.errGuardar; return false; });
     }
     function rowHtml(r) {
+      var imp = function (v) { return r.estado === 'anulado' ? '<s class="hint">' + eur(v) + '</s>' : eur(v); };
       var est = r.estado === 'borrador' || r.estado === 'anulado' ? '<span class="hint">' + esc(T.rEst[r.estado]) + '</span>'
         : '<select class="un st ' + esc(r.estado) + '" data-est="' + esc(r.id) + '" aria-label="' + esc(T.rEstado) + '">' + ['por_facturar', 'gestoria', 'facturada'].map(function (e) { return '<option value="' + e + '"' + (r.estado === e ? ' selected' : '') + '>' + esc(T.rEst[e]) + '</option>'; }).join('') + '</select>' +
           (r.numero_oficial ? '<div class="hint" style="margin:2px 0 0">' + esc(r.numero_oficial) + '</div>' : '');
       return '<tr><td>' + (r.estado === 'por_facturar' ? '<input type="checkbox" data-sel="' + esc(r.id) + '"' + (sel[r.id] ? ' checked' : '') + ' aria-label="' + esc(T.rSel + ' ' + r.numero) + '">' : '') + '</td>' +
         '<td class="nw">' + esc(r.fecha.split('-').reverse().join('/').replace(/\/20(\d\d)$/, '/$1')) + '</td>' +
         '<td class="wk"><a href="' + esc(selfHref(r.id)) + '"><b>' + esc(r.cliente || T.sinCliente) + '</b><span>' + esc(r.titulo || '') + '</span></a></td>' +
-        '<td class="n"><b>' + eur(r.total) + '</b></td>' +
+        '<td class="n"><b>' + imp(r.total) + '</b></td>' +
         '<td><a class="pdfb" target="_blank" rel="noopener" href="' + esc(pdfHref(r)) + '" aria-label="PDF ' + esc(r.numero) + '">PDF</a></td>' +
-        '<td>' + est + '</td><td class="nw">' + esc(r.numero) + '</td><td class="n">' + eur(r.base) + '</td><td class="n">' + eur(r.iva) + '</td></tr>';
+        '<td>' + est + '</td><td class="nw">' + esc(r.numero) + '</td><td class="n">' + imp(r.base) + '</td><td class="n">' + imp(r.iva) + '</td></tr>';
     }
     function draw() {
       var trims = []; rows.forEach(function (r) { var t = trimOf(r); if (trims.indexOf(t) < 0) trims.push(t); });
       trims.sort().reverse();
       var vis = shown(), pend = vis.filter(function (r) { return r.estado === 'por_facturar'; }), pk = picked();
-      var sum = function (k) { return r2(vis.reduce(function (a, r) { return a + r[k]; }, 0)); };
+      var sum = function (k) { return r2(vis.reduce(function (a, r) { return r.estado === 'anulado' ? a : a + r[k]; }, 0)); };
       app.innerHTML = '<div class="top"><a class="back" href="' + esc(selfHref()) + '" aria-label="' + esc(T.volver) + '">←</a><h1>' + esc(T.regTit) + '</h1></div>' +
         (err ? '<div class="err">' + esc(err) + '</div>' : '') +
         (!rows.length ? '<div class="box"><p class="empty">' + esc(T.rVacio) + '</p></div>' :
@@ -612,6 +611,7 @@
         if (r._status === 400 || r._status === 503) { st.err = r.error || T.errGen; return draw(); }
         if (r._status !== 200) return fail(r._status);
         ev('quote_created', { from: 'propio', tipo: S.nota ? 'nota' : 'presupuesto', ai: withAi ? r.ai_result : null, fotos: st.fotos.length, first: !!first });
+        S.aiTexto = r.ai_texto;
         openQuote(r.quote, withAi ? r.ai_result : null);
       }).catch(function () { fail(0); });
     }
@@ -627,6 +627,7 @@
       if (r._status === 402) return paywall(r.kit);
       if (r._status !== 200) return fail(r._status);
       ev('quote_created', { from: 'peticion', ai: r.ai_result || (r.reused ? 'reused' : null) });
+      S.aiTexto = r.ai_texto;
       openQuote(r.quote, r.reused ? null : r.ai_result);
     }).catch(function () { fail(0); });
   }
@@ -787,7 +788,7 @@
     else if (S.aiResult === 'ok' || (q.ia && q.estado === 'borrador')) {
       aiBox = '<div class="ai">' + esc(q.request_id ? T.aiOk(q.cliente_nombre) : tx('aiOkOwn')) + (dudas.length ? '<div style="margin-top:8px"><b>' + esc(q.request_id ? T.dudas : T.dudasOwn) + '</b><ul>' + dudas.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul></div>' : '') + '</div>';
     } else if (S.aiResult && ['timeout', 'error', 'refusal', 'limit'].indexOf(S.aiResult) >= 0) {
-      aiBox = '<div class="warn">' + esc(S.aiResult === 'limit' ? T.aiLimit : T.aiFail) + '</div>';
+      aiBox = '<div class="warn">' + esc(S.aiResult === 'limit' ? S.aiTexto || T.aiFail : T.aiFail) + '</div>';
     }
     var status = '';
     if (q.estado === 'aceptado') status = '<div class="ai">' + esc(T.aceptado(fmtD(q.responded_at))) + '</div>';

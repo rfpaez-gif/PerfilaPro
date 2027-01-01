@@ -18,6 +18,7 @@
 const { sanitizePartidas, totals, TIPOS, UNIDADES, IVAS } = require('./quotes');
 const D = require('./dictado');
 const { r2 } = require('./money');
+const { usoDe, rechazada } = require('./ai-limit');
 
 const DEFAULT_MODEL = 'claude-haiku-5-5';
 // Netlify permite 60 s en las funciones síncronas. Un dictado con muchas
@@ -205,14 +206,15 @@ function makeClient(timeout = TIMEOUT_MS) {
 }
 
 // Devuelve {ok:true, titulo, partidas, dudas, model, ms, iva?, cliente?} o {ok:false, reason}.
-// reason: 'off' | 'empty' | 'refusal' | 'timeout' | 'error'
+// reason: 'off' | 'empty' | 'refusal' | 'timeout' | 'error'. `uso` y `sin_coste`: lib/ai-limit.
 async function draftFromRequest({ client, images, texto, urgencia, direccion, oficio, zona, idioma, tipo, origen = 'cliente' }) {
-  if (!client && !isAiConfigured()) return { ok: false, reason: 'off' };
-  if (!texto && !(images && images.length)) return { ok: false, reason: 'empty' };
+  if (!client && !isAiConfigured()) return { ok: false, reason: 'off', sin_coste: true };
+  if (!texto && !(images && images.length)) return { ok: false, reason: 'empty', sin_coste: true };
   const c = client || makeClient();
   const dictado = origen === 'dictado';
   const model = aiModel();
   const t0 = Date.now();
+  let uso;
   try {
     const res = await c.messages.create({
       model,
@@ -221,11 +223,12 @@ async function draftFromRequest({ client, images, texto, urgencia, direccion, of
       output_config: { effort: 'low', format: { type: 'json_schema', schema: dictado ? SCHEMA_DICTADO : SCHEMA } },
       messages: [{ role: 'user', content: [...(images || []), { type: 'text', text: userText({ texto, urgencia, direccion, origen }) }] }],
     });
-    if (res.stop_reason === 'refusal') return { ok: false, reason: 'refusal' };
+    uso = usoDe(model, res);
+    if (res.stop_reason === 'refusal') return { ok: false, reason: 'refusal', uso };
     const block = (res.content || []).find(b => b.type === 'text');
-    if (!block) return { ok: false, reason: 'error' };
+    if (!block) return { ok: false, reason: 'error', uso };
     let parsed;
-    try { parsed = JSON.parse(block.text); } catch (_) { return { ok: false, reason: 'error' }; }
+    try { parsed = JSON.parse(block.text); } catch (_) { return { ok: false, reason: 'error', uso }; }
     const own = dictado ? fromDictado(parsed, texto || '', idioma) : null;
     const partidas = own ? own.partidas : sanitizePartidas(parsed.partidas).map(p => Object.assign(p, { estimado: true }));
     // Los avisos comprobados van primero; los de la IA sobre lo mismo, fuera.
@@ -234,12 +237,12 @@ async function draftFromRequest({ client, images, texto, urgencia, direccion, of
       .map(d => String(d || '').replace(/<[^>]*>/g, '').trim().slice(0, 200)).filter(Boolean)
       .filter(d => !avisos.length || !(/\biva\b/i.test(d) || D.pideDescuento(d)))).slice(0, 4);
     const titulo = String(parsed.titulo || '').replace(/<[^>]*>/g, '').trim().slice(0, 120);
-    return Object.assign({ ok: true, titulo, partidas, dudas, model, ms: Date.now() - t0 }, own ? { iva: own.iva, cliente: own.cliente } : {});
+    return Object.assign({ ok: true, titulo, partidas, dudas, model, ms: Date.now() - t0, uso }, own ? { iva: own.iva, cliente: own.cliente } : {});
   } catch (err) {
     const name = err && (err.name || (err.constructor && err.constructor.name)) || '';
     const reason = /Timeout/i.test(name) ? 'timeout' : 'error';
     console.error('quote-ai:', reason, err && err.message);
-    return { ok: false, reason };
+    return uso ? { ok: false, reason, uso } : Object.assign({ ok: false, reason }, rechazada(err) && { sin_coste: true });
   }
 }
 

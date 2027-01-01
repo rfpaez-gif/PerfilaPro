@@ -357,6 +357,11 @@
   status = 200
 
 [[redirects]]
+  from   = "/api/ai-control"
+  to     = "/.netlify/functions/ai-control"
+  status = 200
+
+[[redirects]]
   from   = "/api/backup-download"
   to     = "/.netlify/functions/backup-download"
   status = 200

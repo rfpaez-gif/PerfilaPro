@@ -31,13 +31,15 @@ export function memDb(tables) {
     }).then(ok, ko);
     return b;
   };
-  // ai_use (migración 059): `usos[slug|tipo]`.
-  const usos = {};
+  // ai_reserve (migración 061), solo el tope gratis: el resto se prueba en Postgres.
+  tables.ai_calls = tables.ai_calls || [];
   const rpc = async (fn, a) => {
-    const k = `${a.p_slug}|${a.p_tipo}`;
-    if ((usos[k] || 0) >= a.p_max) return { data: false, error: null };
-    usos[k] = (usos[k] || 0) + 1;
-    return { data: true, error: null };
+    if (fn !== 'ai_reserve') throw new Error(`rpc sin simular: ${fn}`);
+    const n = tables.ai_calls.filter(c => c.card_slug === a.p_slug && c.estado !== 'sin_coste').length;
+    if (n >= a.p_lim.gratis_total) return { data: { ok: false, motivo: 'gratis', avisos: [] }, error: null };
+    const id = `c${tables.ai_calls.length}`;
+    tables.ai_calls.push({ id, card_slug: a.p_slug, tipo: a.p_tipo, estado: 'reservada', eur: a.p_eur });
+    return { data: { ok: true, id, avisos: [] }, error: null };
   };
-  return { from, rpc, usos };
+  return { from, rpc };
 }

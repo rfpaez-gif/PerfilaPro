@@ -75,10 +75,10 @@ describe('quote-ai · draftFromRequest', () => {
 
   it('sin clave ni cliente → off', async () => {
     delete process.env.ANTHROPIC_API_KEY;
-    expect(await AI.draftFromRequest({ texto: 'x' })).toEqual({ ok: false, reason: 'off' });
+    expect(await AI.draftFromRequest({ texto: 'x' })).toMatchObject({ ok: false, reason: 'off' });
   });
   it('sin texto ni fotos → empty', async () => {
-    expect(await AI.draftFromRequest({ client: okClient({}), texto: '', images: [] })).toEqual({ ok: false, reason: 'empty' });
+    expect(await AI.draftFromRequest({ client: okClient({}), texto: '', images: [] })).toMatchObject({ ok: false, reason: 'empty' });
   });
   it('pide salida estructurada a Haiku con las fotos antes del texto y marca todo como estimado', async () => {
     const c = okClient({ titulo: 'Cambiar grifo', partidas: [{ concepto: 'Grifo monomando', tipo: 'material', cantidad: 1, unidad: 'ud', precio: 62 }], dudas: ['¿Qué grifo tiene ahora?', '', '<b>x</b>'] });

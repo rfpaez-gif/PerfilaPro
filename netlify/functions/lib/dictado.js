@@ -26,7 +26,10 @@ function digits(t) {
 // Números que aparecen en el texto, en cifra o en letra, con la palabra que
 // llevan detrás. «mil doscientos con cincuenta» → 1200,5. «dos y media» → 2,5.
 function numbersIn(text) {
-  const toks = plain(text).match(/\d+(?:[.,]\d+)*|m²|[a-zñç]+\d?|€/g) || [];
+  const src = plain(text);
+  const ms = [...src.matchAll(/\d+(?:[.,]\d+)*|m²|[a-zñç]+\d?|€/g)], toks = ms.map(m => m[0]);
+  // Palabra de al lado, vacía si hay un signo de puntuación en medio.
+  const juntas = a => !!ms[a] && !!ms[a + 1] && !/[,.;:\n]/.test(src.slice(ms[a].index + toks[a].length, ms[a + 1].index));
   const out = [];
   let i = 0;
   const readWord = () => {
@@ -67,22 +70,39 @@ function numbersIn(text) {
       if (c !== null && Number.isInteger(c) && c >= 0 && c < 100 && !MEDIDA.test(toks[i] || '')) alts[0] = v + (nx === 'coma' && c < 10 ? c / 10 : c / 100);
       else i = at;
     }
-    out.push({ value: r2(alts[0]), next: toks[i] || '' });
+    out.push({ value: r2(alts[0]), next: toks[i] || '', prev: juntas(start - 1) ? toks[start - 1] : '', pegado: juntas(i - 1) ? toks[i] : '' });
   }
   return out;
 }
 
 const GRATIS = /gratis|sin cobrar|sense cobrar|regal|de franc|\bno (se |te |le |li |l |la |lo |els? |les? )*(cobro|cobrare|cobrar|cobra)\b|invita/;
 
+// «tres enchufes», «y 2 focos», «una ventana»: el número cuenta cosas, no es
+// un precio. «a 3», «por 3» y «3 euros» sí lo son. «mano de obra 90 materiales
+// 30» también: detrás de otro nombre, solo los números pequeños son cantidades.
+const EURO = /^(€|euros?|eurs?|pavos)$/;
+const TRAS_PRECIO = /^(a|por|per|vale|valen|val|valdran?|cuestan?|costa|costaran?|cobro|cobrare|son|total|precio|preu)$/;
+const TRAS_VERBO = /(ar|er|ir|re)$|^(y|i|de|d|con|amb|los|las|els|les|otros|otras|hay)$/;
+const NO_COSA = /^(mas|menos|menys|los|las|els|les|unos|unas|dos|tres|seis|entonces|pues|cada|centimos|centims|despues|gracias)$/;
+function esCantidad({ value, next, prev, pegado }) {
+  if (EURO.test(next)) return false;
+  if (value === 1) return true;
+  if (TRAS_PRECIO.test(prev) || !/[a-zñç]s$/.test(pegado) || NO_COSA.test(pegado)) return false;
+  return !prev || TRAS_VERBO.test(prev) || (value <= 20 && !/s$/.test(prev));
+}
+
 // ¿Ha dicho el autónomo este precio? Vale el precio por unidad o el importe de
 // la línea («tres enchufes por 75»).
 function precioDicho(text, precio, cantidad) {
   if (precio === null || precio === undefined) return false;
   if (precio === 0) return GRATIS.test(plain(text));
-  // Ni teléfonos ni números de la calle.
+  // Ni teléfonos ni números de la calle («plaza Nueva, 60 euros» sí es un precio).
   const limpio = String(text || '').replace(/(\+34[ .]?)?\b[6789]\d{2}(?:[ .]?\d{3}){2}\b|\b[6789]\d{2}(?:[ .]?\d{2}){3}\b/g, ' ')
-    .replace(/(?:\bcalle|\bc\/|\bcarrer|\bavenida|\bavda|\bavinguda|\bplaza|\bplaça|\bcamino|\bcamí|\bpaseo|\bpasseig)[^,.;\d]{1,60},?\s*(?:n[úu]mero |n[ºo.]* ?)?\d+/gi, ' ');
-  const nums = numbersIn(limpio).filter(n => !MEDIDA.test(n.next) && n.value < 1e7).map(n => n.value);
+    .replace(/(?:\bcalle|\bc\/|\bcarrer|\bavenida|\bavda|\bavinguda|\bplaza|\bplaça|\bcamino|\bcamí|\bpaseo|\bpasseig)[^,.;\d]{1,60},?\s*(?:n[úu]mero |n[ºo.]* ?)?\d+(?![\d.,]*\s*(?:€|euros?\b|m[áa]s iva|\+ ?iva))/gi, ' ');
+  const dichos = numbersIn(limpio).filter(n => !MEDIDA.test(n.next) && n.value < 1e7);
+  // Si cantidad y precio coinciden («3 a 3 euros»), el número tiene que estar dos veces.
+  if (precio === cantidad && dichos.filter(n => n.value === r2(precio)).length < 2 && !dichos.some(n => n.value === r2(precio) && EURO.test(n.next))) return false;
+  const nums = dichos.filter(n => !esCantidad(n)).map(n => n.value);
   const ok = v => nums.some(n => Math.abs(n - v) < 0.005);
   return ok(r2(precio)) || (cantidad > 0 && ok(r2(precio * cantidad)));
 }
