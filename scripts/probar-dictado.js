@@ -10,8 +10,20 @@ const { FRASES } = require('./frases-dictado');
 const PASADAS = Number(process.env.PASADAS || 3);
 const lineas = r => r.partidas.map(p => `${p.cantidad} × ${p.precio}${p.estimado ? ' (sin decir)' : ''} ${p.concepto}`).join(' | ') || '(nada)';
 
+const gasto = { n: 0, entrada: 0, salida: 0, ms: [] };
+// El cliente de siempre, apuntando lo que gasta cada llamada.
+function contador() {
+  const c = AI.makeClient();
+  return { messages: { create: async (p) => {
+    const t0 = Date.now();
+    const res = await c.messages.create(p);
+    gasto.n++; gasto.entrada += res.usage.input_tokens; gasto.salida += res.usage.output_tokens; gasto.ms.push(Date.now() - t0);
+    return res;
+  } } };
+}
+
 async function dictar(f) {
-  const r = await AI.draftFromRequest({ origen: 'dictado', texto: f.texto, idioma: f.idioma, tipo: 'presupuesto' });
+  const r = await AI.draftFromRequest({ client: contador(), origen: 'dictado', texto: f.texto, idioma: f.idioma, tipo: 'presupuesto' });
   if (!r.ok) throw new Error(`la IA no ha contestado (${r.reason})`);
   return r;
 }
@@ -40,6 +52,10 @@ async function pasada(k) {
   if (!process.env.ANTHROPIC_API_KEY) { console.error('Falta ANTHROPIC_API_KEY.'); process.exit(2); }
   const r = [];
   for (let k = 1; k <= PASADAS; k++) r.push(await pasada(k));
+  const ms = gasto.ms.sort((x, y) => x - y);
+  // Haiku 5.5: 0,10 $ el millón de tokens de entrada y 0,50 $ el de salida.
+  const usd = (gasto.entrada * 0.10 + gasto.salida * 0.50) / 1e6;
+  if (gasto.n) console.log(`\n${gasto.n} borradores: ${usd.toFixed(4)} $ (${(usd / gasto.n).toFixed(5)} $ cada uno; ${Math.round(gasto.entrada / gasto.n)} tokens de entrada y ${Math.round(gasto.salida / gasto.n)} de salida). Mitad en menos de ${(ms[ms.length >> 1] / 1000).toFixed(1)} s; el más lento, ${(ms[ms.length - 1] / 1000).toFixed(1)} s.`);
   const ok = r.every(x => x.reglas === 0 && x.bien >= 27);
   console.log(`\nModelo ${AI.aiModel()}. ${ok ? 'SUPERADO' : 'NO SUPERADO'}`);
   process.exit(ok ? 0 : 1);
