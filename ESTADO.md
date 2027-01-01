@@ -6,7 +6,7 @@
 
 ## Bloqueado: hace falta Rafa
 
-1. **Prueba en el móvil.** El enlace de prueba ya funciona con la base de pruebas. Con el visto bueno de Rafa se publica. La IA está apagada en ese enlace porque no tiene clave.
+1. **Visto bueno para publicar.** Rafa ha probado en el enlace de prueba, con su iPad: crear, enviar, aceptar, anular, reenviar uno caducado y pasar a la gestoría. Funciona. No ha probado «+ Factura» ni la IA, que ahí está apagada.
 2. **Las 30 frases con la IA real.** Falta el secreto `ANTHROPIC_API_KEY` en GitHub, con un tope de gasto puesto en Anthropic.
 3. **Copia diaria.** Falta `BACKUP_PASSPHRASE` en Netlify, guardada también fuera. Empieza cuando se publique.
 
