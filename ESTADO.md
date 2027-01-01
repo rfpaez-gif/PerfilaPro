@@ -2,7 +2,15 @@
 
 Última actualización: 1 de enero de 2027, con las decisiones de Rafa aplicadas en la rama.
 
-> Se actualiza al cerrar cada fase. Este repositorio es público: aquí no van claves, datos personales ni detalles de fallos de seguridad sin corregir.
+> Se actualiza y se sube al cerrar cada punto. Lo que bloquea va arriba. Este repositorio es público: aquí no van claves, datos personales ni detalles de fallos de seguridad sin corregir.
+
+## Bloqueado: hace falta Rafa
+
+1. **Enlace de prueba.** En Netlify, `SUPABASE_URL` y `SUPABASE_SERVICE_KEY` siguen teniendo en «Deploy Previews» los valores de producción. Hay que poner ahí los de «PerfilaPro pruebas», sin tocar «Production». Sin esto no se puede probar en el móvil ni publicar.
+2. **Las 30 frases con la IA real.** Falta el secreto `ANTHROPIC_API_KEY` en GitHub, con un tope de gasto puesto en Anthropic.
+3. **Copia diaria.** Falta `BACKUP_PASSPHRASE` en Netlify, guardada también fuera. Empieza cuando se publique.
+
+## Fases
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -53,7 +61,7 @@ Suite completa: 2.115 pruebas en verde.
 
 - Al probar la fase previa en el móvil simulado, el aviso «No se ha enviado» quedaba fuera de la pantalla. Corregido: sale junto al botón.
 - En la fase 1 fallaron cinco pruebas que ya existían. Dos usaban una base simulada que no devolvía la fila guardada y las demás, un presupuesto con fecha de noviembre, ya caducado. Se actualizaron esos datos de prueba, no lo que las pruebas exigen.
-- El primer enlace de prueba no se publicó: faltaban las variables de la base de pruebas en Netlify. Rafa las puso y el segundo intento también falló. El seguro muestra ahora el motivo en el propio enlace.
+- El primer enlace de prueba no se publicó: faltaban las variables de la base de pruebas en Netlify. Rafa las puso y el segundo intento también falló. El propio enlace explica ahora el motivo: las dos de Supabase siguen siendo las de producción.
 - Con una pestaña antigua abierta se podía anular un trabajo que el cliente acababa de aceptar, sin saberlo. Corregido: pide recargar.
 - Seis pruebas que ya existían fallaron con los cambios. Una era un error de verdad (compatibilidad si falta la migración 056) y está corregido. Las otras cinco comprobaban reglas que han cambiado: borrar, los textos de la IA y las consultas.
 

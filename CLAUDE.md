@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-> **Revisión previa al lanzamiento**: el estado por fases está en `ESTADO.md`. Actualízalo al cerrar cada fase. El repositorio es público: ni claves, ni datos personales, ni fallos de seguridad sin corregir.
+> **Revisión previa al lanzamiento**: el estado por fases está en `ESTADO.md`. Actualízalo y súbelo a la rama al cerrar cada punto, aunque no esté todo; lo que bloquee o necesite a Rafa va arriba del todo. El repositorio es público: ni claves, ni datos personales, ni fallos de seguridad sin corregir.
 
 ## Commands
 
@@ -933,7 +933,7 @@ PerfilaPro sirve dos idiomas: español (default) y catalán. Estructura:
 
 - **Copia**: `backup-db` pide `backup_export()` (migración 060: estructura y filas en una sola lectura), comprueba los recuentos, cifra (`lib/backup.js`, AES-256-GCM) y relee lo guardado. Se descarga en `admin.html` y se convierte en SQL con `scripts/restaurar-copia.js`, para una base Supabase vacía. No incluye fotos ni variables de Netlify. Las copias nunca van a GitHub.
 - **Base de pruebas**: proyecto de Supabase aparte. `supabase/schema.sql` es la estructura hasta la 058; encima van las migraciones 059 en adelante.
-- **Seguros** (`lib/entorno.js`): los deploys de prueba ejecutan `scripts/comprobar-entorno.js`, que los para si `SUPABASE_URL` o su clave son las de producción o si Stripe es live. `tests/setup.js` corta cualquier llamada a la base real.
+- **Seguros** (`lib/entorno.js`): los deploys de prueba ejecutan `scripts/comprobar-entorno.js`, que los para si `SUPABASE_URL` o su clave son las de producción o si Stripe es live. En ese caso se publica solo una página con el motivo, sin funciones. `tests/setup.js` corta cualquier llamada a la base real.
 - **Publicar**: `ci.yml` lleva a la rama `produccion` cada commit de `main` que pasa las pruebas. Bloquea desde que Netlify tenga `produccion` como rama de producción.
 
 ### Testing conventions
