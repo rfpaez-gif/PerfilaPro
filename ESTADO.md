@@ -9,7 +9,7 @@
 Límites de IA, dictado, petición pública y anulados. Hace falta Rafa para:
 
 1. **Probarlo en el enlace de prueba** de la PR #207, si quiere, y dar el visto bueno después de Claude.
-2. **Al publicar, la migración 061 va antes que el código** en la base real. Sin ella, la IA no funciona y todo sigue a mano.
+2. **Confirmar la publicación.** La migración 061 ya está aplicada en la base real; solo falta publicar el código.
 
 Coste medido con la IA real el 1 de enero, con albaranes inventados: 7 llamadas, 0,0091 $ en total.
 
@@ -36,7 +36,7 @@ Los 4 albaranes se leyeron con todas sus líneas y la suma cuadraba. Son imágen
 
 Suite completa en la rama: 2.156 pruebas en verde.
 
-La migración 061 está aplicada en la base de pruebas: de 17 usos gratis pasan 15, y la clave pública no tiene acceso. En la real, todavía no.
+La migración 061 está aplicada en la base de pruebas: de 17 usos gratis pasan 15, y la clave pública no tiene acceso. En la real también está aplicada desde el 1 de enero.
 
 Cómo se cuenta:
 
