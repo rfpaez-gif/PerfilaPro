@@ -6,7 +6,7 @@
 
 ## Bloqueado: hace falta Rafa
 
-1. **Enlace de prueba.** En Netlify, `SUPABASE_URL` y `SUPABASE_SERVICE_KEY` siguen teniendo en «Deploy Previews» los valores de producción. Hay que poner ahí los de «PerfilaPro pruebas», sin tocar «Production». Sin esto no se puede probar en el móvil ni publicar.
+1. **Enlace de prueba.** Rafa ha puesto en Netlify las variables de «PerfilaPro pruebas». Falta su prueba en el móvil antes de publicar.
 2. **Las 30 frases con la IA real.** Falta el secreto `ANTHROPIC_API_KEY` en GitHub, con un tope de gasto puesto en Anthropic.
 3. **Copia diaria.** Falta `BACKUP_PASSPHRASE` en Netlify, guardada también fuera. Empieza cuando se publique.
 
