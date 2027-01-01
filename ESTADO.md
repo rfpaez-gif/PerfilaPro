@@ -4,11 +4,13 @@
 
 > Se actualiza y se sube al cerrar cada punto. Lo que bloquea va arriba. Este repositorio es público: aquí no van claves, datos personales ni detalles de fallos de seguridad sin corregir.
 
-## En la rama, sin publicar: «Pedir presupuesto con fotos» en los ejemplos
+## «Pedir presupuesto con fotos» en los ejemplos: publicado el 1 de enero (PR #210)
 
-Hace falta Rafa para:
+Publicado con el visto bueno de Rafa. Hace falta Rafa para:
 
-1. **Probarlo en el enlace de prueba de la PR**, en un móvil: un ejemplo y un perfil de prueba real. Después, dar el visto bueno para publicar.
+1. **Ver llegar un correo de petición de verdad**, desde un perfil con su correo.
+
+Comprobado en la web real, sin enviar peticiones: los 8 ejemplos abren el formulario, solo la franja lleva al alta, y el recorrido completo en es y ca no envía nada.
 
 El fallo estaba solo en los perfiles de ejemplo, en español y catalán. Los reales ya abrían el formulario de cliente, y es el que se reutiliza.
 
@@ -21,7 +23,7 @@ El fallo estaba solo en los perfiles de ejemplo, en español y catalán. Los rea
 | La franja del presupuesto de ejemplo lleva los mismos colores | Ejemplos |
 | El servicio elegido llega al principio del texto de la petición | Todos |
 
-Comprobado: 2.191 pruebas en verde en GitHub, 16 de ellas nuevas. En el enlace de prueba de la PR #210, con tamaño de iPhone: los ejemplos en es y ca no envían nada, y cuatro peticiones a dos perfiles de prueba (es y ca, con y sin foto) se guardan en el profesional correcto. Sin migración. Falta un móvil de verdad y ver llegar un correo: los perfiles de prueba usan direcciones ficticias.
+Comprobado: 2.191 pruebas en verde en GitHub, 16 de ellas nuevas. En el enlace de prueba de la PR #210, con tamaño de iPhone: los ejemplos en es y ca no envían nada, y cuatro peticiones a dos perfiles de prueba (es y ca, con y sin foto) se guardan en el profesional correcto. Sin migración.
 
 ## En la rama, sin publicar: ajustar el precio y límite
 
