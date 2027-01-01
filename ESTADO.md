@@ -1,14 +1,12 @@
 # Estado de la revisión previa al lanzamiento
 
-Última actualización: 1 de enero de 2027, límites de IA publicados; apagado de lo que no es presupuestos, en la rama y sin publicar.
+Última actualización: 1 de enero de 2027, límites de IA publicados; apagado de lo que no es presupuestos, publicado.
 
 > Se actualiza y se sube al cerrar cada punto. Lo que bloquea va arriba. Este repositorio es público: aquí no van claves, datos personales ni detalles de fallos de seguridad sin corregir.
 
-## En la rama, sin publicar: apagar lo que no es presupuestos
+## Apagar lo que no es presupuestos: publicado el 1 de enero (PR #208)
 
-Hace falta Rafa para:
-
-1. **Dar el visto bueno para publicar**, después de Claude.
+Publicado con el visto bueno de Rafa. No queda nada suyo pendiente en este punto. En la web real, 14 direcciones apagadas responden apagadas y 15 vivas abren.
 
 Rafa confirmó el 1 de enero que ningún club cuenta con entrar.
 
