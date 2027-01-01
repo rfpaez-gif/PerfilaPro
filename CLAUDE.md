@@ -2,6 +2,8 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+> **Revisión previa al lanzamiento**: el estado por fases está en `ESTADO.md`. Actualízalo al cerrar cada fase. El repositorio es público: ni claves, ni datos personales, ni fallos de seguridad sin corregir.
+
 ## Commands
 
 ```bash
