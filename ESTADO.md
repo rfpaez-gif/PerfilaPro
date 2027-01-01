@@ -1,24 +1,25 @@
 # Estado de la revisión previa al lanzamiento
 
-Última actualización: 1 de enero de 2027, con las decisiones de Rafa aplicadas en la rama.
+Última actualización: 1 de enero de 2027, después de publicar las fases 1 a 3.
 
 > Se actualiza y se sube al cerrar cada punto. Lo que bloquea va arriba. Este repositorio es público: aquí no van claves, datos personales ni detalles de fallos de seguridad sin corregir.
 
-## Bloqueado: hace falta Rafa
+## Publicado el 1 de enero de 2027. Hace falta Rafa para:
 
-1. **Visto bueno para publicar.** Rafa lo ha probado en su iPad, también con la IA, y funciona. Antes: clave de Anthropic y `BACKUP_PASSPHRASE` en «Production».
-2. **Cobros.** Stripe nunca ha cobrado en real. No impide publicar: los 5 gratis funcionan y el Kit se pide por email. El pago online del Kit está apagado hasta poner `KIT_PAGO_ONLINE=1` en «Production», sea cual sea la clave de Stripe. Para cobrar: decidir el titular de la cuenta de Stripe, cuenta activada, clave real, los tres precios, el webhook y las facturas resueltas con la gestoría.
-3. **Encender la IA por pasos** (decisión de Rafa). En el enlace de prueba ya está encendida y las 30 frases están superadas: 30 de 30 en las tres pasadas. Rafa la ha probado y funciona. Falta la clave propia de producción, con tope de gasto.
-4. **Copia diaria.** Falta `BACKUP_PASSPHRASE` en Netlify, guardada también fuera. Empieza cuando se publique.
+1. **Netlify:** cambiar la rama de producción de `main` a `produccion`. Hasta entonces, las pruebas en rojo no frenan la publicación.
+2. **Probar la IA en la web real** con un dictado: aún no se ha usado allí. Si no responde, el presupuesto se hace a mano.
+3. **Copia diaria:** la primera se hace a las 02:20 UTC del 2 de enero. Falta comprobarla y probar a restaurarla.
+4. **Repositorio en privado** en GitHub.
+5. **Cobros, más adelante.** El pago online del Kit está apagado hasta poner `KIT_PAGO_ONLINE=1` en «Production», y exige la clave real. Antes: decidir el titular de la cuenta de Stripe, activarla, crear los tres precios y el webhook, y resolver las facturas con la gestoría. Mientras, el Kit se pide por email.
 
 ## Fases
 
 | Fase | Contenido | Estado |
 |---|---|---|
 | Previa | Permisos de la base de datos, foto de perfil e importes | Publicada (PR #205) |
-| 1 | Presupuestos: caducidad, anulación, altas a la vez y PDF | En la rama, sin publicar: falta la prueba de Rafa en el móvil |
-| 2 | Enlaces de edición, copia diaria y entorno de pruebas | Enlaces renovados en producción. El resto, en la rama |
-| 3 | Dictado, límite de IA y publicación solo con pruebas en verde | En la rama. 30 frases superadas con la IA real: 117 borradores por 0,04 $, la mitad en menos de 1,6 s y el más lento en 8,2 s |
+| 1 | Presupuestos: caducidad, anulación, altas a la vez y PDF | Publicada (PR #206), probada antes por Rafa en su iPad |
+| 2 | Enlaces de edición, copia diaria y entorno de pruebas | Publicada (PR #206). Falta ver la primera copia |
+| 3 | Dictado, límite de IA y publicación solo con pruebas en verde | Publicada (PR #206). 30 frases superadas con la IA real: 117 borradores por 0,04 $, la mitad en menos de 1,6 s y el más lento en 8,2 s |
 
 ## Qué se ha hecho y cómo se ha comprobado
 
@@ -32,7 +33,7 @@
 | Importes redondeados por línea, con el mismo cálculo en editor y servidor | 15 casos y 10.000 presupuestos al azar; ningún documento guardado cambió de importe |
 | No se envía si el guardado falla, y el cliente no acepta una versión que no ha visto | Móvil simulado, en español y catalán |
 
-### Fase 1 (sin publicar)
+### Fase 1 (publicada)
 
 | Cambio | Comprobación |
 |---|---|
@@ -44,7 +45,7 @@
 | Los números no chocan | Cinco a la vez: cinco números distintos |
 | Los PDF salen sin símbolos raros | Pruebas automáticas, revisión visual y prueba con el código empaquetado |
 
-### Fases 2 y 3 (en la rama, salvo lo indicado)
+### Fases 2 y 3 (publicadas)
 
 | Cambio | Comprobación |
 |---|---|
@@ -54,11 +55,13 @@
 | Límite diario de IA por tarjeta: 20 borradores y 40 fotos, guardado en la base | Postgres: 20 llamadas a la vez con límite 5, pasan 5 |
 | Base de pruebas separada, con datos inventados y sin las tablas de clubes | Creada en Supabase |
 | Un enlace de prueba no se publica si usa la base o el Stripe reales; las pruebas automáticas no pueden llamar a la base real | Pruebas automáticas |
-| GitHub lleva a la rama `produccion` solo lo que pasa las pruebas | Se verá funcionar en la primera publicación |
+| GitHub lleva a la rama `produccion` solo lo que pasa las pruebas | Visto en la primera publicación: `produccion` recibió el commit tras pasar las pruebas |
 
 En el enlace de prueba, con base de datos real y datos inventados: dos aperturas a la vez de una petición dan un solo presupuesto; guardar, enviar, página del cliente, PDF y anular funcionan, y lo enviado no se puede borrar.
 
-Suite completa: 2.118 pruebas en verde.
+Suite completa: 2.119 pruebas en verde.
+
+Después de publicar: páginas principales, presupuesto de ejemplo y su PDF abren bien; sin enlace válido no se entra; mismas tarjetas, presupuestos y facturas que antes. La función de la copia lee las 36 tablas de la base real.
 
 ## Qué ha fallado
 
@@ -74,7 +77,6 @@ Suite completa: 2.118 pruebas en verde.
 
 ## Qué queda pendiente
 
-- Prueba de Rafa en el móvil y, después, publicar: primero las migraciones 059 y 060 y luego el código.
 - Leer fotos de albaranes reales con la IA. Sus preguntas al autónomo a veces sobran («faltan datos del cliente»): afinarlas.
 - A las frases del dictado que no nombraban un trabajo (7, 8, 12, 13, 15 a 18 y 26 a 28) se les añadió uno para poder probarlas.
 - Primera copia real y prueba de restaurarla. La copia no incluye las fotos.
@@ -88,9 +90,9 @@ Suite completa: 2.118 pruebas en verde.
 
 Tomadas: publicar tras su prueba, enlaces renovados, copia propia, pruebas que bloquean, descuentos más adelante y anular en vez de borrar.
 
-1. Cambiar en Netlify la rama de producción a `produccion`, después de la primera publicación. Desde ese momento, las pruebas bloquean.
+1. Cambiar en Netlify la rama de producción a `produccion`. Desde ese momento, las pruebas bloquean.
 2. Poner el repositorio en privado. Con el plan gratuito se puede, y el bloqueo funciona igual porque no depende del plan de GitHub.
-3. Crear la frase de las copias y guardarla fuera de Netlify. Si se pierde, las copias no se abren.
+3. Hecho: la frase de las copias está en Netlify. Si se pierde, las copias no se abren.
 4. Poner un tope de gasto en Anthropic.
 5. Consultar con un gestor, antes del primer cobro del Kit, qué exige Hacienda para esas facturas, y si el límite del 40 % de materiales con IVA del 10 % se mide sobre lo cobrado.
 
