@@ -66,6 +66,16 @@
 # y PostHog. Añadir CSP requiere un pase de afinado por integración y se trata
 # como tarea aparte (ver docs/launch-roadmap.md).
 [[headers]]
+  for = "/app-es.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+
+[[headers]]
+  for = "/app-ca.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+
+[[headers]]
   for = "/*"
   [headers.values]
     X-Frame-Options           = "SAMEORIGIN"
