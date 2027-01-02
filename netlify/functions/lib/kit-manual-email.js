@@ -14,6 +14,7 @@ const T = {
     until: d => `Lo tienes activo hasta el <strong>${d}</strong>.`,
     items: u => ['Presupuestos y facturas proforma sin límite.', `Ayuda de la IA para prepararlos: hasta ${u.mes} usos al mes y ${u.dia} al día.`, 'Todo lo que ya tenías sigue igual: tu mini web, tus peticiones y tu registro de trabajos.'],
     cta: 'Ir a mis presupuestos',
+    volver: 'Otro día, entra desde perfilapro.es',
     pie: 'No se renueva solo. Si quieres seguir o tienes cualquier duda, responde a este correo.',
     locale: 'es-ES',
   },
@@ -23,6 +24,7 @@ const T = {
     until: d => `El tens actiu fins al <strong>${d}</strong>.`,
     items: u => ['Pressupostos i factures proforma sense límit.', `Ajuda de la IA per preparar-los: fins a ${u.mes} usos al mes i ${u.dia} al dia.`, 'Tot el que ja tenies continua igual: la teva miniweb, les teves peticions i el teu registre de feines.'],
     cta: 'Anar als meus pressupostos',
+    volver: 'Un altre dia, entra des de perfilapro.es',
     pie: 'No es renova sol. Si vols continuar o tens cap dubte, respon a aquest correu.',
     locale: 'ca-ES',
   },
@@ -37,6 +39,7 @@ function buildKitManualEmail({ card, until, siteUrl }) {
     <p style="margin:0 0 14px;font-size:16px;line-height:1.6;color:${COLORS.ink}">${t.until(fecha)}</p>
     <ul style="margin:0 0 22px;padding-left:20px;font-size:15px;line-height:1.7;color:${COLORS.ink}">${t.items({ dia: LIMITES.pago_dia, mes: LIMITES.pago_mes }).map(x => `<li>${x}</li>`).join('')}</ul>
     <p style="margin:0 0 18px"><a href="${url}" style="display:inline-block;background:${COLORS.accent};color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px">${t.cta}</a></p>
+    <p style="margin:0 0 14px;font-size:14px"><a href="${siteUrl}/${lang}/entrar" style="color:${COLORS.accent};font-weight:700">${t.volver}</a></p>
     <p style="margin:0;font-size:13px;line-height:1.5;color:${COLORS.inkSoft}">${t.pie}</p>`;
   return { subject: t.subject, html: buildEmailLayout({ preheader: t.title, title: t.title, bodyHtml, siteUrl, idioma: lang }) };
 }

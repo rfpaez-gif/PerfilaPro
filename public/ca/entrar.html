@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Entrar · PerfilaPro</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/app-ca.webmanifest">
+  <meta name="theme-color" content="#FAF7F0">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="stylesheet" href="/styles/fonts.css">
+  <link rel="stylesheet" href="/styles/brand.css">
+  <style>
+    /* Una sola plantilla para /es y /ca: el idioma lo da <html lang>. */
+    *{box-sizing:border-box;min-width:0}
+    body{margin:0;background:var(--color-piedra,#FAF7F0);color:var(--color-tinta,#0A1F44);font-family:var(--font-sans);font-size:16px;line-height:1.5}
+    main{max-width:440px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 18px 40px}
+    .marca{display:block;text-align:center;font-family:var(--font-serif);font-weight:700;font-size:26px;color:inherit;text-decoration:none;margin:8px 0 22px}
+    .marca i{color:#00A865}
+    .caja{background:#fff;border:1px solid var(--color-gris-200,#E5E7EB);border-radius:18px;padding:22px 18px}
+    h1{font-family:var(--font-serif);font-size:1.6rem;line-height:1.2;margin:0 0 8px}
+    p{margin:0 0 16px}
+    label{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+    input{width:100%;font:inherit;font-size:17px;padding:13px 14px;border:1.5px solid var(--color-gris-200,#E5E7EB);border-radius:12px;background:#fff;color:inherit}
+    input:focus{outline:3px solid #00C277;outline-offset:0;border-color:transparent}
+    #codigo{font-size:28px;font-weight:700;letter-spacing:.3em;text-align:center}
+    .b{display:block;width:100%;margin-top:14px;padding:14px 18px;border-radius:999px;border:1.5px solid var(--color-gris-200,#E5E7EB);background:#fff;color:inherit;font:inherit;font-weight:700;text-align:center;cursor:pointer}
+    .b.g{background:#00C277;border-color:#00C277;color:#fff}
+    .b:disabled{opacity:.55}
+    .lnk{border:0;background:none;padding:8px 0;font:inherit;font-size:14.5px;font-weight:700;color:#007A4B;text-decoration:underline;cursor:pointer}
+    .lnk:disabled{color:var(--color-gris-500,#6B7280);text-decoration:none}
+    .pie{text-align:center;font-size:14.5px;color:var(--color-gris-500,#6B7280);margin:20px 0 0}
+    .pie a{color:#007A4B;font-weight:700}
+    .err{background:#FEF2F2;color:#991B1B;border-radius:12px;padding:10px 12px;margin:14px 0 0;font-size:14.5px}
+  </style>
+</head>
+<body>
+<main>
+  <a class="marca" id="marca" href="/ca/">Perfila<i>Pro</i></a>
+  <div class="caja" id="app" aria-live="polite"></div>
+  <p class="pie" id="pie" hidden></p>
+</main>
+<script src="/js/acceso.js"></script>
+<script>
+(function () {
+  'use strict';
+  var L = document.documentElement.lang === 'ca' ? 'ca' : 'es';
+  var T = {
+    es: { h: 'Entrar', p: 'Escribe tu email y te mandamos un código. Sin contraseñas.', email: 'Email', ph: 'tu@email.com', pide: 'Enviarme el código', h2: 'Mira tu correo',
+      p2: function (e) { return 'Si ' + e + ' tiene cuenta, te acaba de llegar un código de 6 cifras. Mira también en el correo no deseado.'; }, cod: 'Código', entra: 'Entrar', otro: 'Mandarme otro código', espera: function (n) { return 'Podrás pedir otro en ' + n + ' s'; }, cambia: 'Cambiar el email',
+      h3: '¿Con cuál entras?', p3: 'Tienes varios perfiles con ese email.', eEmail: 'Revisa el email: no parece correcto.', eCod: 'El código no es correcto o ha caducado. Revísalo o pide otro.', eRed: 'No hay conexión o algo ha fallado. Vuelve a probar.', eMas: 'Demasiados intentos. Espera unos minutos.', nuevo: '¿Aún no tienes cuenta?', alta: 'Empieza gratis' },
+    ca: { h: 'Entrar', p: 'Escriu el teu email i t’enviem un codi. Sense contrasenyes.', email: 'Email', ph: 'tu@email.com', pide: 'Envia’m el codi', h2: 'Mira el correu',
+      p2: function (e) { return 'Si ' + e + ' té compte, t’acaba d’arribar un codi de 6 xifres. Mira també al correu brossa.'; }, cod: 'Codi', entra: 'Entrar', otro: 'Envia’m un altre codi', espera: function (n) { return 'En podràs demanar un altre d’aquí a ' + n + ' s'; }, cambia: 'Canviar l’email',
+      h3: 'Amb quin entres?', p3: 'Tens diversos perfils amb aquest email.', eEmail: 'Revisa l’email: no sembla correcte.', eCod: 'El codi no és correcte o ha caducat. Revisa’l o demana’n un altre.', eRed: 'No hi ha connexió o alguna cosa ha fallat. Torna-ho a provar.', eMas: 'Massa intents. Espera uns minuts.', nuevo: 'Encara no tens compte?', alta: 'Comença gratis' },
+  }[L];
+  var app = document.getElementById('app'), pie = document.getElementById('pie'), email = '', reloj = null;
+  document.getElementById('marca').href = '/' + L + '/';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function error(t) { var e = $('err'); e.textContent = t; e.hidden = !t; }
+  // Solo se vuelve a estas pantallas: nunca a una dirección que venga escrita.
+  function dentro() {
+    var P = new URLSearchParams(location.search), q = [];
+    ['id', 'peticion', 'vista', 'nuevo', 'doc'].forEach(function (k) { if (P.get(k)) q.push(k + '=' + encodeURIComponent(P.get(k))); });
+    location.replace('/' + L + '/presupuestos' + (q.length ? '?' + q.join('&') : ''));
+  }
+  function fallo(j) { error(j && j._status === 429 ? T.eMas : j && j.error === 'email' ? T.eEmail : j && j._status === 401 ? T.eCod : T.eRed); }
+
+  function pedir() {
+    clearInterval(reloj);
+    app.innerHTML = '<h1>' + esc(T.h) + '</h1><p>' + esc(T.p) + '</p><form id="f" novalidate><label for="email">' + esc(T.email) + '</label><input id="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" maxlength="200" placeholder="' + esc(T.ph) + '" value="' + esc(email) + '"><div class="err" id="err" role="alert" hidden></div><button class="b g" id="go">' + esc(T.pide) + '</button></form>';
+    pie.innerHTML = esc(T.nuevo) + ' <a href="/' + L + '/#alta">' + esc(T.alta) + '</a>'; pie.hidden = false;
+    $('f').onsubmit = function (e) { e.preventDefault(); email = $('email').value.trim(); manda($('go')); };
+  }
+  function manda(btn) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return error(T.eEmail);
+    btn.disabled = true; error('');
+    ppAcceso.llamar('codigo', { email: email, idioma: L }).then(function (j) { if (j._status === 200) return codigo(); btn.disabled = false; fallo(j); }).catch(function () { btn.disabled = false; error(T.eRed); });
+  }
+  function codigo() {
+    pie.hidden = true;
+    app.innerHTML = '<h1>' + esc(T.h2) + '</h1><p>' + esc(T.p2(email)) + '</p><form id="f" novalidate><label for="codigo">' + esc(T.cod) + '</label><input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="9"><div class="err" id="err" role="alert" hidden></div><button class="b g" id="go">' + esc(T.entra) + '</button></form><p style="margin:14px 0 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><button class="lnk" type="button" id="otro"></button><button class="lnk" type="button" id="cambia">' + esc(T.cambia) + '</button></p>';
+    var c = $('codigo'), cod = function () { return c.value.replace(/\D/g, ''); };
+    c.focus();
+    c.oninput = function () { if (cod().length === 6) verifica(cod()); };
+    $('f').onsubmit = function (e) { e.preventDefault(); verifica(cod()); };
+    $('cambia').onclick = pedir;
+    $('otro').onclick = function () { manda(this); };
+    var n = 60; clearInterval(reloj);
+    var tic = function () { var o = $('otro'); if (!o) return clearInterval(reloj); o.disabled = n > 0; o.textContent = n > 0 ? T.espera(n) : T.otro; if (n-- <= 0) clearInterval(reloj); };
+    tic(); reloj = setInterval(tic, 1000);
+  }
+  var enviando = false;
+  function verifica(cod, slug) {
+    if (enviando) return;
+    if (cod.length !== 6) return error(T.eCod);
+    enviando = true; error('');
+    ppAcceso.llamar('verificar', { email: email, codigo: cod, slug: slug }).then(function (j) {
+      enviando = false;
+      if (j._status !== 200) return fallo(j);
+      if (j.perfiles) return elige(cod, j.perfiles);
+      dentro();
+    }).catch(function () { enviando = false; error(T.eRed); });
+  }
+  function elige(cod, ps) {
+    app.innerHTML = '<h1>' + esc(T.h3) + '</h1><p>' + esc(T.p3) + '</p>' + ps.map(function (p) { return '<button class="b" type="button" data-s="' + esc(p.slug) + '">' + esc(p.nombre) + '<br><small style="font-weight:400">/c/' + esc(p.slug) + '</small></button>'; }).join('') + '<div class="err" id="err" role="alert" hidden></div>';
+    app.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { verifica(cod, b.dataset.s); }; });
+  }
+
+  ppAcceso.entrar().then(function (s) { if (s) dentro(); else pedir(); }).catch(pedir);
+})();
+</script>
+</body>
+</html>

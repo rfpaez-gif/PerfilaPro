@@ -51,10 +51,10 @@ const { normalizeSpanishPhone } = require('./lib/phone-utils');
 
 const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY);
 
-const CARD_FIELDS_053 = 'slug, nombre, tagline, specialty_custom, zona, idioma, whatsapp, edit_token_expires_at, kit_until, kit_source, kit_free_used';
+const CARD_FIELDS_053 = 'slug, nombre, foto_url, tagline, specialty_custom, zona, idioma, whatsapp, edit_token_expires_at, kit_until, kit_source, kit_free_used';
 const CARD_FIELDS_054 = CARD_FIELDS_053 + ', datos_fiscales';
 const CARD_FIELDS = CARD_FIELDS_054 + ', kit_stripe_customer_id';
-const CARD_FIELDS_LEGACY = 'slug, nombre, tagline, specialty_custom, zona, idioma, whatsapp, edit_token_expires_at';
+const CARD_FIELDS_LEGACY = 'slug, nombre, foto_url, tagline, specialty_custom, zona, idioma, whatsapp, edit_token_expires_at';
 const QUOTE_FIELDS_052 = 'id, card_slug, request_id, numero, public_token, cliente_nombre, cliente_telefono, cliente_direccion, titulo, partidas, iva, notas, validez_dias, estado, ia, idioma, sent_at, viewed_at, responded_at, respuesta_nota, created_at, updated_at';
 const QUOTE_FIELDS_054 = QUOTE_FIELDS_052 + ', factura';
 const QUOTE_FIELDS = QUOTE_FIELDS_054 + ', tipo, fecha_trabajo';
@@ -229,6 +229,7 @@ function makeHandler(db, deps = {}) {
         return RQ.json(200, {
           ai: await aiOn(),
           kit: kitInfo(card, lang),
+          nombre: card.nombre, foto_url: card.foto_url || null,
           quotes: (data || []).map(q => ({
             id: q.id, tipo: QT.esNota(q) ? 'nota' : 'presupuesto', request_id: q.request_id, numero: q.numero, cliente_nombre: q.cliente_nombre, titulo: q.titulo,
             registro: QT.registroEstado(q),

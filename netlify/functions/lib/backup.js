@@ -64,4 +64,12 @@ function toSql(dump) {
   return out.join('\n') + '\n';
 }
 
-module.exports = { MIN_PASS, KEEP_DAYS, STORE, NAME_RE, keyName, seal, open, check, toSql };
+// Almacén de Netlify para una función clásica. Sin `consistency: 'strong'`:
+// en estas funciones la biblioteca no la admite y toda lectura falla.
+function almacen(event) {
+  const { getStore, connectLambda } = require('@netlify/blobs');
+  if (event && event.blobs) connectLambda(event);
+  return getStore(STORE);
+}
+
+module.exports = { almacen, MIN_PASS, KEEP_DAYS, STORE, NAME_RE, keyName, seal, open, check, toSql };

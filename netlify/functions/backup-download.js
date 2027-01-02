@@ -34,7 +34,5 @@ function makeHandler({ getStore }) {
 
 exports.makeHandler = makeHandler;
 exports.handler = async (event) => {
-  const { getStore, connectLambda } = require('@netlify/blobs');
-  if (event && event.blobs) connectLambda(event);
-  return makeHandler({ getStore: () => getStore({ name: B.STORE, consistency: 'strong' }) })(event);
+  return makeHandler({ getStore: () => B.almacen(event) })(event);
 };
