@@ -11,7 +11,7 @@ Hace falta Rafa para:
 1. **Dar el visto bueno a publicar el arreglo**, aparte de «Entrar» y el icono.
 2. Con una copia ya comprobada, descargarla desde el panel y probar a restaurarla.
 
-Qué pasó el 2 de enero a las 02:20 UTC: la base entregó los datos bien, pero la tarea se repitió tres veces en seis segundos, como cuando falla. La causa encaja y está reproducida: se pedía a Netlify un tipo de lectura que no admite en estas funciones, así que fallaba la comprobación después de guardar. Puede que el archivo esté guardado, pero no está comprobado. Es probable que también fallen la lista y la descarga del panel, porque leen igual. No se ha podido ver el registro de Netlify.
+Qué pasó el 2 de enero a las 02:20 UTC: la base entregó los datos bien, pero la tarea se repitió tres veces en seis segundos, como cuando falla. La causa está reproducida y confirmada por el correo de aviso que recibió Rafa: se pedía a Netlify un tipo de lectura que no admite en estas funciones, así que fallaba la comprobación después de guardar. Puede que el archivo esté guardado, pero no está comprobado. Es probable que también fallen la lista y la descarga del panel, porque leen igual.
 
 El arreglo quita esa lectura y reintenta si el archivo tarda en aparecer. Hay una prueba nueva con la biblioteca real de Netlify: falla con el código publicado y pasa con el arreglo.
 
