@@ -77,6 +77,11 @@ async function purge(db, { now = new Date() } = {}) {
     const { error } = await db.from(t).delete().lt('dia', new Date(now.getTime() - 7 * 864e5).toISOString().slice(0, 10));
     if (error) { console.error(`purge-quote-requests: ${t}:`, error.message); errors++; }
   }
+  // Sesiones y códigos de entrada caducados (062).
+  for (const t of ['card_sessions', 'login_codes']) {
+    const { error } = await db.from(t).delete().lt('caduca', now.toISOString());
+    if (error) { console.error(`purge-quote-requests: ${t}:`, error.message); errors++; }
+  }
   if (gone && gone.length) {
     const { data: goneQ, error: goneQErr } = await db.from('quotes').delete().in('card_slug', gone.map(c => c.slug)).select('id');
     if (goneQErr) { console.error('purge-quote-requests: presupuestos de bajas:', goneQErr.message); errors++; }

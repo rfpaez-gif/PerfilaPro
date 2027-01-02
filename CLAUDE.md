@@ -201,6 +201,14 @@ Segunda pieza del Kit: el autónomo **responde** a una petición (Fase 1) con un
 - **Acceso · Kit del Autónomo (migración 053, `lib/kit.js`)**: las peticiones (Fase 1) son gratis para todos; los presupuestos, **5 gratis por tarjeta** y después hace falta el Kit. Columnas en `cards`: `kit_until` (NULL = sin Kit), `kit_source` (`prueba` | `manual` | `stripe`) y `kit_free_used` (solo sube: borrar un presupuesto no devuelve el hueco). `quotes` `create` devuelve **402 `kit_required`** al agotarse la cuota (antes de gastar IA o insertar); lo ya creado se sigue editando y enviando, y abrir el presupuesto existente de una petición no cuenta. `list`/`get`/`create` devuelven `kit` (estado + `price` + `contact`) y el editor pinta «Te quedan N de 5» o el aviso «Quiero el Kit» (mailto a `hola@perfilapro.es` con el slug; precio en `KIT.PRICE`). **Solo el founder** da o quita el Kit: botón 🧾 por tarjeta en `admin.html` → `admin-actions` `set_kit` (password + TOTP, auditado) con `mode` `prueba` (ilimitado, `kit_until` 2099, para tarjetas de prueba), `meses` + `months` 1–36 (suma al final del Kit vigente) o `quitar`. El cobro por Stripe está en «Suscripción del Kit» (abajo); con él, el webhook escribe `kit_until`/`kit_source='stripe'` en estas mismas columnas. Si la 053 no está aplicada, `quotes` reintenta el SELECT sin las columnas del Kit (nadie se queda fuera). Eventos PostHog `kit_paywall_view` / `kit_paywall_click`.
 - **Fuera de esta entrega**: «Mis precios» (que la IA aprenda las tarifas del autónomo), corrección por voz, plantillas.
 
+### Entrar, sesión e icono (migración 062)
+
+- **`/{es,ca}/entrar`** (una sola plantilla) + `acceso.js` (`POST /api/acceso`: `codigo`, `verificar`, `recordar`, `entrar`, `otros`, `salir`) + `lib/acceso.js`. Solo autónomos propios. `codigo` responde igual exista o no la cuenta.
+- **La sesión no sustituye al `edit_token`: lo entrega.** La cookie `pp_sesion` (HttpOnly, `Path=/api/acceso`, 180 días desde el último uso) solo la lee `acceso`, que devuelve el token vigente; el resto de funciones sigue con slug + token. Ante un 401, el `api()` de `presupuestos.html` pide el nuevo y repite una vez.
+- En `card_sessions` y `login_codes` solo hay huellas. Los intentos del código los gasta la RPC `acceso_codigo`. `otros` y `salir` cambian además el `edit_token`.
+- **Icono**: `app-es.webmanifest` / `app-ca.webmanifest` e iconos `app-192/512.png`; sin service worker, no funciona sin conexión. En iPhone el icono no comparte sesión con Safari: por eso se entra con código y no con enlace. Dentro del icono no se abren ventanas en blanco (`ventana()`).
+- Con sesión, las direcciones van limpias (`S.sesion` en `selfHref`).
+
 ### Importes y aceptación (reglas que no se pueden romper)
 
 - **Redondeo** (`lib/money.js`): cada línea se redondea al céntimo (medio céntimo, hacia arriba), la base es la suma de las líneas y el IVA y el IRPF van sobre la base. Para pintar una línea, `QT.lineTotal(p)`, nunca `cantidad * precio`. El editor repite estas funciones en el navegador (es y ca): `tests/money.test.js` las saca del HTML y las compara con el servidor.
@@ -861,6 +869,8 @@ QUIPU_ENV             # Sprint 3 — sandbox | production
 | `/api/quote-request` | `quote-request` (Kit · Fase 1, público) |
 | `/api/quote-requests` | `quote-requests` (Kit · Fase 1, autónomo) |
 | `/{es,ca}/presupuesto` | (static) formulario «Pedir presupuesto con fotos» |
+| `/api/acceso` | `acceso` (entrar con código y sesión del aparato) |
+| `/{es,ca}/entrar` | (static) entrar con código |
 | `/api/quotes` | `quotes` (Kit · Fase 2a, autónomo) |
 | `/api/quote-pdf` | `quote-pdf` (Kit · Fase 2a; `doc=factura` → factura proforma, Fase 2b) |
 | `/api/quote-registry` | `quote-registry` (Kit · registro de trabajos en Excel) |

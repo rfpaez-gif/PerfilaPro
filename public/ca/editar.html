@@ -1223,6 +1223,7 @@
   </div>
 </footer>
 
+<script src="/js/acceso.js"></script>
 <script>
   /* ── CP input · sanitize en tiempo real + lookup municipio ── */
   function getCp() {
@@ -1294,6 +1295,15 @@
   const params = new URLSearchParams(location.search);
   const slug = params.get('slug');
   const token = params.get('token');
+  // Sin enlace (o con uno caducado), si este aparato tiene sesión se entra solo.
+  function entraConSesion() {
+    return ppAcceso.entrar().then(function (s) {
+      if (!s || (slug && s.slug !== slug) || s.token === token) return false;
+      location.replace(location.pathname + '?slug=' + encodeURIComponent(s.slug) + '&token=' + encodeURIComponent(s.token) + location.hash);
+      return true;
+    }).catch(function () { return false; });
+  }
+  if (!token) entraConSesion();
   // Cierre 26/12: un solo producto de pago, el Kit (se contrata desde
   // Presupuestos). Los planes de tarjeta (9 €/19 €) y su renovación (5 €)
   // siguen en Stripe, pero no se enseñan.
@@ -1500,6 +1510,7 @@
     try {
       const res = await fetch(`/api/edit-card?slug=${slug}&token=${token}`);
       if (!res.ok) {
+        if (res.status === 401 && await entraConSesion()) return;
         const emailMsg = document.getElementById('emailMsg');
         showMsg(emailMsg, 'err', 'L\'enllaç d\'edició no és vàlid o ha caducat. Sol·licita\'n un de nou introduint el teu email.');
         return;

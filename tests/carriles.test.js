@@ -11,7 +11,7 @@ const conCierre = readdirSync(F).filter((f) => f.endsWith('.js')).map((f) => f.s
 
 // Lo que usa un autónomo para sus presupuestos y su mini web, más lo que hay
 // que seguir atendiendo: cobros antiguos, derechos RGPD, copias y purgas.
-const VIVAS = ['quotes', 'quote-page', 'quote-pdf', 'quote-registry', 'quote-request', 'quote-requests', 'quote-respond',
+const VIVAS = ['acceso', 'quotes', 'quote-page', 'quote-pdf', 'quote-registry', 'quote-request', 'quote-requests', 'quote-respond',
   'kit-checkout', 'kit-portal', 'register-free', 'edit-card', 'send-edit-link', 'card', 'perfil-publico', 'upload-avatar',
   'stripe-webhook', 'export-data', 'delete-account', 'backup-db', 'purge-deleted', 'purge-quote-requests', 'ai-control',
   'admin-data', 'admin-actions', 'admin-invoices', 'resend-invoice', 'resend-kit', 'legal-settings', 'download-card', 'share-image'];

@@ -36,6 +36,7 @@ const WELCOME_EMAIL_STRINGS = {
     yourLink: 'Tu mini web',
     preheader: (n) => `${n}, ya puedes hacer tu primer presupuesto.`,
     title: (n) => `Todo listo, ${n} 🚀`,
+    volver: ['Para volver a entrar:', 'perfilapro.es → Entrar', 'Con tu email y un código, sin contraseñas.'],
     footerNote: '🔒 Los botones de este email son personales — no compartas este email con nadie.',
     subject: (n) => `${n}, ya puedes hacer tus presupuestos`,
   },
@@ -48,6 +49,7 @@ const WELCOME_EMAIL_STRINGS = {
     yourLink: 'La teva miniweb',
     preheader: (n) => `${n}, ja pots fer el teu primer pressupost.`,
     title: (n) => `Tot a punt, ${n} 🚀`,
+    volver: ['Per tornar a entrar:', 'perfilapro.es → Entrar', 'Amb el teu email i un codi, sense contrasenyes.'],
     footerNote: '🔒 Els botons d’aquest correu són personals — no comparteixis aquest correu amb ningú.',
     subject: (n) => `${n}, ja pots fer els teus pressupostos`,
   },
@@ -88,7 +90,8 @@ function buildWelcomeEmail({ nombre, slug, siteUrl, editToken, idioma = 'es' }) 
                   <a href="${cardUrl}" style="font-size:14px;font-weight:700;color:${COLORS.accent};text-decoration:none">${cardUrl}</a>
                 </td>
               </tr>
-            </table>`;
+            </table>
+            <p style="margin:0 0 24px;font-size:14px;color:${COLORS.inkSoft};line-height:1.6"><strong>${T.volver[0]}</strong> <a href="${siteUrl}/${lang}/entrar" style="color:${COLORS.accent};font-weight:700">${T.volver[1]}</a>. ${T.volver[2]}</p>`;
 
   const html = buildEmailLayout({
     preheader: T.preheader(firstName),

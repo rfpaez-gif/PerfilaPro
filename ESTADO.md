@@ -4,6 +4,30 @@
 
 > Se actualiza y se sube al cerrar cada punto. Lo que bloquea va arriba. Este repositorio es público: aquí no van claves, datos personales ni detalles de fallos de seguridad sin corregir.
 
+## «Entrar» y el icono en el móvil: en la rama, sin publicar
+
+Hace falta, por este orden:
+
+1. Aplicar la migración 062 en la base de pruebas y probarlo en un enlace de prueba.
+2. Revisión de Claude: toca la entrada a las cuentas.
+3. Aplicar la 062 en la base real **antes** de publicar.
+4. Rafa: probarlo en un iPhone y en un Android de verdad.
+
+Hecho, en español y catalán:
+
+- **«Entrar» en la portada**: email, código de 6 cifras y dentro. El código vale 10 minutos, una sola vez y con 5 intentos.
+- **El aparato se queda conectado** hasta 180 días desde la última vez que se usa. Móvil y ordenador a la vez. «Cerrar en los demás aparatos» echa a los otros y anula los enlaces de correos anteriores.
+- **Icono**: «Ponlo en tu móvil», con los pasos de iPhone y de Android. Abre en presupuestos, a pantalla completa.
+- Saludo con el nombre, y su foto o inicial, encima de los botones. Quien se da de alta queda conectado sin hacer nada.
+- Los enlaces de los correos siguen funcionando como antes.
+
+Comprobado: 2.206 pruebas en verde (13 nuevas) y el recorrido entero en un navegador con tamaño de iPhone y de Android, con datos inventados. Sin probar: la base de datos real de la función, un correo de verdad y un móvil de verdad.
+
+Dudas para Claude:
+
+- Un enlace de correo vigente permite dejar un aparato conectado 180 días. ¿Basta con «Cerrar en los demás aparatos»?
+- Topes: 8 códigos al día por email y 60 correos en total. Otra persona podría gastar los 8 de un autónomo; le quedaría el enlace de siempre al correo.
+
 ## Portada y lo que recibe quien contrata: publicado el 2 de enero (PR #211)
 
 Hace falta Rafa para:

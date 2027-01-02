@@ -6,6 +6,10 @@
   <title>Mis presupuestos y facturas · PerfilaPro</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="manifest" href="/app-es.webmanifest">
+  <meta name="theme-color" content="#FAF7F0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="PerfilaPro">
   <meta name="robots" content="noindex,nofollow">
   <link rel="stylesheet" href="/styles/fonts.css">
   <link rel="stylesheet" href="/styles/brand.css">
@@ -105,6 +109,12 @@
     @keyframes s{to{transform:rotate(360deg)}}
     .ro .ln input,.ro .ln select,.ro .ln button{pointer-events:none}
     .err{background:#FEF2F2;color:#991B1B;border-radius:12px;padding:12px;margin-bottom:12px}
+    .yo{width:42px;height:42px;border-radius:50%;background:var(--color-tinta,#0A1F44);color:#fff;display:grid;place-items:center;text-decoration:none;font-weight:700;font-size:18px;flex:none;overflow:hidden}
+    .yo img{width:100%;height:100%;object-fit:cover}
+    .hola{display:block;font-size:13.5px;color:var(--color-gris-500)}
+    .ico ol{margin:10px 0 0;padding-left:20px;text-align:left}.ico li{margin:6px 0}
+    .pies{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;margin:18px 0 0;font-size:14px}
+    .pies .lnk,.pies a{color:var(--color-gris-500);font-weight:600;text-decoration:underline;padding:8px 0}
     .lnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:#00A865;cursor:pointer;text-decoration:underline}
     .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
     @media (max-width:520px){.plans{grid-template-columns:1fr}}
@@ -133,6 +143,7 @@
 <main class="w" id="app" aria-live="polite"><div class="load"><div class="spin"></div></div></main>
 <div class="bar" id="bar" hidden><div class="bar-note" id="barNote" role="alert" hidden></div><div class="in2"><div class="tot"><small id="barLbl"></small><b id="barTot">0 €</b></div><button class="b wa" type="button" id="barSend"></button></div></div>
 
+<script src="/js/acceso.js"></script>
 <script>
 (function () {
   'use strict';
@@ -201,7 +212,14 @@
       rechazado: function (d) { return 'El cliente respondió «ahora no» el ' + d + '.'; },
       suNota: 'Su mensaje:',
       visto: function (d) { return '👀 El cliente lo abrió el ' + d + '.'; },
-      errAuth: 'Este enlace ha caducado. Vuelve a entrar desde tu email o desde tu editor.', irEditor: 'Ir a mi editor',
+      entraT: 'Tienes que volver a entrar en este aparato.', entraB: 'Entrar', hola: function (n) { return 'Hola, ' + n; }, miPerfil: 'Mi perfil',
+      icT: '📱 Ponlo en tu móvil', icP: 'Un icono en tu pantalla y entras de un toque, como en cualquier aplicación.', icB: 'Ver cómo', icNo: 'Ahora no',
+      icIos: ['Abre esta página en Safari, si no estás ya en él.', 'Toca el botón de compartir, el cuadrado con una flecha hacia arriba. Si no lo ves, toca primero «•••».', 'Baja y elige «Añadir a pantalla de inicio». Después, «Añadir».'],
+      icAnd: ['Toca los tres puntos de arriba a la derecha.', 'Elige «Instalar aplicación» o «Añadir a pantalla de inicio».'],
+      icPc: ['Abre perfilapro.es en tu móvil y toca «Entrar».', 'Dentro, al final de la página, toca «Ponlo en tu móvil».'],
+      icCod: 'La primera vez que abras el icono puede pedirte el código del correo. Después ya no.',
+      salir: 'Cerrar sesión', otros: 'Cerrar en los demás aparatos', salirQ: '¿Cierras la sesión en este aparato? Para volver a entrar te mandaremos un código al correo.', otrosQ: '¿Cierras la sesión en todos los demás móviles y ordenadores? Los enlaces de los correos anteriores también dejarán de valer.', otrosOk: 'Hecho: solo sigue conectado este aparato.', xlsB: 'Descargar la hoja de Excel',
+      errAuth: 'Este enlace ha caducado. Vuelve a entrar desde tu email o desde tu editor.',
       errGen: 'Algo ha fallado. Vuelve a probar.',
       lineasN: function (n) { return n + (n === 1 ? ' línea' : ' líneas'); },
       kitLeft: function (n, t) { return (n === 1 ? 'Te queda 1 de ' : 'Te quedan ' + n + ' de ') + t + ' gratis, entre presupuestos y facturas.'; },
@@ -305,7 +323,14 @@
       rechazado: function (d) { return 'El client va respondre «ara no» el ' + d + '.'; },
       suNota: 'El seu missatge:',
       visto: function (d) { return '👀 El client el va obrir el ' + d + '.'; },
-      errAuth: 'Aquest enllaç ha caducat. Torna a entrar des del teu email o des del teu editor.', irEditor: 'Anar al meu editor',
+      entraT: 'Has de tornar a entrar en aquest aparell.', entraB: 'Entrar', hola: function (n) { return 'Hola, ' + n; }, miPerfil: 'El meu perfil',
+      icT: '📱 Posa-ho al teu mòbil', icP: 'Una icona a la pantalla i hi entres amb un toc, com a qualsevol aplicació.', icB: 'Veure com', icNo: 'Ara no',
+      icIos: ['Obre aquesta pàgina al Safari, si no hi ets ja.', 'Toca el botó de compartir, el quadrat amb una fletxa cap amunt. Si no el veus, toca primer «•••».', 'Baixa i tria «Afegir a la pantalla d’inici». Després, «Afegir».'],
+      icAnd: ['Toca els tres punts de dalt a la dreta.', 'Tria «Instal·lar l’aplicació» o «Afegir a la pantalla d’inici».'],
+      icPc: ['Obre perfilapro.es al teu mòbil i toca «Entrar».', 'A dins, al final de la pàgina, toca «Posa-ho al teu mòbil».'],
+      icCod: 'La primera vegada que obris la icona pot demanar-te el codi del correu. Després ja no.',
+      salir: 'Tancar la sessió', otros: 'Tancar als altres aparells', salirQ: 'Vols tancar la sessió en aquest aparell? Per tornar a entrar t’enviarem un codi al correu.', otrosQ: 'Vols tancar la sessió a tots els altres mòbils i ordinadors? Els enllaços dels correus anteriors també deixaran de valer.', otrosOk: 'Fet: només continua connectat aquest aparell.', xlsB: 'Descarregar el full d’Excel',
+      errAuth: 'Aquest enllaç ha caducat. Torna a entrar des del teu email o des del teu editor.',
       errGen: 'Alguna cosa ha fallat. Torna-ho a provar.',
       lineasN: function (n) { return n + (n === 1 ? ' línia' : ' línies'); },
       kitLeft: function (n, t) { return (n === 1 ? 'Et queda 1 de ' : 'Et queden ' + n + ' de ') + t + ' gratis, entre pressupostos i factures.'; },
@@ -391,10 +416,23 @@
   function fmtN(n) { return new Intl.NumberFormat(L === 'ca' ? 'ca-ES' : 'es-ES', { maximumFractionDigits: 2, useGrouping: false }).format(n || 0); }
   function fmtD(d) { return new Date(d).toLocaleDateString(L === 'ca' ? 'ca-ES' : 'es-ES', { day: 'numeric', month: 'long' }); }
   function editorHref() { return '/' + L + '/editar?slug=' + encodeURIComponent(S.slug) + '&token=' + encodeURIComponent(S.token) + '#peticiones'; }
-  function selfHref(id) { return '/' + L + '/presupuestos?slug=' + encodeURIComponent(S.slug) + '&token=' + encodeURIComponent(S.token) + (id ? '&id=' + encodeURIComponent(id) : ''); }
+  // Con sesión en este aparato la dirección va limpia, sin enlace personal.
+  function selfHref(id) { return S.sesion ? '/' + L + '/presupuestos' + (id ? '?id=' + encodeURIComponent(id) : '') : '/' + L + '/presupuestos?slug=' + encodeURIComponent(S.slug) + '&token=' + encodeURIComponent(S.token) + (id ? '&id=' + encodeURIComponent(id) : ''); }
   function ev(n, p) { if (typeof window.ppEvent === 'function') window.ppEvent(n, p || {}); }
 
   function api(action, extra) {
+    return pide(action, extra).then(function (j) {
+      // El enlace ha caducado o se ha cambiado en otro aparato: si este tiene
+      // sesión, se pide el nuevo y se repite una sola vez.
+      if (j._status !== 401) return j;
+      return ppAcceso.entrar().then(function (s) {
+        if (!s || s.slug !== S.slug) return j;
+        S.token = s.token; S.sesion = true;
+        return pide(action, extra);
+      });
+    });
+  }
+  function pide(action, extra) {
     var body = Object.assign({ slug: S.slug, token: S.token, action: action }, extra || {});
     return fetch('/api/quotes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; if (typeof j.ai === 'boolean') S.ai = j.ai; return j; }); });
@@ -408,8 +446,52 @@
 
   function fail(status) {
     bar.hidden = true;
-    app.innerHTML = '<div class="err">' + esc(status === 401 ? T.errAuth : T.errGen) + '</div>' +
-      (status === 401 ? '<a class="b" href="/' + L + '/editar?slug=' + encodeURIComponent(S.slug) + '">' + esc(T.irEditor) + '</a>' : '');
+    app.innerHTML = '<div class="err">' + esc(status === 401 ? T.entraT : T.errGen) + '</div>' +
+      (status === 401 ? '<a class="b g" href="' + esc(entrarHref()) + '">' + esc(T.entraB) + '</a>' : '');
+  }
+  function entrarHref() {
+    var q = ['id', 'peticion', 'vista', 'nuevo', 'doc'].filter(function (k) { return P.get(k); }).map(function (k) { return k + '=' + encodeURIComponent(P.get(k)); });
+    return '/' + L + '/entrar' + (q.length ? '?' + q.join('&') : '');
+  }
+  // ── Icono en el móvil y sesión ──────────────────────────────────
+  function guarda(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (_) {} return null; }
+  function iconoBox() {
+    if (ppAcceso.enApp() || ppAcceso.aparato() === 'otro' || guarda('pp_icono')) return '';
+    return '<div class="box ico" id="icoBox"><b>' + esc(T.icT) + '</b><p class="hint">' + esc(T.icP) + '</p><div class="acts" style="margin-top:12px"><button class="b g" type="button" data-ico="ver">' + esc(T.icB) + '</button><button class="b" type="button" data-ico="no">' + esc(T.icNo) + '</button></div></div>';
+  }
+  function pies() {
+    return '<div class="pies"><a href="' + esc(editorHref().replace('#peticiones', '')) + '">' + esc(T.miPerfil) + '</a>' +
+      (ppAcceso.enApp() ? '' : '<button type="button" class="lnk" data-ico="ver">' + esc(T.icT) + '</button>') +
+      (S.sesion ? '<button type="button" class="lnk" data-ico="salir">' + esc(T.salir) + '</button><button type="button" class="lnk" data-ico="otros">' + esc(T.otros) + '</button>' : '') + '</div>';
+  }
+  // Deja este aparato conectado, para que el icono no vuelva a pedir el código.
+  function recordar() {
+    if (S.sesion) return Promise.resolve();
+    return ppAcceso.llamar('recordar', { slug: S.slug, token: S.token }).then(function (j) { if (j._status === 200) { S.sesion = true; S.token = j.token; } }).catch(function () {});
+  }
+  function verIcono() {
+    recordar(); ev('app_icon_click', { aparato: ppAcceso.aparato() });
+    if (ppAcceso.instalar()) return;
+    var ap = ppAcceso.aparato(), pasos = ap === 'ios' ? T.icIos : ap === 'android' ? T.icAnd : T.icPc, b = document.getElementById('icoBox');
+    if (!b) { b = document.createElement('div'); b.id = 'icoBox'; b.className = 'box ico'; document.querySelector('.pies').before(b); }
+    b.innerHTML = '<b>' + esc(T.icT) + '</b><ol>' + pasos.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol>' + (ap === 'otro' ? '' : '<p class="hint">' + esc(T.icCod) + '</p>');
+    b.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  function bindPies() {
+    app.querySelectorAll('[data-ico]').forEach(function (b) {
+      b.onclick = function () {
+        var q = b.dataset.ico;
+        if (q === 'ver') return verIcono();
+        if (q === 'no') { guarda('pp_icono', '1'); document.getElementById('icoBox').remove(); return; }
+        if (!window.confirm(q === 'salir' ? T.salirQ : T.otrosQ)) return;
+        b.disabled = true;
+        ppAcceso.llamar(q).then(function (j) {
+          if (j._status !== 200) { b.disabled = false; return window.alert(j._status === 401 ? T.entraT : T.errGen); }
+          if (q === 'salir') return location.replace('/' + L + '/');
+          S.token = j.token; window.alert(T.otrosOk); showList();
+        }).catch(function () { b.disabled = false; window.alert(T.errGen); });
+      };
+    });
   }
 
   // ── Kit: cuota gratis, planes y suscripción ─────────────────────
@@ -488,18 +570,18 @@
         return '<a href="' + esc(selfHref(q.id)) + '"><span class="l1"><b>' + esc(q.cliente_nombre || T.sinCliente) + '</b><span>' + esc(esNota(q) ? T.notaCorta : T.tipoP) + ' ' + esc(q.numero) + ' · ' + esc(q.titulo || T.lineasN(q.lineas)) + '</span></span>' +
           '<span class="chip ' + esc(q.caducado ? 'rechazado' : q.estado) + '">' + esc(T.est[q.caducado ? 'caducado' : q.estado] || q.estado) + '</span><span class="t">' + (q.estado === 'anulado' ? '<s class="hint">' + eur(q.total) + '</s>' : eur(q.total)) + '</span></a>';
       }).join('');
-      app.innerHTML = '<div class="top"><a class="back" href="' + esc(editorHref()) + '" aria-label="' + esc(T.volver) + '">←</a><h1>' + esc(T.mis) + '</h1></div>' +
+      app.innerHTML = '<div class="top"><a class="yo" href="' + esc(editorHref().replace('#peticiones', '')) + '" aria-label="' + esc(T.miPerfil) + '">' + (j.foto_url ? '<img src="' + esc(j.foto_url) + '" alt="">' : esc((j.nombre || 'P').trim().charAt(0).toUpperCase())) + '</a><h1>' + (j.nombre ? '<span class="hola">' + esc(T.hola(j.nombre)) + '</span>' : '') + esc(T.mis) + '</h1></div>' + iconoBox() +
         '<div class="acts news"><button class="b g" type="button" id="new"><span>' + esc(T.nuevo) + '<small>' + esc(T.nuevoSub) + '</small></span></button>' +
         '<button class="b" type="button" id="newNota"><span>' + esc(T.nuevaNota) + '<small>' + esc(T.nuevaNotaSub) + '</small></span></button></div>' + kitLine(j.kit) + regLink(j.quotes || []) +
-        '<div class="box list">' + (items || '<p class="empty">' + esc(T.vacio) + '</p>') + '</div>';
-      bindKitLine(j.kit);
+        '<div class="box list">' + (items || '<p class="empty">' + esc(T.vacio) + '</p>') + '</div>' + pies();
+      bindKitLine(j.kit); bindPies();
       document.getElementById('new').onclick = function () { showStart(!(j.quotes || []).length); };
       document.getElementById('newNota').onclick = function () { showStart(!(j.quotes || []).length, true); };
     }).catch(function () { fail(0); });
   }
 
   // ── Registro de trabajos ────────────────────────────────────────
-  function regHref() { return selfHref() + '&vista=registro'; }
+  function regHref() { return selfHref() + (S.sesion ? '?' : '&') + 'vista=registro'; }
   function regLink(qs) {
     var works = qs.filter(function (q) { return q.registro; }); if (!works.length) return '';
     var n = works.filter(function (q) { return q.registro === 'por_facturar'; }).length;
@@ -569,7 +651,9 @@
       var ids = picked().map(function (r) { return r.id; }); if (!ids.length) return;
       btn.disabled = true;
       ev('registry_mark', { estado: 'gestoria', n: ids.length });
-      mark(ids, 'gestoria').then(function (ok) { sel = {}; return load().then(function () { if (ok) location.href = xlsHref(ids); }); });
+      mark(ids, 'gestoria').then(function (ok) { sel = {}; return load().then(function () { if (!ok) return;
+        // En el icono del móvil no hay botón de volver: se abre aparte, al tocarlo.
+        if (ppAcceso.enApp()) app.insertAdjacentHTML('afterbegin', '<a class="b g" style="margin-bottom:12px" target="_blank" rel="noopener" href="' + esc(xlsHref(ids)) + '">' + esc(T.xlsB) + '</a>'); else location.href = xlsHref(ids); }); });
     };
     load();
   }
@@ -980,10 +1064,12 @@
         : '<details' + (S.fiscal || S.nota ? '' : ' open') + '><summary class="b" style="list-style:none">' + esc(tx('fPrep')) + '</summary>' + form + '</details>') +
       '</div>';
   }
+  // Desde el icono del móvil no se abren ventanas en blanco: se quedarían ahí.
+  function ventana() { return ppAcceso.enApp() ? null : window.open('', '_blank'); }
   function submitFactura(btn) {
     var q = S.q, v = function (id) { var el = document.getElementById(id); return el ? el.value : ''; };
     var errBox = document.getElementById('fErr');
-    var win = window.open('', '_blank');
+    var win = ventana();
     btn.disabled = true; errBox.hidden = true;
     // Una nota aún se puede editar aquí: se guarda antes de cerrarla.
     save().then(function (ok) { return ok ? api('invoice', { id: q.id,
@@ -1000,7 +1086,7 @@
         }
         S.q.factura = r.factura; S.fiscal = r.fiscal; S.matMsg = '';
         ev('invoice_proposal_created', { irpf: S.irpf, cliente_nif: !!r.factura.cliente_nif });
-        if (win) win.location.href = invoicePdfHref(q); else location.href = invoicePdfHref(q);
+        if (win) win.location.href = invoicePdfHref(q); else if (!ppAcceso.enApp()) location.href = invoicePdfHref(q);
         render();
       }).catch(function () { btn.disabled = false; if (win) win.close(); errBox.textContent = T.errGen; errBox.hidden = false; });
   }
@@ -1148,7 +1234,7 @@
     if (!totals(q).total && !window.confirm(T.confCero)) return;
     // Se abre la ventana ya (gesto del usuario) y se rellena al guardar:
     // si se abre después de un fetch, Safari la bloquea.
-    var win = window.open('', '_blank');
+    var win = ventana();
     var btn = this; btn.disabled = true;
     // Sin guardar no se envía: el cliente vería el importe anterior.
     save().then(function (ok) { return ok ? api('sent', { id: q.id }) : { _status: 0, error: T.noEnviado }; }).then(function (r) {
@@ -1168,17 +1254,26 @@
   window.addEventListener('beforeunload', function () { if (S.dirty) save(); });
 
   // ── Arranque ────────────────────────────────────────────────────
-  if (!S.slug || !S.token) return fail(401);
+  function arranca() {
   var id = P.get('id'), peticion = P.get('peticion');
   if (peticion) createFromRequest(peticion, P.get('n') || '');
   else if (P.get('vista') === 'registro') showRegistry();
   else if (P.get('nuevo')) {
     // Desde el alta («Haz tu primer presupuesto») o el editor.
+    // Quien acaba de darse de alta se queda conectado en este aparato.
+    if (P.get('nuevo') === 'primero') recordar().then(function () { if (S.sesion && !S.q) history.replaceState(null, '', selfHref()); });
     history.replaceState(null, '', selfHref());
     showStart(P.get('nuevo') === 'primero', P.get('doc') === 'factura');
   }
   else if (id) api('get', { id: id }).then(function (r) { if (r._status !== 200) return fail(r._status); openQuote(r.quote, null, r.fiscal); }).catch(function () { fail(0); });
   else showList();
+  }
+  if (S.slug && S.token) arranca();
+  else ppAcceso.entrar().then(function (s) {
+    if (!s || (S.slug && s.slug !== S.slug)) return location.replace(entrarHref());
+    S.slug = s.slug; S.token = s.token; S.sesion = true;
+    arranca();
+  }).catch(function () { fail(0); });
 })();
 </script>
 <script src="/js/posthog-init.js" defer></script>
