@@ -16,7 +16,7 @@ const { founderEmails } = require('./lib/founder');
 const { isTestEnv } = require('./lib/entorno');
 const B = require('./lib/backup');
 
-async function runBackup({ db, store, pass, now = new Date() }) {
+async function runBackup({ db, store, pass, now = new Date(), espera = 2000 }) {
   const { data, error } = await db.rpc('backup_export');
   if (error) throw new Error(`La base no ha dado la copia: ${error.message}`);
   const info = B.check(data);
@@ -25,8 +25,14 @@ async function runBackup({ db, store, pass, now = new Date() }) {
   await store.set(name, sealed, { metadata: { creada: data.creada, ...info } });
 
   // Se lee lo guardado y se abre: una copia que no se abre no es una copia.
-  const back = await store.get(name, { type: 'arrayBuffer' });
-  B.check(B.open(Buffer.from(back || ''), pass));
+  // Puede tardar unos segundos en aparecer: se reintenta antes de dar error.
+  let back = null;
+  for (let i = 0; i < 4 && !back; i++) {
+    if (i) await new Promise(r => setTimeout(r, espera));
+    back = await store.get(name, { type: 'arrayBuffer' });
+  }
+  if (!back) throw new Error('La copia se ha guardado, pero no se ha podido releer');
+  B.check(B.open(Buffer.from(back), pass));
 
   const cut = B.keyName(now.getTime() - B.KEEP_DAYS * 864e5);
   const { blobs } = await store.list();
@@ -62,11 +68,9 @@ function makeHandler({ db, getStore, emailClient, env = process.env }) {
 exports.runBackup = runBackup;
 exports.makeHandler = makeHandler;
 exports.handler = async (event) => {
-  const { getStore, connectLambda } = require('@netlify/blobs');
-  if (event && event.blobs) connectLambda(event);
   return makeHandler({
     db: createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_KEY),
-    getStore: () => getStore({ name: B.STORE, consistency: 'strong' }),
+    getStore: () => B.almacen(event),
     emailClient: process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null,
   })(event);
 };

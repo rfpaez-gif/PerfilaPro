@@ -4,6 +4,17 @@
 
 > Se actualiza y se sube al cerrar cada punto. Lo que bloquea va arriba. Este repositorio es público: aquí no van claves, datos personales ni detalles de fallos de seguridad sin corregir.
 
+## Copia diaria: la primera no se da por buena. Arreglo en la rama, sin publicar
+
+Hace falta Rafa para:
+
+1. **Dar el visto bueno a publicar el arreglo**, aparte de «Entrar» y el icono.
+2. Con una copia ya comprobada, descargarla desde el panel y probar a restaurarla.
+
+Qué pasó el 2 de enero a las 02:20 UTC: la base entregó los datos bien, pero la tarea se repitió tres veces en seis segundos, como cuando falla. La causa encaja y está reproducida: se pedía a Netlify un tipo de lectura que no admite en estas funciones, así que fallaba la comprobación después de guardar. Puede que el archivo esté guardado, pero no está comprobado. Es probable que también fallen la lista y la descarga del panel, porque leen igual. No se ha podido ver el registro de Netlify.
+
+El arreglo quita esa lectura y reintenta si el archivo tarda en aparecer. Hay una prueba nueva con la biblioteca real de Netlify: falla con el código publicado y pasa con el arreglo.
+
 ## «Entrar» y el icono en el móvil: en la rama, sin publicar
 
 Hace falta, por este orden:
@@ -148,7 +159,7 @@ Cómo se cuenta:
 
 1. **Netlify:** cambiar la rama de producción de `main` a `produccion`. Hasta entonces, las pruebas en rojo no frenan la publicación.
 2. **Probar la IA en la web real** con un dictado: aún no se ha usado allí. Si no responde, el presupuesto se hace a mano.
-3. **Copia diaria:** la primera se hace a las 02:20 UTC del 2 de enero. Falta comprobarla y probar a restaurarla.
+3. **Copia diaria:** ver arriba.
 4. **Repositorio en privado** en GitHub.
 5. **Cobros, más adelante.** El pago online del Kit está apagado hasta poner `KIT_PAGO_ONLINE=1` en «Production», y exige la clave real. Antes: decidir el titular de la cuenta de Stripe, activarla, crear los tres precios y el webhook, y resolver las facturas con la gestoría. Mientras, el Kit se pide por email.
 
@@ -158,7 +169,7 @@ Cómo se cuenta:
 |---|---|---|
 | Previa | Permisos de la base de datos, foto de perfil e importes | Publicada (PR #205) |
 | 1 | Presupuestos: caducidad, anulación, altas a la vez y PDF | Publicada (PR #206), probada antes por Rafa en su iPad |
-| 2 | Enlaces de edición, copia diaria y entorno de pruebas | Publicada (PR #206). Falta ver la primera copia |
+| 2 | Enlaces de edición, copia diaria y entorno de pruebas | Publicada (PR #206). La copia necesita un arreglo, ver arriba |
 | 3 | Dictado, límite de IA y publicación solo con pruebas en verde | Publicada (PR #206). 30 frases superadas con la IA real: 117 borradores por 0,04 $, la mitad en menos de 1,6 s y el más lento en 8,2 s |
 
 ## Qué se ha hecho y cómo se ha comprobado
