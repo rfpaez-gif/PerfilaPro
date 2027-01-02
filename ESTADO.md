@@ -8,7 +8,7 @@
 
 Hace falta, por este orden:
 
-1. Aplicar la migración 062 en la base de pruebas y probarlo en un enlace de prueba.
+1. Abrir la PR y probarlo en un enlace de prueba. La 062 ya está en la base de pruebas.
 2. Revisión de Claude: toca la entrada a las cuentas.
 3. Aplicar la 062 en la base real **antes** de publicar.
 4. Rafa: probarlo en un iPhone y en un Android de verdad.
@@ -21,7 +21,7 @@ Hecho, en español y catalán:
 - Saludo con el nombre, y su foto o inicial, encima de los botones. Quien se da de alta queda conectado sin hacer nada.
 - Los enlaces de los correos siguen funcionando como antes.
 
-Comprobado: 2.206 pruebas en verde (13 nuevas) y el recorrido entero en un navegador con tamaño de iPhone y de Android, con datos inventados. Sin probar: la base de datos real de la función, un correo de verdad y un móvil de verdad.
+Comprobado: 2.206 pruebas en verde (13 nuevas) y el recorrido entero en un navegador con tamaño de iPhone y de Android, con datos inventados. En la base de pruebas: a los 5 fallos el código muere, solo vale una vez, caduca y nadie de fuera lee las tablas. Sin probar: todo junto en un enlace de prueba, un correo de verdad y un móvil de verdad.
 
 Dudas para Claude:
 
